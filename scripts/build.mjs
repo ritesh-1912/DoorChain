@@ -1,0 +1,26 @@
+import { build } from "vite";
+import { cpSync, readFileSync, writeFileSync } from "node:fs";
+import "./networks.mjs";
+await build({
+  build: {
+    outDir: "dist/ui",
+    lib: {
+      entry: "src/app.tsx",
+      formats: ["es"],
+      fileName: () => "app.js",
+      cssFileName: "app",
+    },
+  },
+  define: { "process.env.NODE_ENV": '"production"' },
+});
+for (const role of ["planner", "transit", "venue"]) {
+  const dir = "dist/" + role;
+  cpSync("dist/ui", dir, { recursive: true });
+  const html = readFileSync(dir + "/index.html", "utf8")
+    .replace("</head>", '<link rel="stylesheet" href="/app.css"></head>')
+    .replace(
+      "<body>",
+      '<body><div id="root"></div><script type="module">import {config} from "/config.js";window.doorchain=config;import("/app.js")</script>',
+    );
+  writeFileSync(dir + "/index.html", html);
+}

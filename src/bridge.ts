@@ -1,0 +1,67 @@
+import { z } from "zod";
+type Role = "planner" | "venue" | "transit";
+export type Peer = Exclude<Role, "planner">;
+export type Fields = Record<string, string>;
+declare global {
+  interface Window {
+    doorchain: { role: Role; origins: Record<Role, string> };
+    tripSummary?: () => unknown;
+  }
+}
+export const { origins, role } = window.doorchain;
+export function scenario() {
+  let key = sessionStorage.getItem("dc-session");
+  if (!key || Number(key.split("_")[0]) < Date.now() - 3600000) {
+    key = Date.now() + "_" + crypto.randomUUID();
+    sessionStorage.setItem("dc-session", key);
+  }
+  return key;
+}
+// Only obtain a manifest after the user has approved this origin and exact fields.
+export async function read(peer: Peer, args: Fields, signal: AbortSignal) {
+  const base = origins[peer];
+  const response = await fetch(base + "/agent-manifest.json", {
+    signal,
+    credentials: "omit",
+    redirect: "error",
+  });
+  const network = z
+    .object({
+      networks: z.array(z.object({ name: z.string() })),
+      actions: z.object({ bridge: z.literal("./bridge/action-bridge.html") }),
+    })
+    .parse(await response.json());
+  if (!network.networks.some((n) => n.name === peer + "_access"))
+    throw Error("Wrong peer network");
+  const path = "/runtime/action-transport.js";
+  const { ActionBridgeClient } = await import(/* @vite-ignore */ path);
+  const client = new ActionBridgeClient(
+    new URL(network.actions.bridge, base).href,
+    peer,
+  );
+  const stop = () => client.dispose();
+  signal.throwIfAborted();
+  signal.addEventListener("abort", stop, { once: true });
+  try {
+    await client.connect();
+    const catalog = await client.request("catalog");
+    const name = "read_" + peer;
+    if (
+      !catalog.some(
+        (a: { name: string; effect: string }) =>
+          a.name === name && a.effect === "read",
+      )
+    )
+      throw Error("Read unavailable");
+    const result = await client.request("execute", {
+      name,
+      args,
+      requestId: crypto.randomUUID(),
+    });
+    if (result?.ok === false) throw Error("No confirmed evidence");
+    return result;
+  } finally {
+    signal.removeEventListener("abort", stop);
+    stop();
+  }
+}

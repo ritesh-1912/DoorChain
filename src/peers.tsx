@@ -1,0 +1,197 @@
+import React, { useState, useEffect } from "react";
+import { clock, minutes, pack, type Pack } from "../sdk/index.ts";
+import { role, scenario, origins } from "./bridge.ts";
+import { assets, transit, hall, entrances } from "./evidence.ts";
+export function Venue() {
+  const [session] = useState(() =>
+    location.hash.startsWith("#edit=") ? location.hash.slice(6) : scenario(),
+  );
+  const [site, setSite] = useState<Pack>();
+  const [cut, setCut] = useState("18:45"),
+    [ramp, setRamp] = useState(true);
+  const [message, setMessage] = useState(""),
+    [saving, setSaving] = useState(false);
+  async function refresh() {
+    const result = await fetch(
+      "/api/evidence?mode=practice&session=" + encodeURIComponent(session),
+      { cache: "no-store", signal: AbortSignal.timeout(6000) },
+    );
+    const s = pack.parse(await result.json());
+    setSite(s);
+    setRamp(s.links[4].stepFree === true);
+    setCut(s.revision === 1 ? "18:45" : clock(s.links[1].lastEntry!));
+    return s;
+  }
+  useEffect(() => {
+    refresh().catch(() =>
+      setMessage("Session unavailable. Reopen the editor from the planner."),
+    );
+  }, []);
+  async function save() {
+    if (
+      !site ||
+      !confirm(
+        "Change Juniper Theatre on this venue site? East entry until " +
+          cut +
+          ", West ramp " +
+          (ramp ? "confirmed" : "unconfirmed") +
+          ". Only this practice session will change.",
+      )
+    )
+      return;
+    setSaving(true);
+    try {
+      const res = await fetch("/api/policy", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          session,
+          revision: site.revision,
+          cutoff: minutes(cut),
+          ramp,
+        }),
+        signal: AbortSignal.timeout(8000),
+      });
+      if (!res.ok) {
+        setMessage("Change refused. Recheck your session.");
+        return;
+      }
+      const after = await refresh();
+      if (
+        after.revision !== site.revision + 1 ||
+        after.links[1].lastEntry !== minutes(cut) ||
+        Boolean(after.links[4].stepFree) !== ramp
+      )
+        throw Error();
+      setMessage(
+        "Revision " +
+          after.revision +
+          " confirmed. Return to your planner tab and select Recheck.",
+      );
+    } catch {
+      setSite(undefined);
+      setMessage(
+        "Outcome unknown. Reload to check before making another change.",
+      );
+    } finally {
+      setSaving(false);
+    }
+  }
+  return (
+    <>
+      <small>Venue agent · Practice scenario</small>
+      <h1>Juniper Theatre</h1>
+      <div className="columns">
+        <section className="panel">
+          <h2>Studio A access</h2>
+          <p>
+            Current east cutoff · {site ? clock(site.links[1].lastEntry!) : "—"}{" "}
+            · Revision {site?.revision}
+          </p>
+          <p>
+            Practice edits last up to one hour. This session expires at{" "}
+            {new Date(
+              Number(session.split("_")[0]) + 3600000,
+            ).toLocaleTimeString()}
+            .
+          </p>
+          <label>
+            New east entry cutoff
+            <input
+              type="time"
+              value={cut}
+              onChange={(e) => setCut(e.target.value)}
+            />
+          </label>
+          <label className="check">
+            <input
+              type="checkbox"
+              checked={ramp}
+              onChange={(e) => setRamp(e.target.checked)}
+            />
+            West ramp confirmed
+          </label>
+          <button disabled={!site || saving || !cut} onClick={save}>
+            Review change
+          </button>
+          <p role="status">{message}</p>
+        </section>
+        <section>
+          <small>NYC reference · Read only</small>
+          <h2>David Geffen Hall</h2>
+          <p>Studio · {entrances.studio}</p>
+          <p>Lobby · {entrances.lobby}</p>
+          <a href={hall}>Venue access guide ↗</a>
+        </section>
+      </div>
+    </>
+  );
+}
+export function Transit() {
+  const [items, setItems] = useState<string[]>([]);
+  async function refresh() {
+    setItems(
+      await Promise.all(
+        (["uptown", "downtown"] as const).map(async (d) => {
+          try {
+            const snap = transit.parse(
+              await (await fetch("/api/evidence?direction=" + d)).json(),
+            );
+            return (
+              snap.id +
+              " · " +
+              snap.serving +
+              " · " +
+              snap.reports.length +
+              " listed disruptions · fetched " +
+              new Date(snap.revision).toLocaleString() +
+              (snap.failed ? " · stale" : "")
+            );
+          } catch {
+            return assets[d].id + " · " + d + " · No current feed available";
+          }
+        }),
+      ),
+    );
+  }
+  useEffect(() => {
+    void refresh();
+  }, []);
+  return (
+    <>
+      <small>Transit agent · New York</small>
+      <h1>66 St–Lincoln Center</h1>
+      <div className="columns">
+        <section className="panel">
+          <h2>Platform lifts</h2>
+          {items.map((i) => (
+            <p key={i}>{i}</p>
+          ))}
+          <button onClick={refresh}>Refresh status</button>
+          <p>
+            Obtained from MTA and stored by Doorchain. Information may be
+            delayed, incomplete or inaccurate. A missing report does not confirm
+            operation.
+          </p>
+        </section>
+        <section>
+          <small>Practice scenario</small>
+          <h2>Juniper arrivals</h2>
+          <p>
+            18:30 and 18:40 at the theatre platform. These times are fictional.
+          </p>
+        </section>
+      </div>
+    </>
+  );
+}
+export function Peer() {
+  return (
+    <main>
+      <a href={origins.planner}>← Planner</a>
+      <br />
+      <br />
+      {role === "venue" ? <Venue /> : <Transit />}
+    </main>
+  );
+}

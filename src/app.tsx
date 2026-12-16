@@ -1,0 +1,479 @@
+import React, { useEffect, useRef, useState } from "react";
+import { createRoot } from "react-dom/client";
+import { DateTime } from "luxon";
+import { wall, zone } from "./evidence.ts";
+import {
+  read,
+  origins,
+  role,
+  scenario,
+  type Peer,
+  type Fields,
+} from "./bridge.ts";
+import {
+  decide,
+  Results,
+  summary,
+  type Outcome,
+  type Trip,
+} from "./results.tsx";
+import { Peer as PeerPage } from "./peers.tsx";
+import "./style.css";
+function Header({
+  change,
+  mode,
+}: {
+  change?: (m: "nyc" | "practice" | "saved") => void;
+  mode?: string;
+}) {
+  return (
+    <header>
+      <nav>
+        <a className="logo" href="/">
+          <svg width="39" height="38" viewBox="0 0 39 38" aria-hidden="true">
+            <path
+              d="M3 34V15a11 11 0 0122 0v19M14 34V24a11 11 0 0122 0v10"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="5"
+            />
+          </svg>
+          Doorchain
+        </a>
+        {change && (
+          <div className="tabs">
+            {(["nyc", "practice", "saved"] as const).map((m, i) => (
+              <button
+                key={m}
+                aria-pressed={mode === m}
+                onClick={() => change(m)}
+              >
+                {["Check access", "Practice", "Saved"][i]}
+              </button>
+            ))}
+          </div>
+        )}
+        <a className="chat" href="#assistant">
+          Ask Doorchain ↘
+        </a>
+      </nav>
+    </header>
+  );
+}
+const first: Trip = {
+  practice: false,
+  dir: "",
+  space: "",
+  date: DateTime.now().setZone(zone).toISODate()!,
+  time: "18:40",
+  arrival: 1120,
+  buffer: 0,
+};
+function Saved({ reset }: { reset: () => void }) {
+  const [value, set] = useState(() => localStorage.getItem("dc-plan"));
+  return (
+    <>
+      <small>On this device</small>
+      <h1>Saved summary</h1>
+      <div className="panel">
+        {value ? (
+          <>
+            <pre>{value}</pre>
+            <p>Recheck before travelling. This is not a booking.</p>
+            <button
+              onClick={() => {
+                if (confirm("Delete this local summary?")) {
+                  localStorage.removeItem("dc-plan");
+                  set(null);
+                }
+              }}
+            >
+              Delete summary
+            </button>
+          </>
+        ) : (
+          <p>No summary saved yet.</p>
+        )}{" "}
+        <button className="quiet" onClick={reset}>
+          Plan a trip
+        </button>
+      </div>
+    </>
+  );
+}
+function Planner() {
+  const [trip, set] = useState<Trip>(first),
+    [step, show] = useState<"edit" | "review" | "busy" | "result" | "saved">(
+      "edit",
+    );
+  const [error, warn] = useState(""),
+    [out, result] = useState<Outcome>(),
+    [session, sessionSet] = useState("");
+  const [allow, choose] = useState({ venue: true, transit: true });
+  const pending = useRef<AbortController | null>(null);
+  const main = useRef<HTMLElement>(null);
+  const mode = step === "saved" ? "saved" : trip.practice ? "practice" : "nyc";
+  const edit = (m: string) => {
+    pending.current?.abort();
+    set({ ...trip, practice: m === "practice" });
+    warn("");
+    result(undefined);
+    show(m === "saved" ? "saved" : "edit");
+  };
+  useEffect(() => {
+    if (step !== "edit" || out) main.current?.focus();
+  }, [step]);
+  useEffect(() => {
+    window.tripSummary = () => ({
+      mode,
+      trip: trip.practice
+        ? { arrival: trip.arrival, buffer: trip.buffer }
+        : {
+            direction: trip.dir,
+            space: trip.space,
+            arrival: trip.date + "T" + trip.time,
+          },
+      assessment: out ? summary(out) : "No check yet. Ask for missing fields.",
+    });
+    const draft = (e: Event) => {
+      const { direction, space, arrival } = (e as CustomEvent).detail;
+      pending.current?.abort();
+      const date =
+        typeof arrival === "string" &&
+        /^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(arrival)
+          ? arrival.split("T")
+          : [];
+      set({
+        ...first,
+        dir: direction || "",
+        space: space || "",
+        date: date[0] || "",
+        time: date[1] || "",
+      });
+      result(undefined);
+      show("edit");
+      warn("Review the assistant’s draft before continuing.");
+      main.current?.focus();
+    };
+    window.addEventListener("doorchain-draft", draft);
+    return () => window.removeEventListener("doorchain-draft", draft);
+  }, [trip, out, mode]);
+  const args: Record<Peer, Fields> = trip.practice
+    ? { venue: { mode: "practice", session }, transit: { mode: "practice" } }
+    : {
+        venue: {
+          mode: "nyc",
+          space: trip.space,
+          arrival: trip.date + "T" + trip.time,
+        },
+        transit: {
+          mode: "nyc",
+          direction: trip.dir,
+          arrival: trip.date + "T" + trip.time,
+        },
+      };
+  function review() {
+    try {
+      if (!trip.practice) wall(trip.date + "T" + trip.time);
+      else if (
+        !Number.isInteger(trip.buffer) ||
+        trip.buffer < 0 ||
+        trip.buffer > 60
+      )
+        throw Error("Enter a buffer between 0 and 60 minutes.");
+      sessionSet(trip.practice ? scenario() : "");
+      warn("");
+      show("review");
+    } catch (err) {
+      warn((err as Error).message);
+    }
+  }
+  async function run() {
+    const stop = new AbortController();
+    pending.current = stop;
+    show("busy");
+    const messages: string[] = [];
+    const signal = AbortSignal.any([stop.signal, AbortSignal.timeout(30000)]);
+    const pair = await Promise.all(
+      (["venue", "transit"] as const).map(async (peer) => {
+        if (!allow[peer]) {
+          messages.push("Skipped " + peer + " by request.");
+          return;
+        }
+        try {
+          return await read(peer, args[peer], signal);
+        } catch {
+          messages.push("Could not verify " + peer + " data. Recheck later.");
+        }
+      }),
+    );
+    if (stop.signal.aborted) return;
+    const next = decide(trip, session, pair[0], pair[1], messages, allow.venue);
+    if (
+      out?.policy &&
+      next.policy &&
+      next.policy.site.revision !== out.policy.site.revision
+    )
+      next.change =
+        "Venue policy changed from revision " +
+        out.policy.site.revision +
+        " to " +
+        next.policy.site.revision +
+        ".";
+    result(next);
+    show("result");
+  }
+  return (
+    <>
+      <Header mode={mode} change={edit} />
+      <main tabIndex={-1} ref={main}>
+        {step === "saved" ? (
+          <Saved reset={() => edit("nyc")} />
+        ) : step === "result" && out ? (
+          <Results
+            o={out}
+            again={review}
+            edit={() => {
+              result(undefined);
+              show("edit");
+            }}
+            accept={(arrival) => {
+              set({ ...trip, arrival });
+              review();
+            }}
+          />
+        ) : step === "busy" ? (
+          <section aria-live="polite">
+            <h1>Checking connections…</h1>
+            <button
+              onClick={() => {
+                pending.current?.abort();
+                show("review");
+              }}
+            >
+              Stop checking
+            </button>
+          </section>
+        ) : step === "review" ? (
+          <>
+            <small>
+              {trip.practice ? "Practice scenario" : "NYC access check"} ·
+              Permissions
+            </small>
+            <h1>Check these sources?</h1>
+            <p>
+              Choose who receives these fields. Skipped connections stay
+              unconfirmed.
+            </p>
+            <div className="panel">
+              {(["transit", "venue"] as const).map((peer) => (
+                <label className="check" key={peer}>
+                  <input
+                    type="checkbox"
+                    checked={allow[peer]}
+                    onChange={(e) =>
+                      choose({ ...allow, [peer]: e.target.checked })
+                    }
+                  />
+                  <span>
+                    {peer === "venue"
+                      ? "Venue · Entrance policy"
+                      : trip.practice
+                        ? "Transit · Available arrivals"
+                        : "Transit · Platform elevator"}
+                    <span className="detail">
+                      {origins[peer]}
+                      <br />
+                      {Object.entries(args[peer])
+                        .map(([k, v]) => k + " = " + v)
+                        .join(" · ")}
+                    </span>
+                  </span>
+                </label>
+              ))}
+            </div>
+            <div className="controls">
+              <button onClick={run} disabled={!allow.venue && !allow.transit}>
+                Check selected sources
+              </button>
+              <button
+                className="secondary"
+                onClick={() => show(out ? "result" : "edit")}
+              >
+                Cancel
+              </button>
+            </div>
+          </>
+        ) : (
+          <div className="start">
+            <section>
+              <small>
+                {trip.practice ? "Practice scenario" : "New York City · Line 1"}
+              </small>
+              <h1>
+                {trip.practice
+                  ? "Can you make the show?"
+                  : "Which entrance do you need?"}
+              </h1>
+              <p>
+                {trip.practice
+                  ? "Try a fictional trip to Juniper Theatre. Change a door policy and see how it affects your options."
+                  : "Check the step-free connections between 66 St–Lincoln Center and David Geffen Hall."}
+              </p>
+              <div className="route">
+                <div className="rail">
+                  <i />
+                  <i />
+                  <i />
+                </div>
+                <div>
+                  <strong>
+                    {trip.practice
+                      ? "Juniper platform"
+                      : "66 St–Lincoln Center"}
+                  </strong>
+                  <span>
+                    {trip.practice
+                      ? "East or west lift"
+                      : "Direction-specific elevator"}
+                  </span>
+                </div>
+                <div>
+                  <strong>
+                    {trip.practice ? "Plaza or ramp" : "Broadway crossing"}
+                  </strong>
+                  <span>
+                    {trip.practice
+                      ? "Check the door cutoff"
+                      : "Street conditions unconfirmed"}
+                  </span>
+                </div>
+                <div>
+                  <strong>
+                    {trip.practice ? "Studio A" : "David Geffen Hall"}
+                  </strong>
+                  <span>
+                    {trip.practice
+                      ? "19:00 performance"
+                      : "Two different entrances"}
+                  </span>
+                </div>
+              </div>
+            </section>
+            <form
+              className="panel"
+              onSubmit={(e) => {
+                e.preventDefault();
+                review();
+              }}
+            >
+              <h2>{trip.practice ? "Practice details" : "Your trip"}</h2>
+              {trip.practice ? (
+                <>
+                  <label>
+                    Platform arrival
+                    <select
+                      value={trip.arrival}
+                      onChange={(e) =>
+                        set({ ...trip, arrival: +e.target.value })
+                      }
+                    >
+                      <option value="1120">18:40</option>
+                      <option value="1110">18:30</option>
+                    </select>
+                  </label>
+                  <label>
+                    Minutes to spare
+                    <input
+                      required
+                      min="0"
+                      max="60"
+                      type="number"
+                      value={Number.isNaN(trip.buffer) ? "" : trip.buffer}
+                      onChange={(e) =>
+                        set({ ...trip, buffer: e.target.valueAsNumber })
+                      }
+                    />
+                  </label>
+                  <p>
+                    Start at 18:40 with zero buffer. After checking, try closing
+                    the east door earlier.
+                  </p>
+                </>
+              ) : (
+                <>
+                  <label>
+                    Train direction
+                    <select
+                      required
+                      value={trip.dir}
+                      onChange={(e) =>
+                        set({ ...trip, dir: e.target.value as Trip["dir"] })
+                      }
+                    >
+                      <option value="">Select direction</option>
+                      <option value="uptown">Uptown</option>
+                      <option value="downtown">Downtown</option>
+                    </select>
+                  </label>
+                  <label>
+                    Destination
+                    <select
+                      required
+                      value={trip.space}
+                      onChange={(e) =>
+                        set({ ...trip, space: e.target.value as Trip["space"] })
+                      }
+                    >
+                      <option value="">Choose a space</option>
+                      <option value="studio">Griffin Sidewalk Studio</option>
+                      <option value="lobby">David Geffen Hall lobby</option>
+                    </select>
+                  </label>
+                  <div className="fields">
+                    <label>
+                      Arrival date
+                      <input
+                        required
+                        type="date"
+                        value={trip.date}
+                        onChange={(e) => set({ ...trip, date: e.target.value })}
+                      />
+                    </label>
+                    <label>
+                      New York time
+                      <input
+                        required
+                        type="time"
+                        value={trip.time}
+                        onChange={(e) => set({ ...trip, time: e.target.value })}
+                      />
+                    </label>
+                  </div>
+                </>
+              )}
+              {error && <p role="alert">{error}</p>}
+              <button className="primary">
+                {trip.practice ? "Check practice trip" : "Check my trip"}{" "}
+                <span aria-hidden="true">→</span>
+              </button>
+              <span className="detail">
+                Review what’s shared before connecting.
+              </span>
+            </form>
+          </div>
+        )}
+      </main>
+    </>
+  );
+}
+createRoot(document.getElementById("root")!).render(
+  role === "planner" ? (
+    <Planner />
+  ) : (
+    <>
+      <Header />
+      <PeerPage />
+    </>
+  ),
+);

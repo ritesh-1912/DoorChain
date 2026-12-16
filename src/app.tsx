@@ -1,3 +1,4 @@
+import { City } from "./City.tsx";
 import { clock } from "../sdk/index.ts";
 import { negotiate } from "./recovery.ts";
 import React, { useEffect, useRef, useState } from "react";
@@ -328,134 +329,146 @@ function Planner() {
           </section>
         ) : step === "review" ? (
           <>
-            <small>
-              {trip.practice ? "Practice scenario" : "NYC access check"} ·
-              Permissions
-            </small>
-            <h1>Check these sources?</h1>
-            <p>
+            <section className="consent">
+              <small>
+                {trip.practice ? "Practice scenario" : "NYC access check"} ·
+                Permissions
+              </small>
+              <h1>Check these sources?</h1>
               {trip.practice && (
-                <>
-                  Platform {trip.arrival === 1110 ? "18:30" : "18:40"} ·{" "}
-                  {trip.buffer} min buffer ·{" "}
-                </>
+                <p className="brief">
+                  Reach Studio A at Juniper Theatre by 19:00 without stairs. The
+                  venue can change its doors while you plan.
+                </p>
               )}
-              Choose who receives these fields. Skipped connections stay
-              unconfirmed.
-            </p>
-            {trip.practice && (
               <p>
-                If this trip fails, Doorchain can ask transit for an earlier
-                arrival using only the calculated cutoff and recheck the venue
-                revision. The transit site never receives your buffer.
+                {trip.practice && (
+                  <>
+                    Platform {trip.arrival === 1110 ? "18:30" : "18:40"} ·{" "}
+                    {trip.buffer} min buffer ·{" "}
+                  </>
+                )}
+                Choose which sites to contact. You can skip either one.
               </p>
-            )}
-            <div className="panel">
-              {(["transit", "venue"] as const).map((peer) => (
-                <label className="check" key={peer}>
-                  <input
-                    type="checkbox"
-                    checked={allow[peer]}
-                    onChange={(e) =>
-                      choose({ ...allow, [peer]: e.target.checked })
-                    }
-                  />
-                  <span>
-                    {peer === "venue"
-                      ? "Venue · Entrance policy"
-                      : trip.practice
-                        ? "Transit · Available arrivals"
-                        : "Transit · Platform elevator"}
-                    <span className="detail">
-                      {origins[peer]}
-                      <br />
-                      {Object.entries(args[peer])
-                        .map(([k, v]) => k + " = " + v)
-                        .join(" · ")}
+              {trip.practice && (
+                <p>
+                  If you need an earlier trip, Doorchain will share the latest
+                  workable arrival time with transit and recheck the venue.
+                </p>
+              )}
+              <div className="panel">
+                {(["transit", "venue"] as const).map((peer) => (
+                  <label className="check" key={peer}>
+                    <input
+                      type="checkbox"
+                      checked={allow[peer]}
+                      onChange={(e) =>
+                        choose({ ...allow, [peer]: e.target.checked })
+                      }
+                    />
+                    <span>
+                      {peer === "venue"
+                        ? "Venue · Entrance policy"
+                        : trip.practice
+                          ? "Transit · Available arrivals"
+                          : "Transit · Platform elevator"}
+                      <span className="detail">
+                        {origins[peer]}
+                        <br />
+                        {trip.practice
+                          ? peer === "transit"
+                            ? "Juniper platform · " + clock(trip.arrival)
+                            : "Studio A · Temporary practice ID"
+                          : Object.entries(args[peer])
+                              .map(([k, v]) => k + " = " + v)
+                              .join(" · ")}
+                      </span>
                     </span>
-                  </span>
-                </label>
-              ))}
-            </div>
-            <div className="controls">
-              <button onClick={run} disabled={!allow.venue && !allow.transit}>
-                Check selected sources
-              </button>
-              <button
-                className="secondary"
-                onClick={() => {
-                  if (out) set(out.trip);
-                  show(out ? "result" : "edit");
-                }}
-              >
-                Cancel
-              </button>
-            </div>
+                  </label>
+                ))}
+              </div>
+              {trip.practice && (
+                <details>
+                  <summary>View temporary ID</summary>
+                  {session}
+                </details>
+              )}
+              <div className="controls">
+                <button onClick={run} disabled={!allow.venue && !allow.transit}>
+                  Check selected sources
+                </button>
+                <button
+                  className="secondary"
+                  onClick={() => {
+                    if (out) set(out.trip);
+                    show(out ? "result" : "edit");
+                  }}
+                >
+                  Cancel
+                </button>
+              </div>
+            </section>
           </>
         ) : (
           <div className="start">
             <section>
               <small>
-                {trip.practice ? "Practice scenario" : "New York City · Line 1"}
+                {trip.practice
+                  ? "Practice scenario"
+                  : "New York City · 66 St–Lincoln Center"}
               </small>
               <h1>
                 {trip.practice
                   ? "Can you make the show?"
-                  : "Which entrance do you need?"}
+                  : "From platform to entrance."}
               </h1>
               <p>
                 {trip.practice
                   ? "Try a fictional trip to Juniper Theatre. Change a door policy and see how it affects your options."
-                  : "Check the step-free connections between 66 St–Lincoln Center and David Geffen Hall."}
+                  : "Check the elevator, street crossing and entrance for a step-free trip from 66 St to David Geffen Hall."}
               </p>
-              <div className="route">
-                <div className="rail">
-                  <i />
-                  <i />
-                  <i />
-                </div>
-                <div>
-                  <strong>
-                    {trip.practice
-                      ? "Juniper platform"
-                      : "66 St–Lincoln Center"}
-                  </strong>
-                  <span>
-                    {trip.practice
-                      ? "East or west lift"
-                      : "Direction-specific elevator"}
+              <City practice={trip.practice} />
+              {!trip.practice ? (
+                <button
+                  className="challenge"
+                  onClick={() => {
+                    sessionStorage.removeItem("dc-session");
+                    set({ ...first, practice: true, buffer: 5 });
+                    result(undefined);
+                    warn("");
+                    sessionSet(scenario());
+                    show("review");
+                  }}
+                >
+                  <span className="switch" aria-hidden="true">
+                    ↗
                   </span>
-                </div>
-                <div>
-                  <strong>
-                    {trip.practice ? "Plaza or ramp" : "Broadway crossing"}
-                  </strong>
                   <span>
-                    {trip.practice
-                      ? "Check the door cutoff"
-                      : "Street conditions unconfirmed"}
+                    Try a door closing early
+                    <span>
+                      Practice trip · See how two sites find a new arrival
+                    </span>
                   </span>
+                </button>
+              ) : (
+                <div className="itinerary">
+                  <span>Platform</span>
+                  <span>Entry cutoff</span>
+                  <span>19:00 show</span>
                 </div>
-                <div>
-                  <strong>
-                    {trip.practice ? "Studio A" : "David Geffen Hall"}
-                  </strong>
-                  <span>
-                    {trip.practice
-                      ? "19:00 performance"
-                      : "Two different entrances"}
-                  </span>
-                </div>
-              </div>
+              )}
             </section>
             <form
-              className="panel"
+              className="panel tripForm"
               onSubmit={(e) => {
                 e.preventDefault();
                 review();
               }}
             >
-              <h2>{trip.practice ? "Practice details" : "Your trip"}</h2>
+              <div className="row">
+                <h2>{trip.practice ? "Practice details" : "Your trip"}</h2>
+                <span className="stepfree">Step-free</span>
+              </div>
               {trip.practice ? (
                 <>
                   <label>
@@ -484,8 +497,8 @@ function Planner() {
                     />
                   </label>
                   <p>
-                    Start at 18:40 with zero buffer. After checking, try closing
-                    the east door earlier.
+                    Try 5 minutes to spare. After checking, move the east cutoff
+                    to 18:45 on the venue site.
                   </p>
                 </>
               ) : (
@@ -546,7 +559,7 @@ function Planner() {
                 <span aria-hidden="true">→</span>
               </button>
               <span className="detail">
-                Review what’s shared before connecting.
+                You approve each site before contact.
               </span>
             </form>
           </div>

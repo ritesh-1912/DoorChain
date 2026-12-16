@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" href="data:," />
+    <title>Doorchain</title>
+    <link rel="agent-manifest" href="/agent-manifest.json" />
+    <link rel="stylesheet" href="/assistant.css" />
+  </head>
+  <body>
+    <main id="agent-app"></main>
+    <script type="module">
+      import { boot } from "./runtime/index.js";
+      await boot("#agent-app", {
+        originUrl: location.origin + "/",
+        sandboxWorkerUrl: location.origin + "/runtime/sandbox-worker.js",
+      });
+    </script>
+  </body>
+</html>

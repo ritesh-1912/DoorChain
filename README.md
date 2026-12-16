@@ -2,6 +2,18 @@
 
 Check the last connection from 66 St–Lincoln Center to the right David Geffen Hall entrance. Doorchain pairs direction-specific elevator reports with venue guidance, highlights missing street evidence and drafts a question for staff. It is an independent planning prototype. No NYC route is certified as step-free.
 
+![Doorchain planner with the NYC form and practice shortcut](docs/screens/planner.png)
+
+## Try a disruption
+
+Choose **Try a door closing early**. This starts a fresh fictional theatre session. Approve both sites. The 18:40 arrival originally reaches the room at 18:50. Open **Edit venue policy**, review the suggested 18:45 cutoff and confirm. Return to the planner and recheck.
+
+The east entrance is now two minutes out of reach. The west path leaves four minutes when you asked for five. Doorchain calculates that you need to reach the platform by 18:39. Only then does it ask the transit site for another option. The 18:30 offer is checked against a fresh venue revision before it appears. You can accept or keep the original time.
+
+[See the mobile offer](docs/screens/offer.png) · [Judge walkthrough](docs/JUDGE_REVIEW.md) · [Verification and limitations](docs/VERIFICATION.md)
+
+Open the coordination details to inspect the steps. Change the buffer from five to four minutes to see why West becomes possible. This preview runs locally on the last checked evidence. Applying a different buffer requires a new check. The optional model can call the same calculation through website_compare_buffer. Form actions and route decisions remain deterministic.
+
 ## Run locally
 
 Use Node 24 and npm. No API key is needed for the structured planner.

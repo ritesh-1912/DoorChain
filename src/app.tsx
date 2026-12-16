@@ -1,3 +1,5 @@
+import { clock } from "../sdk/index.ts";
+import { negotiate } from "./recovery.ts";
 import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { DateTime } from "luxon";
@@ -143,6 +145,7 @@ function Planner() {
             space: trip.space,
             arrival: trip.date + "T" + trip.time,
           },
+      verifiedSteps: out?.trace,
       assessment: out ? summary(out) : "No check yet. Ask for missing fields.",
     });
     const draft = (e: Event) => {
@@ -169,7 +172,10 @@ function Planner() {
     return () => window.removeEventListener("doorchain-draft", draft);
   }, [trip, out, mode]);
   const args: Record<Peer, Fields> = trip.practice
-    ? { venue: { mode: "practice", session }, transit: { mode: "practice" } }
+    ? {
+        venue: { mode: "practice", session },
+        transit: { mode: "practice", arrival: clock(trip.arrival) },
+      }
     : {
         venue: {
           mode: "nyc",
@@ -222,6 +228,37 @@ function Planner() {
     );
     if (stop.signal.aborted) return;
     const next = decide(trip, session, pair[0], pair[1], messages, allow.venue);
+    if (trip.practice && next.policy) {
+      next.trace = [];
+      try {
+        next.policy = await negotiate(
+          pair[0],
+          pair[1],
+          trip.arrival,
+          trip.buffer,
+          async (latest) => {
+            update((list) => [
+              ...list,
+              "Checking earlier arrivals by " + clock(latest),
+            ]);
+            return read(
+              "transit",
+              { latest: clock(latest) },
+              signal,
+              "find_arrival",
+            );
+          },
+          () => read("venue", args.venue, signal),
+          next.trace,
+        );
+      } catch {
+        next.policy = undefined;
+        next.notes.push(
+          "Could not confirm a matching offer. Check both sources again.",
+        );
+      }
+      if (stop.signal.aborted) return;
+    }
     if (
       out?.session === session &&
       out?.policy &&
@@ -306,6 +343,13 @@ function Planner() {
               Choose who receives these fields. Skipped connections stay
               unconfirmed.
             </p>
+            {trip.practice && (
+              <p>
+                If this trip fails, Doorchain can ask transit for an earlier
+                arrival using only the calculated cutoff and recheck the venue
+                revision. The transit site never receives your buffer.
+              </p>
+            )}
             <div className="panel">
               {(["transit", "venue"] as const).map((peer) => (
                 <label className="check" key={peer}>

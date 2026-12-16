@@ -18,7 +18,12 @@ export function scenario() {
   return key;
 }
 // Only obtain a manifest after the user has approved this origin and exact fields.
-export async function read(peer: Peer, args: Fields, signal: AbortSignal) {
+export async function read(
+  peer: Peer,
+  args: Fields,
+  signal: AbortSignal,
+  name = "read_" + peer,
+) {
   const base = origins[peer];
   const response = await fetch(base + "/agent-manifest.json", {
     signal,
@@ -45,7 +50,7 @@ export async function read(peer: Peer, args: Fields, signal: AbortSignal) {
   try {
     await client.connect();
     const catalog = await client.request("catalog");
-    const name = "read_" + peer;
+
     if (
       !catalog.some(
         (a: { name: string; effect: string }) =>

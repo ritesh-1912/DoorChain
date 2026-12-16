@@ -30,6 +30,7 @@ export type Outcome = {
   door?: string;
   sessionAllowed: boolean;
   change?: string;
+  trace?: import("./recovery.ts").Exchange[];
 };
 export function decide(
   trip: Trip,
@@ -227,6 +228,17 @@ export function Results({
           </p>
         ))}
       </section>
+      {o.trace?.length ? (
+        <details className="exchange" open={Boolean(p?.alternative)}>
+          <summary>How the sites coordinated · {o.trace.length} steps</summary>
+          {o.trace.map((entry, i) => (
+            <div key={i}>
+              <strong>{entry.source}</strong>
+              <span>{entry.detail}</span>
+            </div>
+          ))}
+        </details>
+      ) : null}
       <div className="columns">
         <section>
           <h2>{p?.proposal ? "Proposed connections" : "Your connections"}</h2>

@@ -4,7 +4,7 @@ const space = enumeration("studio", "lobby"),
   direction = enumeration("uptown", "downtown");
 const slot = {
   type: "string",
-  description: "Local arrival in YYYY-MM-DDTHH:mm format",
+  description: "NYC YYYY-MM-DDTHH:mm or practice HH:mm",
 };
 const mode = enumeration("nyc", "practice");
 function register(actions, bridge) {
@@ -14,6 +14,46 @@ function register(actions, bridge) {
       : config.role === "venue"
         ? { mode, space, session: { type: "string" }, arrival: slot }
         : {};
+  if (config.role === "transit")
+    actions.register({
+      name: "find_arrival",
+      description:
+        "Practice only. Find the latest Juniper platform arrival at or before the given local HH:mm cutoff. No reservations.",
+      effect: "read",
+      ...(bridge
+        ? { availability: "bridge", callerOrigins: [config.origins.planner] }
+        : {}),
+      inputSchema: {
+        type: "object",
+        properties: {
+          latest: {
+            type: "string",
+            minLength: 5,
+            maxLength: 5,
+          },
+        },
+        required: ["latest"],
+        additionalProperties: false,
+      },
+      execute: async ({ latest }) => {
+        if (!/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(latest))
+          return { ok: false, reason: "Use HH:mm" };
+        const data = await (
+          await fetch("/api/evidence?mode=practice", {
+            cache: "no-store",
+            redirect: "error",
+          })
+        ).json();
+        const limit = Number(latest.slice(0, 2)) * 60 + Number(latest.slice(3));
+        return {
+          ...data,
+          arrivals: data.arrivals
+            .filter((t) => t <= limit)
+            .sort((a, b) => b - a)
+            .slice(0, 1),
+        };
+      },
+    });
   actions.register({
     name: config.action,
     description:
@@ -31,7 +71,17 @@ function register(actions, bridge) {
         "/api/evidence?" + new URLSearchParams(args),
         { cache: "no-store", redirect: "error" },
       );
-      return response.json();
+      const data = await response.json();
+      if (
+        config.role === "transit" &&
+        args.mode === "practice" &&
+        args.arrival
+      ) {
+        const slot =
+          Number(args.arrival.slice(0, 2)) * 60 + Number(args.arrival.slice(3));
+        return { ...data, arrivals: data.arrivals.filter((t) => t === slot) };
+      }
+      return data;
     },
   });
   if (config.role === "planner" && !bridge)

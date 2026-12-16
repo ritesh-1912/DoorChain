@@ -77,6 +77,8 @@ try {
   await button("Check practice trip");
   await button("Check selected sources");
   await wait(/Arrive 10 minutes earlier/);
+  await wait(/Requested a platform arrival by 18:39/);
+  await wait(/Reconfirmed revision 2/);
   await page.setViewportSize({ width: 375, height: 812 });
   await page.screenshot({ path: "/tmp/dc-mobile.png" });
   await audit("practice");

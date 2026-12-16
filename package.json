@@ -26,6 +26,8 @@
   },
   "scripts": {
     "networks": "node scripts/networks.mjs",
-    "bridge": "npm run networks && node tests/bridge.mjs"
+    "bridge": "npm run networks && node tests/bridge.mjs",
+    "test": "vitest run",
+    "check": "tsc --noEmit"
   }
 }

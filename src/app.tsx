@@ -28,6 +28,9 @@ function Header({
 }) {
   return (
     <header>
+      <a className="skip" href="#trip">
+        Skip to trip
+      </a>
       <nav>
         <a className="logo" href="/">
           <svg width="39" height="38" viewBox="0 0 39 38" aria-hidden="true">
@@ -70,7 +73,13 @@ const first: Trip = {
   buffer: 0,
 };
 function Saved({ reset }: { reset: () => void }) {
-  const [value, set] = useState(() => localStorage.getItem("dc-plan"));
+  const [value, set] = useState(() => {
+    try {
+      return localStorage.getItem("dc-plan");
+    } catch {
+      return null;
+    }
+  });
   return (
     <>
       <small>On this device</small>
@@ -111,6 +120,7 @@ function Planner() {
     [session, sessionSet] = useState("");
   const [allow, choose] = useState({ venue: true, transit: true });
   const pending = useRef<AbortController | null>(null);
+  const [updates, update] = useState<string[]>([]);
   const main = useRef<HTMLElement>(null);
   const mode = step === "saved" ? "saved" : trip.practice ? "practice" : "nyc";
   const edit = (m: string) => {
@@ -192,6 +202,7 @@ function Planner() {
     const stop = new AbortController();
     pending.current = stop;
     show("busy");
+    update([]);
     const messages: string[] = [];
     const signal = AbortSignal.any([stop.signal, AbortSignal.timeout(30000)]);
     const pair = await Promise.all(
@@ -201,7 +212,9 @@ function Planner() {
           return;
         }
         try {
-          return await read(peer, args[peer], signal);
+          const response = await read(peer, args[peer], signal);
+          if (!signal.aborted) update((list) => [...list, peer + " responded"]);
+          return response;
         } catch {
           messages.push("Could not verify " + peer + " data. Recheck later.");
         }
@@ -209,6 +222,18 @@ function Planner() {
     );
     if (stop.signal.aborted) return;
     const next = decide(trip, session, pair[0], pair[1], messages, allow.venue);
+    if (
+      out?.session === session &&
+      out?.policy &&
+      next.policy &&
+      next.policy.site.revision < out.policy.site.revision
+    ) {
+      next.policy = undefined;
+      next.notes.push(
+        "The venue lost this session. Start a new practice session.",
+      );
+      sessionStorage.removeItem("dc-session");
+    }
     if (
       out?.policy &&
       next.policy &&
@@ -226,7 +251,7 @@ function Planner() {
   return (
     <>
       <Header mode={mode} change={edit} />
-      <main tabIndex={-1} ref={main}>
+      <main id="trip" tabIndex={-1} ref={main}>
         {step === "saved" ? (
           <Saved reset={() => edit("nyc")} />
         ) : step === "result" && out ? (
@@ -245,6 +270,16 @@ function Planner() {
         ) : step === "busy" ? (
           <section aria-live="polite">
             <h1>Checking connections…</h1>
+            {updates.map((v) => (
+              <p key={v}>{v}</p>
+            ))}
+            {out && (
+              <p>
+                Previous check · Rechecking
+                <br />
+                {summary(out)}
+              </p>
+            )}
             <button
               onClick={() => {
                 pending.current?.abort();
@@ -262,6 +297,12 @@ function Planner() {
             </small>
             <h1>Check these sources?</h1>
             <p>
+              {trip.practice && (
+                <>
+                  Platform {trip.arrival === 1110 ? "18:30" : "18:40"} ·{" "}
+                  {trip.buffer} min buffer ·{" "}
+                </>
+              )}
               Choose who receives these fields. Skipped connections stay
               unconfirmed.
             </p>
@@ -298,7 +339,10 @@ function Planner() {
               </button>
               <button
                 className="secondary"
-                onClick={() => show(out ? "result" : "edit")}
+                onClick={() => {
+                  if (out) set(out.trip);
+                  show(out ? "result" : "edit");
+                }}
               >
                 Cancel
               </button>

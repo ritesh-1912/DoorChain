@@ -157,7 +157,7 @@ export function Results({
   const save = () => {
     if (
       !confirm(
-        "Save this summary in this browser on " +
+        "Save this summary and replace any previous one in this browser on " +
           location.origin +
           "?\n\n" +
           summary(o),
@@ -311,8 +311,13 @@ export function Results({
               {o.sessionAllowed && (
                 <>
                   <p>
-                    Change the cutoff to 18:45 on the venue site, then return
-                    and recheck.
+                    {!p
+                      ? "Open the venue site to check your practice session."
+                      : p.site.revision === 1
+                        ? "Change the cutoff to 18:45 on the venue site, then return and recheck."
+                        : t.buffer === 0 && t.arrival === 1120
+                          ? "Try editing the trip to require 5 minutes to spare."
+                          : "Edit the entry cutoff or ramp evidence and recheck the result."}
                   </p>
                   <a
                     href={origins.venue + "/#edit=" + o.session}
@@ -383,6 +388,38 @@ export function Results({
           <a href={hall}>Venue guide, reviewed Dec 16, 2026 ↗</a>
         </section>
       )}
+      <details className="receipt">
+        <summary>Connection details · {o.checked}</summary>
+        <p>These reads use the Cognizant browser bridge. Chat is optional.</p>
+        <p>
+          Transit · {origins.transit} ·{" "}
+          {p ? "juniper-arrivals" : (lift?.id ?? "No validated record")}
+        </p>
+        <p>
+          Venue · {origins.venue} ·{" "}
+          {p
+            ? "Juniper revision " + p.site.revision
+            : door
+              ? t.space + " · 2026-12-16"
+              : "No validated record"}
+        </p>
+        {p &&
+          p.paths.map((path) => (
+            <p key={path.steps[0].edge.id}>
+              {path.steps
+                .map(
+                  (s) =>
+                    s.edge.id +
+                    " " +
+                    (s.time === null ? "?" : clock(s.time)) +
+                    (s.edge.lastEntry !== undefined
+                      ? " (until " + clock(s.edge.lastEntry) + ")"
+                      : ""),
+                )
+                .join(" → ")}
+            </p>
+          ))}
+      </details>
       <div className="controls">
         <button onClick={again}>Recheck</button>
         <button className="secondary" disabled={saved} onClick={save}>

@@ -187,7 +187,7 @@ export function Transit() {
 }
 export function Peer() {
   return (
-    <main>
+    <main id="trip" tabIndex={-1}>
       <a href={origins.planner}>← Planner</a>
       <br />
       <br />

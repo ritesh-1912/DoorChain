@@ -539,3 +539,26 @@ pre {
     width: 100%;
   }
 }
+.skip {
+  position: absolute;
+  top: -100px;
+  background: white;
+  padding: 12px;
+}
+.skip:focus {
+  top: 0;
+}
+.receipt {
+  border-top: 1px solid var(--line);
+  margin: 30px 0;
+  padding-top: 18px;
+}
+.receipt summary {
+  font-weight: 650;
+  color: var(--brand);
+  cursor: pointer;
+  min-height: 48px;
+}
+#agent-app [data-d="always"] {
+  display: none;
+}

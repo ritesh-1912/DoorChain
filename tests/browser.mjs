@@ -20,6 +20,7 @@ async function audit(name) {
     .include("#root")
     .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
     .analyze();
+  assert.equal(result.violations.length, 0, name + " accessibility audit");
   console.log(
     name,
     result.violations.map((v) => [v.id, v.nodes[0].target]),
@@ -31,6 +32,9 @@ try {
   await page.waitForSelector("#ns-apply", { state: "attached" });
   await page.screenshot({ path: "/tmp/dc-ui.png" });
   await audit("start");
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Enter");
+  assert.equal(await page.evaluate(() => document.activeElement.id), "trip");
   await button("Check my trip");
   assert.ok((await page.locator("select:invalid").count()) === 2);
   await page.getByLabel("Train direction").selectOption("uptown");
@@ -43,7 +47,7 @@ try {
     requests.filter((x) => x.startsWith("http://127.0.0.1:4311")).length,
     0,
   );
-  console.log("NYC denial", await main());
+  assert.match(await main(), /Current curb and path conditions are unknown/);
   await button("Recheck");
   await page.getByLabel(/Venue · Entrance/).check();
   await button("Check selected sources");
@@ -100,6 +104,37 @@ try {
   page.once("dialog", (d) => d.accept());
   await button("Delete summary");
   await wait("No summary saved yet.");
+  await button("Practice");
+  await page.getByLabel("Minutes to spare").fill("0");
+  await page.getByLabel("Platform arrival").selectOption("1120");
+  await peer.getByLabel("West ramp confirmed").uncheck();
+  peer.once("dialog", (d) => d.accept());
+  await button("Review change", peer);
+  await peer.getByText(/Revision 3 confirmed/).waitFor();
+  await button("Check practice trip");
+  await button("Check selected sources");
+  await wait(/West ramp unconfirmed/);
+  await page.route("http://127.0.0.1:4311/agent-manifest.json", (r) =>
+    r.abort(),
+  );
+  await button("Recheck");
+  await button("Check selected sources");
+  await wait(/Could not verify venue/);
+  await page.unrouteAll();
+  await page.route(
+    "http://127.0.0.1:4311/agent-manifest.json",
+    (r) =>
+      new Promise((resolve) =>
+        setTimeout(() => resolve(r.continue().catch(() => {})), 1200),
+      ),
+  );
+  await button("Recheck");
+  await button("Check selected sources");
+  await button("Stop checking");
+  await wait("Check these sources?");
+  await page.unrouteAll({ behavior: "wait" });
+  await page.locator("#assistant").scrollIntoViewIfNeeded();
+  await page.screenshot({ path: "/tmp/dc-chat.png" });
   assert.deepEqual(errors, []);
   console.log("PASS real browser flow");
 } catch (e) {

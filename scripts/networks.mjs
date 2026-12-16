@@ -15,8 +15,17 @@ const origins = Object.fromEntries(
     ).origin,
   ]),
 );
+if (new Set(Object.values(origins)).size !== 3)
+  throw Error("Three different origins are required");
+if (
+  Object.values(origins).some((o) => !o.startsWith("https://")) &&
+  !Object.values(origins).every((o) =>
+    /^http:\/\/(127\.0\.0\.1|localhost):[0-9]+$/.test(o),
+  )
+)
+  throw Error("Use three HTTPS origins or local test servers");
 const template = parseHocon(read("vendor/templates/network.hocon", "utf8"));
-const { partner_rules, cruse_rules } = template.commondefs.replacement_strings;
+const { partner_rules } = template.commondefs.replacement_strings;
 for (const [role, front, description, question] of [
   [
     "planner",
@@ -42,6 +51,21 @@ for (const [role, front, description, question] of [
     action = "read_" + role;
   mkdirSync(dir + "bridge", { recursive: true });
   cpSync("vendor/runtime", dir + "runtime", { recursive: true });
+  // Keep the vendored source pristine and label the two deployment-specific edits.
+  const engine = dir + "runtime/engine.js";
+  const original = read(engine, "utf8");
+  if (
+    !original.includes("maxAgentCalls: 24") ||
+    !original.includes("Date.now() + 90_000")
+  )
+    throw Error("Review upstream runtime limits");
+  write(
+    engine,
+    "// Modified by Doorchain: at most 12 invocations and 30s composition budget.\n" +
+      original
+        .replace("maxAgentCalls: 24", "maxAgentCalls: 12")
+        .replace("Date.now() + 90_000", "Date.now() + 30_000"),
+  );
   cpSync("vendor/templates/assistant.css", dir + "assistant.css");
   const manifest = JSON.parse(
     read("vendor/templates/agent-manifest.json", "utf8")

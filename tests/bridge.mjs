@@ -5,6 +5,7 @@ import { host } from "../scripts/host.mjs";
 import { MockRouter } from "../vendor/mock_router.mjs";
 import { PageScripts } from "../vendor/page_scripts.mjs";
 const real = process.env.LOCAL_MODEL === "1";
+const live = real && process.env.RUNNING_SITES === "1";
 const key = "local-test-value";
 const router = new MockRouter(
   key,
@@ -18,22 +19,24 @@ MockRouter.resultSummary = (content) => content;
 const port = real ? 11479 : await router.listen(0);
 let revision = 7;
 const calls = [];
-const servers = await Promise.all(
-  ["planner", "venue", "transit"].map((r, i) =>
-    host(r, 4310 + i, (req, res) => {
-      calls.push([r, req.url]);
-      res.setHeader("Content-Type", "application/json");
-      res.end(
-        JSON.stringify({
-          id: "studio-east",
-          revision,
-          entrance: "Broadway",
-          mode: "practice",
+const servers = live
+  ? []
+  : await Promise.all(
+      ["planner", "venue", "transit"].map((r, i) =>
+        host(r, 4310 + i, (req, res) => {
+          calls.push([r, req.url]);
+          res.setHeader("Content-Type", "application/json");
+          res.end(
+            JSON.stringify({
+              id: "studio-east",
+              revision,
+              entrance: "Broadway",
+              mode: "practice",
+            }),
+          );
         }),
-      );
-    }),
-  ),
-);
+      ),
+    );
 let browser;
 try {
   browser = await chromium.launch({ channel: "chrome", headless: true });
@@ -43,6 +46,8 @@ try {
     page.setDefaultTimeout(real ? 90000 : 9000);
     const visits = [];
     page.on("request", (req) => {
+      if (live && req.url().startsWith("http://127.0.0.1:4311/api/evidence"))
+        calls.push(["venue", req.url()]);
       if (req.url().startsWith("http://127.0.0.1:4311")) visits.push(req.url());
     });
     page.on("pageerror", (err) => console.error(err.message));
@@ -79,13 +84,21 @@ try {
         assert.equal(visits.length, 0);
         assert.equal(calls.length, before);
       } else {
-        await page.waitForFunction((rev) => {
-          const text = document.querySelector("#ns-msgs")?.textContent || "";
-          return text.includes("studio-east") && text.includes(String(rev));
-        }, revision);
+        if (live)
+          await page.waitForFunction(() => {
+            const text = document.querySelector("#ns-msgs")?.textContent || "";
+            return text.includes("2026-12-16") && text.includes("Broadway");
+          });
+        else
+          await page.waitForFunction((rev) => {
+            const text = document.querySelector("#ns-msgs")?.textContent || "";
+            return text.includes("studio-east") && text.includes(String(rev));
+          }, revision);
         assert.equal(calls[before][0], "venue");
         assert.ok(visits.some((v) => v.endsWith("/bridge/action-bridge.html")));
-        console.log("Returned studio-east revision", revision++);
+        if (live)
+          console.log("Returned venue API entrance and dated source revision");
+        else console.log("Returned studio-east revision", revision++);
       }
       console.log("PASS", decision, real ? "local Mistral" : "scripted router");
     } catch (error) {

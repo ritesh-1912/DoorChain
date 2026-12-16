@@ -1,4 +1,4 @@
-import { clock, pack, type Path } from "../sdk/index.ts";
+import { clock, pack, evaluate, type Pack, type Path } from "../sdk/index.ts";
 import { plan, timetable } from "./evidence.ts";
 
 // Work backwards from each door and the room deadline. Keep the least
@@ -104,4 +104,26 @@ export async function negotiate(
     },
   );
   return revised;
+}
+
+// This answers a hypothetical constraint without predicting unsampled trains.
+// Return only finite values and labels from the validated practice snapshot.
+export function compareBuffer(site: Pack, arrival: number, buffer: number) {
+  if (!Number.isInteger(buffer) || buffer < 0 || buffer > 60)
+    throw Error("Invalid buffer");
+  const { paths, best } = evaluate(site, arrival, 1140, buffer);
+  const limit = platformLimit(paths, 1140 - buffer);
+  return {
+    mode: "practice",
+    revision: site.revision,
+    buffer,
+    platform: clock(arrival),
+    latestPlatform: limit === undefined ? null : clock(limit),
+    roomBy: clock(1140 - buffer),
+    route: best?.steps[0].edge.id ?? null,
+    roomArrival: best ? clock(best.arrival!) : null,
+    reasons: paths.flatMap((path) => path.reasons),
+    scope:
+      "Last checked venue policy only. No service requested or trip changed.",
+  };
 }

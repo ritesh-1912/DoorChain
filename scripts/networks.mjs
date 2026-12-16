@@ -79,7 +79,7 @@ for (const [role, front, description, question] of [
   manifest.allowed_peers = peers.map((p) => origins[p]);
   manifest.peer_policy.note = "Only listed origins after consent.";
   manifest.actions.agentTools = peers.length
-    ? [action, "draft_trip"]
+    ? [action, "draft_trip", "compare_buffer"]
     : role === "transit"
       ? [action, "find_arrival"]
       : [action];
@@ -92,7 +92,7 @@ for (const [role, front, description, question] of [
     action +
     " for local facts. Include the source ID and revision. Never infer access from missing reports or promise a reservation. " +
     (peers.length
-      ? "Use website_read_planner to explain current results and verified recovery steps. For a Juniper alternative ask transit_access for the latest arrival by the computed cutoff. Never share the session or user details. Use venue_access for entrances and transit_access for elevators. Use website_draft_trip to fill in NYC trip details for review, ask for missing direction or room. Delegate only necessary nonpersonal fields. {partner_rules}"
+      ? "Use website_read_planner to explain current results and verified recovery steps. For hypothetical buffer changes use website_compare_buffer with minutes, explicitly call it practice, and distinguish the platform deadline from an offered service. For a Juniper alternative ask transit_access for the latest arrival by the computed cutoff. Never share the session or user details. Use venue_access for entrances and transit_access for elevators. Use website_draft_trip to fill in NYC trip details for review, ask for missing direction or room. Delegate only necessary nonpersonal fields. {partner_rules}"
       : role === "transit"
         ? "For Juniper alternatives call website_find_arrival with the requested HH:mm deadline."
         : "") +

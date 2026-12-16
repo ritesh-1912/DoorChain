@@ -86,6 +86,24 @@ function register(actions, bridge) {
   });
   if (config.role === "planner" && !bridge)
     actions.register({
+      name: "compare_buffer",
+      description:
+        "Calculate a hypothetical 0–60 minute buffer from the last checked Juniper venue. Does not change the confirmed trip or contact a peer.",
+      effect: "read",
+      inputSchema: {
+        type: "object",
+        properties: { minutes: { type: "integer", minimum: 0, maximum: 60 } },
+        required: ["minutes"],
+        additionalProperties: false,
+      },
+      execute: ({ minutes }) =>
+        window.compareBuffer?.(minutes) ?? {
+          ok: false,
+          reason: "First check a practice trip on the planner.",
+        },
+    });
+  if (config.role === "planner" && !bridge)
+    actions.register({
       name: "draft_trip",
       description:
         "Fill in NYC trip fields for review. Never submits or contacts a peer.",

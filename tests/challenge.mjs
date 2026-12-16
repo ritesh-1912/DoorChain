@@ -41,6 +41,12 @@ try {
       ),
   );
   await page.screenshot({ path: "/tmp/dc-offer.png" });
+  const slider = page.getByRole("slider");
+  await slider.press("ArrowLeft");
+  await wait(/West lift works at 18:40/);
+  await slider.press("ArrowRight");
+  await wait(/Reach the platform by 18:39/);
+  assert.equal(requests.length, 6);
   await click(page, "Keep original time");
   await wait(/Original time kept · No matching path/);
   await click(page, "Review alternative");

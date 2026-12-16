@@ -1,6 +1,6 @@
 import { City } from "./City.tsx";
 import { clock } from "../sdk/index.ts";
-import { negotiate } from "./recovery.ts";
+import { compareBuffer, negotiate } from "./recovery.ts";
 import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { DateTime } from "luxon";
@@ -137,6 +137,11 @@ function Planner() {
     if (step !== "edit" || out) main.current?.focus();
   }, [step]);
   useEffect(() => {
+    const policy = out?.policy;
+    window.compareBuffer =
+      policy && step === "result"
+        ? (minutes) => compareBuffer(policy.site, out.trip.arrival, minutes)
+        : undefined;
     window.tripSummary = () => ({
       mode,
       trip: trip.practice
@@ -171,7 +176,7 @@ function Planner() {
     };
     window.addEventListener("doorchain-draft", draft);
     return () => window.removeEventListener("doorchain-draft", draft);
-  }, [trip, out, mode]);
+  }, [trip, out, mode, step]);
   const args: Record<Peer, Fields> = trip.practice
     ? {
         venue: { mode: "practice", session },
@@ -314,6 +319,10 @@ function Planner() {
             edit={() => {
               result(undefined);
               show("edit");
+            }}
+            testBuffer={(buffer) => {
+              set({ ...trip, buffer });
+              review();
             }}
             accept={(arrival) => {
               set({ ...trip, arrival });

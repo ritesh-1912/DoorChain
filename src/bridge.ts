@@ -5,6 +5,7 @@ export type Fields = Record<string, string>;
 declare global {
   interface Window {
     doorchain: { role: Role; origins: Record<Role, string> };
+    compareBuffer?: (minutes: number) => unknown;
     tripSummary?: () => unknown;
   }
 }

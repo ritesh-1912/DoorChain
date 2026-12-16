@@ -741,3 +741,43 @@ pre {
     margin: 4px 0;
   }
 }
+.preview {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 36px;
+  padding: 28px;
+  border: 1px solid #c5dbd0;
+  border-radius: 16px;
+  background: #eaf4ec;
+}
+.preview h2 {
+  margin-top: 8px;
+}
+#root .preview input[type="range"] {
+  cursor: pointer;
+  accent-color: #006c60;
+  margin: 0;
+  padding: 0;
+  display: block;
+  background: transparent;
+}
+#root .preview label {
+  margin: 0;
+}
+.preview .row {
+  font-size: 0.9rem;
+}
+.preview strong {
+  color: #054f46;
+}
+#root .preview button {
+  background: white;
+  border: 1px solid #408074;
+}
+@media (max-width: 760px) {
+  .preview {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    padding: 18px;
+  }
+}

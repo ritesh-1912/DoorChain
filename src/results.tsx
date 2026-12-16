@@ -1,3 +1,4 @@
+import { compareBuffer } from "./recovery.ts";
 import React, { useState } from "react";
 import { clock } from "../sdk/index.ts";
 import { origins } from "./bridge.ts";
@@ -129,16 +130,82 @@ export function summary(o: Outcome) {
     "Checked " + o.checked,
   ].join("\n");
 }
+function Preview({
+  policy,
+  trip,
+  apply,
+}: {
+  policy: NonNullable<Outcome["policy"]>;
+  trip: Trip;
+  apply: (b: number) => void;
+}) {
+  const [buffer, set] = useState(trip.buffer);
+  const preview = compareBuffer(policy.site, trip.arrival, buffer);
+  return (
+    <section className="preview">
+      <div>
+        <small>Practice · Venue revision {preview.revision}</small>
+        <h2>How much time do you need?</h2>
+        <label htmlFor="buffer">
+          Minutes to spare · <strong>{buffer}</strong>
+        </label>
+        <input
+          id="buffer"
+          type="range"
+          min="0"
+          max="60"
+          value={buffer}
+          onChange={(e) => set(e.target.valueAsNumber)}
+        />
+        <div className="row">
+          <span>0 min</span>
+          <span>60 min</span>
+        </div>
+      </div>
+      <div>
+        <p aria-live="polite">
+          {preview.route ? (
+            <>
+              <strong>
+                {preview.route} works at {preview.platform}.
+              </strong>{" "}
+              You reach Studio A at {preview.roomArrival}, by your{" "}
+              {preview.roomBy} target.
+            </>
+          ) : preview.latestPlatform ? (
+            <>
+              <strong>Reach the platform by {preview.latestPlatform}.</strong>{" "}
+              The {preview.platform} arrival misses your target. Recheck to look
+              for a service.
+            </>
+          ) : (
+            <>No complete path has enough evidence for this target.</>
+          )}
+        </p>
+        <button
+          className="secondary"
+          disabled={buffer === trip.buffer}
+          onClick={() => apply(buffer)}
+        >
+          Review this buffer
+        </button>
+        <span className="detail">Local estimate only. No new requests.</span>
+      </div>
+    </section>
+  );
+}
 export function Results({
   o,
   edit,
   again,
   accept,
+  testBuffer,
 }: {
   o: Outcome;
   edit: () => void;
   again: () => void;
   accept: (time: number) => void;
+  testBuffer: (buffer: number) => void;
 }) {
   const { trip: t, policy: p, lift, door } = o;
   const [msg, status] = useState("");
@@ -440,6 +507,7 @@ export function Results({
           ))}
         </details>
       ) : null}
+      {p && <Preview policy={p} trip={t} apply={testBuffer} />}
       <details className="receipt">
         <summary>Connection details · {o.checked}</summary>
         <p>These reads use the Cognizant browser bridge. Chat is optional.</p>

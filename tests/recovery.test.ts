@@ -1,5 +1,5 @@
 import { expect, it, vi } from "vitest";
-import { negotiate } from "../src/recovery.ts";
+import { compareBuffer, negotiate } from "../src/recovery.ts";
 import { juniper } from "../sdk/venues.ts";
 const trip = {
   mode: "practice",
@@ -49,4 +49,13 @@ it("rejects late, mismatched and extra offers", async () => {
     await expect(
       negotiate(changed, trip, 1120, 5, async () => value, vi.fn(), []),
     ).rejects.toThrow();
+});
+it("compares a buffer on the existing policy and separates cutoff from service", () => {
+  const feasible = compareBuffer(changed, 1120, 4);
+  expect(feasible.route).toBe("West lift");
+  const late = compareBuffer(changed, 1120, 5);
+  expect(late.route).toBeNull();
+  expect(late.latestPlatform).toBe("18:39");
+  expect(late.roomBy).toBe("18:55");
+  expect(() => compareBuffer(changed, 1120, -1)).toThrow();
 });

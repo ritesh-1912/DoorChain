@@ -283,6 +283,21 @@ function Planner() {
         " to " +
         next.policy.site.revision +
         ".";
+    if (out?.policy && next.policy && out.session === next.session) {
+      const before = out.policy.site.links.find(
+        (edge) => edge.id === "East entrance",
+      )?.lastEntry;
+      const after = next.policy.site.links.find(
+        (edge) => edge.id === "East entrance",
+      )?.lastEntry;
+      if (before !== undefined && after !== undefined && before !== after)
+        next.change =
+          "East entry changed from " +
+          clock(before) +
+          " to " +
+          clock(after) +
+          ".";
+    }
     result(next);
     show("result");
   }

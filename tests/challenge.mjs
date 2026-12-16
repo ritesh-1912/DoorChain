@@ -1,0 +1,57 @@
+import { chromium } from "playwright";
+import assert from "node:assert/strict";
+const browser = await chromium.launch({ channel: "chrome" });
+try {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+  });
+  context.setDefaultTimeout(6000);
+  const page = await context.newPage();
+  const click = (p, name) =>
+    p.getByRole("button", { name, exact: true }).click();
+  const check = () => click(page, "Check selected sources");
+  const wait = (text) => page.locator("main").getByText(text).first().waitFor();
+  const requests = [];
+  page.on("request", (req) => {
+    if (req.url().includes("/api/evidence")) requests.push(new URL(req.url()));
+  });
+  await page.goto("http://127.0.0.1:4310/");
+  await page.locator(".challenge").click();
+  await wait(/5 min buffer/);
+  assert.equal(requests.length, 0);
+  await check();
+  await wait(/Arrive at 18:50/);
+  assert.equal(requests.length, 2);
+  const popup = context.waitForEvent("page");
+  await page.getByText(/Edit venue policy/).click();
+  const peer = await popup;
+  peer.once("dialog", (d) => d.accept());
+  await click(peer, "Review change");
+  await click(peer, "Return to planner tab");
+  await click(page, "Recheck updated policy");
+  await check();
+  await wait(/East entry changed from 19:00 to 18:45/);
+  await wait(/Arrive 10 minutes earlier/);
+  assert.equal(requests.length, 6);
+  assert.ok(
+    requests
+      .filter((r) => r.port === "4312")
+      .every(
+        (r) => !r.searchParams.has("session") && !r.searchParams.has("buffer"),
+      ),
+  );
+  await page.screenshot({ path: "/tmp/dc-offer.png" });
+  await click(page, "Keep original time");
+  await wait(/Original time kept · No matching path/);
+  await click(page, "Review alternative");
+  await click(page, "Use earlier arrival");
+  await check();
+  await wait("Plan updated");
+  await wait(/20 minutes to spare/);
+  assert.equal(requests.length, 8);
+  console.log(
+    "PASS mobile guided challenge · 2 initial + 4 recovery + 2 confirmation requests",
+  );
+} finally {
+  await browser.close();
+}

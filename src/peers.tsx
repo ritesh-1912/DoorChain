@@ -3,6 +3,7 @@ import { clock, minutes, pack, type Pack } from "../sdk/index.ts";
 import { role, scenario, origins } from "./bridge.ts";
 import { assets, transit, hall, entrances } from "./evidence.ts";
 export function Venue() {
+  const editing = location.hash.startsWith("#edit=");
   const [session] = useState(() =>
     location.hash.startsWith("#edit=") ? location.hash.slice(6) : scenario(),
   );
@@ -115,13 +116,40 @@ export function Venue() {
             Review change
           </button>
           <p role="status">{message}</p>
+          {editing && message.includes("confirmed") && (
+            <button onClick={() => window.close()}>
+              Return to planner tab
+            </button>
+          )}
         </section>
         <section>
-          <small>NYC reference · Read only</small>
-          <h2>David Geffen Hall</h2>
-          <p>Studio · {entrances.studio}</p>
-          <p>Lobby · {entrances.lobby}</p>
-          <a href={hall}>Venue access guide ↗</a>
+          {editing ? (
+            <>
+              <small>How to test a change</small>
+              <h2>What if the door shuts early?</h2>
+              <p>
+                Set the cutoff to 18:45 and leave the west ramp confirmed.
+                Review your change, then return to Doorchain.
+              </p>
+              <p>
+                The east entrance is seven minutes from the platform. A visitor
+                arriving at 18:40 would reach it two minutes late.
+              </p>
+              <p>
+                Only this fictional theatre changes. The planner must read the
+                new revision to update its advice.
+              </p>
+            </>
+          ) : (
+            <>
+              {" "}
+              <small>NYC reference · Read only</small>
+              <h2>David Geffen Hall</h2>
+              <p>Studio · {entrances.studio}</p>
+              <p>Lobby · {entrances.lobby}</p>
+              <a href={hall}>Venue access guide ↗</a>
+            </>
+          )}
         </section>
       </div>
     </>
@@ -188,7 +216,13 @@ export function Transit() {
 export function Peer() {
   return (
     <main id="trip" tabIndex={-1}>
-      <a href={origins.planner}>← Planner</a>
+      {role === "venue" && location.hash.startsWith("#edit=") ? (
+        <button className="quiet" onClick={() => window.close()}>
+          ← Back to planner tab
+        </button>
+      ) : (
+        <a href={origins.planner}>← Planner</a>
+      )}
       <br />
       <br />
       {role === "venue" ? <Venue /> : <Transit />}

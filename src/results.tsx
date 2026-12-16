@@ -142,6 +142,10 @@ export function Results({
 }) {
   const { trip: t, policy: p, lift, door } = o;
   const [msg, status] = useState("");
+  const [opened, markOpened] = useState(false);
+  const [kept, keep] = useState(false);
+  const offer = p?.alternative !== undefined && p.proposal && !kept;
+  const resolved = p?.best && t.arrival === 1110 && p.site.revision > 1;
   const [question, setQuestion] = useState(
     "From the " +
       assets[t.dir || "uptown"].side +
@@ -153,7 +157,7 @@ export function Results({
       t.date +
       "?",
   );
-  const best = p?.best ?? p?.proposal;
+  const best = kept ? undefined : (p?.best ?? p?.proposal);
   const [saved, setSaved] = useState(false);
   const save = () => {
     if (
@@ -209,7 +213,7 @@ export function Results({
           : t.dir + " · " + t.date + " · " + t.time + " New York time"}
       </p>
       <section role="status" className={"notice " + (p?.best ? "good" : "")}>
-        <h2>{headline(o)}</h2>
+        <h2>{kept ? "Original time kept · No matching path" : headline(o)}</h2>
         {!t.practice && (
           <p>
             {lift?.matches.length ? "A report overlaps your time. " : ""}Nearby
@@ -228,20 +232,9 @@ export function Results({
           </p>
         ))}
       </section>
-      {o.trace?.length ? (
-        <details className="exchange" open={Boolean(p?.alternative)}>
-          <summary>How the sites coordinated · {o.trace.length} steps</summary>
-          {o.trace.map((entry, i) => (
-            <div key={i}>
-              <strong>{entry.source}</strong>
-              <span>{entry.detail}</span>
-            </div>
-          ))}
-        </details>
-      ) : null}
       <div className="columns">
         <section>
-          <h2>{p?.proposal ? "Proposed connections" : "Your connections"}</h2>
+          <h2>{offer ? "Proposed connections" : "Your connections"}</h2>
           {!t.practice ? (
             <ol>
               <LinkRow tag="1" title={t.dir + " platform"}>
@@ -290,48 +283,84 @@ export function Results({
               <strong>{1140 - best.arrival!} minutes to spare</strong>
             </>
           ) : (
-            <p>Missing evidence cannot be treated as a step-free path.</p>
+            <p>
+              {p?.state === "blocked"
+                ? "Neither path meets every condition at this time."
+                : "Missing evidence cannot be treated as a step-free path."}
+            </p>
           )}
         </section>
         <aside className="panel">
           {t.practice ? (
             <>
               <h2>
-                {p?.alternative !== undefined
+                {offer
                   ? "Review the offer"
-                  : "Change the conditions"}
+                  : kept
+                    ? "Original time kept"
+                    : resolved
+                      ? "Plan updated"
+                      : opened
+                        ? "Ready to recheck?"
+                        : p?.site.revision === 1
+                          ? "Try an earlier closing"
+                          : "Check another option"}
               </h2>
-              {p?.alternative !== undefined && (
+              {offer && p?.alternative !== undefined && (
                 <>
+                  <div className="ticket">
+                    <div>
+                      <small>Platform</small>
+                      <strong>{clock(p.alternative)}</strong>
+                    </div>
+                    <span aria-hidden="true">→</span>
+                    <div>
+                      <small>Studio A</small>
+                      <strong>{clock(p.proposal!.arrival!)}</strong>
+                    </div>
+                  </div>
                   <p>
-                    Use the earlier arrival at {clock(p.alternative)}. We’ll
-                    recheck both sources.
+                    {1140 - p.proposal!.arrival!} minutes to spare · {t.buffer}{" "}
+                    required. We’ll check both sites again before changing the
+                    plan.
                   </p>
                   <button onClick={() => accept(p.alternative!)}>
                     Use earlier arrival
                   </button>
-                  <button
-                    className="quiet"
-                    onClick={() =>
-                      status("Original time kept. No change made.")
-                    }
-                  >
+                  <button className="quiet" onClick={() => keep(true)}>
                     Keep original time
                   </button>
                 </>
               )}
-              {o.sessionAllowed && (
+              {kept && (
+                <button onClick={() => keep(false)}>Review alternative</button>
+              )}
+              {resolved && (
+                <p>
+                  The earlier service gets you to Studio A with{" "}
+                  {1140 - p.best!.arrival!} minutes to spare. You can save your
+                  practice summary below.
+                </p>
+              )}
+              {o.sessionAllowed && !offer && !kept && (
                 <>
                   <p>
-                    {!p
-                      ? "Open the venue site to check your practice session."
-                      : p.site.revision === 1
-                        ? "Change the cutoff to 18:45 on the venue site, then return and recheck."
-                        : t.buffer === 0 && t.arrival === 1120
-                          ? "Try editing the trip to require 5 minutes to spare."
-                          : "Edit the entry cutoff or ramp evidence and recheck the result."}
+                    {opened
+                      ? "Once the venue confirms the change, run a new check using the same trip."
+                      : !p
+                        ? "Open the venue site to check your practice session."
+                        : p.site.revision === 1
+                          ? "Change the cutoff to 18:45 on the venue site, then return and recheck."
+                          : t.buffer === 0 && t.arrival === 1120
+                            ? "Try editing the trip to require 5 minutes to spare."
+                            : "Edit the entry cutoff or ramp evidence and recheck the result."}
                   </p>
+                  {opened && (
+                    <button onClick={again}>Recheck updated policy</button>
+                  )}
                   <a
+                    className={opened || resolved ? "" : "venueLink"}
+                    onClick={() => markOpened(true)}
                     href={origins.venue + "/#edit=" + o.session}
                     target="_blank"
                     rel="noreferrer"
@@ -343,7 +372,7 @@ export function Results({
                   </p>
                 </>
               )}
-              {!best && (
+              {!best && !kept && p?.state === "unknown" && (
                 <p>
                   Ask the venue to confirm the west ramp before planning this
                   connection.
@@ -400,6 +429,17 @@ export function Results({
           <a href={hall}>Venue guide, reviewed Dec 16, 2026 ↗</a>
         </section>
       )}
+      {o.trace?.length ? (
+        <details className="exchange" open={Boolean(p?.alternative)}>
+          <summary>How the sites coordinated · {o.trace.length} steps</summary>
+          {o.trace.map((entry, i) => (
+            <div key={i}>
+              <strong>{entry.source}</strong>
+              <span>{entry.detail}</span>
+            </div>
+          ))}
+        </details>
+      ) : null}
       <details className="receipt">
         <summary>Connection details · {o.checked}</summary>
         <p>These reads use the Cognizant browser bridge. Chat is optional.</p>
@@ -434,7 +474,7 @@ export function Results({
       </details>
       <div className="controls">
         <button onClick={again}>Recheck</button>
-        <button className="secondary" disabled={saved} onClick={save}>
+        <button className="secondary" disabled={saved || kept} onClick={save}>
           {saved ? "Saved on device" : "Save summary"}
         </button>
       </div>

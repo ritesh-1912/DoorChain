@@ -32,7 +32,7 @@
     "start": "node --experimental-strip-types server/start.mjs",
     "build": "node scripts/build.mjs",
     "dev": "npm run build && npm start",
-    "browser": "node tests/browser.mjs",
+    "browser": "node tests/browser.mjs && node tests/challenge.mjs",
     "conformance": "node scripts/conformance.mjs",
     "model": "LOCAL_MODEL=1 RUNNING_SITES=1 node tests/bridge.mjs"
   }

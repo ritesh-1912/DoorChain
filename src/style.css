@@ -686,3 +686,58 @@ pre {
     padding: 0 14px;
   }
 }
+.ticket {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  border-block: 1px dashed #92b8af;
+  padding: 14px 0;
+  margin-bottom: 16px;
+}
+.ticket strong {
+  display: block;
+  font-size: 1.65rem;
+  line-height: 1.2;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+.ticket > span {
+  font-size: 1.6rem;
+  color: var(--brand);
+}
+.venueLink {
+  display: block;
+  text-align: center;
+  background: var(--brand);
+  color: white;
+  padding: 14px;
+  border-radius: 12px;
+  margin: 20px 0;
+  text-decoration: none;
+}
+.exchange {
+  margin-top: 30px;
+}
+@media (max-width: 600px) {
+  main:has(.resultTitle) {
+    padding-top: 12px;
+  }
+  main:has(.resultTitle) .row {
+    flex-wrap: nowrap;
+  }
+  main:has(.resultTitle) .row button {
+    flex-shrink: 0;
+  }
+  .resultTitle {
+    margin-top: 8px !important;
+  }
+  .notice {
+    margin: 12px 0 20px;
+  }
+  .ticket {
+    padding: 10px 0;
+  }
+  .columns aside button {
+    margin: 4px 0;
+  }
+}

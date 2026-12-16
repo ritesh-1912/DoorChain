@@ -60,11 +60,11 @@ try {
       await page.waitForFunction(PageScripts.keyApplied(key).slice(0, -1));
       await page.evaluate(
         PageScripts.send(
-          "Use venue_access now. Ask the venue for the studio entrance. Report its source ID and revision.",
+          "Call the venue_access function with request: Read the studio entrance with website_read_venue and return its exact id and revision.",
         ),
       );
       const button = page.locator('[data-d="' + decision + '"]').first();
-      await button.waitFor();
+      await button.waitFor({ timeout: real ? 45000 : 9000 });
       assert.equal(visits.length, 0);
       const before = calls.length;
       await button.click();

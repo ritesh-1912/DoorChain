@@ -28,6 +28,7 @@
     "networks": "node scripts/networks.mjs",
     "bridge": "npm run networks && node tests/bridge.mjs",
     "test": "vitest run",
-    "check": "tsc --noEmit"
+    "check": "tsc --noEmit",
+    "start": "node --experimental-strip-types server/start.mjs"
   }
 }

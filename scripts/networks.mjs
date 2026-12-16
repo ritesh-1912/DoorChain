@@ -27,7 +27,7 @@ for (const [role, front, description, question] of [
   [
     "venue",
     "entrance_guide",
-    "Read the venue entrance and access conditions.",
+    "Call website_read_venue with space studio or lobby to read entrance conditions.",
     "Where is the studio entrance?",
   ],
   [
@@ -54,7 +54,9 @@ for (const [role, front, description, question] of [
   manifest.theme.primary = "#006c60";
   manifest.allowed_peers = peers.map((p) => origins[p]);
   manifest.peer_policy.note = "Only listed origins after consent.";
-  manifest.actions.agentTools = [action];
+  manifest.actions.agentTools = peers.length
+    ? [action, "draft_trip"]
+    : [action];
   const metadata = { description, sample_queries: [question] };
   Object.assign(manifest.networks[0], metadata);
   const fn = { ...template.tools[0].function, description };
@@ -64,9 +66,9 @@ for (const [role, front, description, question] of [
     action +
     " for local facts. Include the source ID and revision. Never infer access from missing reports or promise a reservation. " +
     (peers.length
-      ? "Use venue_access for entrances and transit_access for elevators. Delegate only necessary nonpersonal fields. {partner_rules}"
+      ? "Use venue_access for entrances and transit_access for elevators. Use website_draft_trip to fill in NYC trip details for review, ask for missing direction or room. Delegate only necessary nonpersonal fields. {partner_rules}"
       : "") +
-    " {cruse_rules}";
+    " Always call a tool before answering. Return a short plain text result sourced only from its response. Never describe future calls.";
   const graph = {
     link_labels: Object.fromEntries(
       peers.map((p) => [origins[p] + "/" + p + "_access", "Doorchain " + p]),
@@ -74,10 +76,9 @@ for (const [role, front, description, question] of [
     metadata,
     llm_config: template.llm_config,
     max_steps: 6,
-    cruse: { version: 1 },
+
     commondefs: {
       replacement_strings: {
-        cruse_rules,
         ...(peers.length
           ? { partner_rules: partner_rules.replaceAll("<read_action>", action) }
           : {}),
@@ -89,7 +90,7 @@ for (const [role, front, description, question] of [
         function: fn,
         instructions,
         tools: [
-          "website_" + action,
+          ...manifest.actions.agentTools.map((a) => "website_" + a),
           ...peers.map((p) => origins[p] + "/" + p + "_access"),
         ],
       },

@@ -2,7 +2,7 @@
 
 [Data feasibility](docs/FEASIBILITY.md) · [PRD](docs/PRD.md) · [Architecture](docs/ARCHITECTURE.md) · [UI design](docs/DESIGN.md) · [Design board](docs/DOORCHAIN.svg) · [24 acceptance tests](docs/ACCEPTANCE.md) · [Research](RESEARCH.md)
 
-**Decision on 16 December 2026** — proceed with the scoped NYC access check and a separately labeled rehearsal of a complete journey. Design work is complete. Implementation, user studies, site checks, publishing and submission are pending.
+**Decision on 16 December 2026** — proceed with the scoped NYC access check and a separately labeled rehearsal of a complete journey. The local implementation and three browser checks passed on Dec 17. See [verification results](docs/VERIFICATION.md). Public hosting, user studies, public checks and submission remain pending.
 
 ## Delivery sequence
 

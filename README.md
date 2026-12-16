@@ -1,6 +1,43 @@
 # Doorchain
 
-A step-free connection checker built on the [Cognizant Open Agentic Web runtime](https://github.com/cognizant-ai-labs/agentic-web). See [the design and evidence](PLAN.md).
+Check the last connection from 66 St–Lincoln Center to the right David Geffen Hall entrance. Doorchain pairs direction-specific elevator reports with venue guidance, highlights missing street evidence and drafts a question for staff. It is an independent planning prototype. No NYC route is certified as step-free.
+
+## Run locally
+
+Use Node 24 and npm. No API key is needed for the structured planner.
+
+```sh
+npm ci
+npm run dev
+```
+
+Open [the planner](http://127.0.0.1:4310), [venue](http://127.0.0.1:4311) or [transit](http://127.0.0.1:4312). Use the exact origins. Each site has its own browser network, agent manifest, action registry and UI. The local command builds once. Restart after source changes. The transit feed can take a few seconds to populate. Set OFFLINE=1 to skip external data fetching.
+
+1. Select a direction and space. Approve the sources you want to check. The form uses Cognizant’s ActionBridgeClient to read structured evidence across origins. No LLM interprets the timing constraints.
+2. Try **Practice** at 18:40 with zero buffer. Open the independent venue editor, confirm the 18:45 east cutoff and recheck in the original tab. West arrives at 18:56. Set the buffer to five minutes to see the earlier offer. Select it and approve the recheck to reach Studio A at 18:40.
+3. **Ask Doorchain** runs the published agent network in your browser. Configure a tool-capable model in AI model settings. Try “Ask the venue agent which entrance serves the studio. Include its source revision.” Check the consent card before approving and compare with the form. No site-funded key is provided. Provider usage may incur charges. Never paste credentials in chat.
+
+[Project plan](PLAN.md) · [Architecture](docs/ARCHITECTURE.md) · [Data evidence and terms](docs/FEASIBILITY.md) · [Reusable evaluator](sdk/README.md) · [Verification](docs/VERIFICATION.md)
+
+## Verification commands
+
+- Run `npm run check` and `npm test` for type, rule and server tests.
+- With sites running, run `npm run browser` for Chrome and axe tests. Run `npm run model` with local Ollama as configured below to query the running venue.
+- With a checkout of [agentic-web](https://github.com/cognizant-ai-labs/agentic-web), run `AGENTIC_WEB=/path/to/agentic-web npm run conformance`. This checks the origins from the last build. Keep provider secrets out of the repository.
+- With sites stopped, use the isolated bridge test below.
+
+## Production topology
+
+Use three independent HTTPS origins with the same build, each serving its own files at the root. Every build needs the same PLANNER_ORIGIN, VENUE_ORIGIN and TRANSIT_ORIGIN. For example, replace these example hosts with actual domains before building.
+
+```sh
+PLANNER_ORIGIN=https://plan.example.org VENUE_ORIGIN=https://venue.example.org TRANSIT_ORIGIN=https://transit.example.org npm run build
+SITE=planner HOST=0.0.0.0 PORT=8080 npm start
+```
+
+Run one service each for SITE=planner, SITE=venue and SITE=transit behind TLS. The Dockerfile accepts the three origins as build arguments. Set SITE separately at runtime. Keep the bridge pages frameable by the planner and allow CORS for public network files. Avoid redirecting the public JSON files to HTML. One venue replica holds anonymous practice edits in memory for up to one hour. A restart loses them. One transit process keeps an intact feed snapshot in memory and refreshes it. Static hosting alone is insufficient.
+
+Keep MTA_ZONE_CONFIRMED unset until the provider time zone has been verified. The interface otherwise shows raw disruption listings without time verdicts. Confirm third-party usage permissions and run all public checks before release.
 
 ## Browser interoperability check
 

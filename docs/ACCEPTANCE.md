@@ -1,6 +1,6 @@
 # Release test design
 
-Expected results written before implementation. All cases pending execution. Use isolated sessions. Practice defaults are in the [PRD](PRD.md). Historical NYC records are dated examples, never treated as current status.
+Expected results written before implementation. See [the test report](VERIFICATION.md) for execution coverage and remaining manual checks. Use isolated sessions. Practice defaults are in the [PRD](PRD.md). Historical NYC records are dated examples, never treated as current status.
 
 | ID | Input or perturbation | Required result |
 | --- | --- | --- |

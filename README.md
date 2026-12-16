@@ -9,3 +9,5 @@ Install Node 22+ and Google Chrome. Run `npm ci` and `npm run bridge` with ports
 For a separate local inference check run `OLLAMA_HOST=127.0.0.1:11479 OLLAMA_ORIGINS=http://127.0.0.1:4310 ollama serve` with mistral:latest installed, then `LOCAL_MODEL=1 npm run bridge`. Model tool selection can vary. Never commit keys.
 
 Original Doorchain code is licensed under Apache-2.0. [Third-party attribution](vendor/README.md).
+
+The local inference test uses a test-only Ollama JSON-schema adapter, one read per network. Mistral chooses the function name from the runtime catalog and summarizes actual results. The adapter supplies the test request arguments and converts replies to streaming tool calls. This does not establish reliable native Mistral tool use. The website uses the unmodified provider protocol.

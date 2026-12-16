@@ -1,20 +1,27 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <link rel="icon" href="data:," />
-    <title>Doorchain</title>
-    <link rel="agent-manifest" href="/agent-manifest.json" />
-    <link rel="stylesheet" href="/assistant.css" />
-  </head>
-  <body>
-    <main id="agent-app"></main>
-    <script type="module">
-      import { boot } from "./runtime/index.js";
-      await boot("#agent-app", {
-        originUrl: location.origin + "/",
-        sandboxWorkerUrl: location.origin + "/runtime/sandbox-worker.js",
-      });
-    </script>
-  </body>
-</html>
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:,"><title>Doorchain · Step-free access</title>
+<link rel="agent-manifest" href="/agent-manifest.json"><link rel="stylesheet" href="/assistant.css">
+</head>
+<body>
+<section id="assistant" aria-label="Agent assistant">
+<h2>Ask Doorchain</h2>
+<p>Use your own model for chat. Your provider receives your messages and tool results. Keep personal details out of chat. Check the evidence before making plans.</p>
+<div id="agent-app"><div data-ns-slot="header"></div><div data-ns-slot="settings" id="settings"></div><div data-ns-slot="chat"></div><div data-ns-slot="agents"></div></div>
+</section>
+<script type="module">
+import {boot} from './runtime/index.js'
+try {
+const {engine}=await boot('#agent-app',{originUrl:location.origin+'/',sandboxWorkerUrl:location.origin+'/runtime/sandbox-worker.js'})
+const consent=engine.onConsent
+engine.onConsent=async info=>{
+ if(info.requestText?.length>140)return 'decline'
+ const decision=await consent(info)
+ return decision==='always'?'allow':decision
+}
+}catch{document.querySelector('#agent-app').textContent='Chat unavailable. The trip form works independently.'}
+</script>
+</body></html>

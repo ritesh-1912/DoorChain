@@ -1,3 +1,4 @@
+import { structuredOllama } from "./ollama.mjs";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 import { host } from "../scripts/host.mjs";
@@ -38,6 +39,7 @@ try {
   browser = await chromium.launch({ channel: "chrome", headless: true });
   for (const decision of real ? ["allow"] : ["decline", "allow", "allow"]) {
     const page = await browser.newPage();
+    if (real) await structuredOllama(page);
     page.setDefaultTimeout(real ? 90000 : 9000);
     const visits = [];
     page.on("request", (req) => {

@@ -94,10 +94,14 @@ function LinkRow({
   );
 }
 export function headline(o: Outcome) {
-  if (!o.trip.practice)
-    return o.lift?.matches.length
-      ? "Reported elevator conflict"
-      : "Street connection unconfirmed";
+  if (!o.trip.practice) {
+    if (o.lift?.matches.length) return "Reported elevator conflict";
+    if (o.lift?.stale) return "Elevator report needs refreshing";
+    if (o.lift?.listedDates.length)
+      return o.lift.id + " has an outage listing for this date";
+    if (!o.lift || !o.door) return "Access check incomplete";
+    return "Street connection unconfirmed";
+  }
   const p = o.policy;
   if (!p) return "Practice sources incomplete";
   if (p.best)
@@ -126,6 +130,20 @@ export function summary(o: Outcome) {
         " · " +
         (o.door ?? "Entrance unconfirmed"),
     headline(o),
+    ...(t.practice
+      ? []
+      : [
+          "Street access and door hours unconfirmed.",
+          ...(lift?.listedDates ?? []).map(
+            (r) =>
+              r.reason +
+              " · " +
+              r.outagedate +
+              " to estimated " +
+              r.estimatedreturntoservice +
+              " as listed. Verify with MTA before travel.",
+          ),
+        ]),
     ...o.notes,
     "Checked " + o.checked,
   ].join("\n");
@@ -214,11 +232,14 @@ export function Results({
   const offer = p?.alternative !== undefined && p.proposal && !kept;
   const resolved = p?.best && t.arrival === 1110 && p.site.revision > 1;
   const [question, setQuestion] = useState(
-    "From the " +
-      assets[t.dir || "uptown"].side +
-      " side of Broadway at 66th, which step-free crossing reaches the " +
-      t.space +
-      " entrance? Will the door be staffed at " +
+    (lift
+      ? "From the " +
+        assets[t.dir || "uptown"].side +
+        " side of Broadway at 66th"
+      : "From 66 St–Lincoln Center") +
+      ", which step-free crossing reaches " +
+      (door ? door : "the " + t.space + " entrance") +
+      "? Will the door be staffed at " +
       t.time +
       " on " +
       t.date +
@@ -283,9 +304,19 @@ export function Results({
         <h2>{kept ? "Original time kept · No matching path" : headline(o)}</h2>
         {!t.practice && (
           <p>
-            {lift?.matches.length ? "A report overlaps your time. " : ""}Nearby
-            ramp surveys date to 2018. The crossing and opening hours need
-            checking.
+            {lift?.matches.length
+              ? "A report overlaps your time. "
+              : lift?.listedDates.length
+                ? "The printed dates include your trip day. Check the exact time with MTA. "
+                : ""}
+            {lift && door
+              ? "The " +
+                assets[t.dir || "uptown"].side +
+                " exit and the " +
+                t.space +
+                " entrance are listed separately. "
+              : ""}
+            Check the street crossing and door hours before leaving.
           </p>
         )}
         {o.change && <p>{o.change}</p>}
@@ -321,7 +352,8 @@ export function Results({
                 )}
               </LinkRow>
               <LinkRow tag="?" title="Broadway crossing">
-                Current curb and path conditions are unknown.
+                Current curb and path conditions are unknown. Nearby ramp
+                surveys date to 2018.
               </LinkRow>
               <LinkRow tag="3" title="Venue entrance">
                 {door || "Entrance unavailable"}
@@ -480,7 +512,13 @@ export function Results({
                   : "Times shown as listed. Time zone unverified, so no time-based verdict."}
               </p>
               {lift.reports.map((r, i) => (
-                <p key={i}>
+                <p
+                  key={i}
+                  className={lift.listedDates.includes(r) ? "listed" : ""}
+                >
+                  {lift.listedDates.includes(r) && (
+                    <strong>Date listed · </strong>
+                  )}
                   {r.equipment} · {r.reason} · {r.outagedate} to estimated{" "}
                   {r.estimatedreturntoservice}
                 </p>
@@ -491,7 +529,10 @@ export function Results({
             Obtained from MTA and stored by Doorchain. Information may be
             delayed, incomplete or inaccurate.
           </p>
-          <a href={station}>Station data ↗</a> ·{" "}
+          <a href="https://www.mta.info/elevator-escalator-status">
+            Check MTA lift status ↗
+          </a>{" "}
+          · <a href={station}>Station data ↗</a> ·{" "}
           <a href={ramps}>Ramp surveys ↗</a> ·{" "}
           <a href={hall}>Venue guide, reviewed Dec 16, 2026 ↗</a>
         </section>
@@ -508,6 +549,48 @@ export function Results({
         </details>
       ) : null}
       {p && <Preview policy={p} trip={t} apply={testBuffer} />}
+      <section className="followup">
+        <h3>Ask about this check</h3>
+        <p>
+          Select a question to draft it in chat. You choose whether to send it
+          to your model.
+        </p>
+        {(t.practice
+          ? [
+              "Why did the two paths give different results?",
+              "Would four minutes to spare work on this practice trip?",
+            ]
+          : [
+              "Which part of my trip still needs checking?",
+              "Ask the venue agent which entrance serves the " + t.space + ".",
+            ]
+        ).map((q) => (
+          <button
+            key={q}
+            className="secondary"
+            onClick={() => {
+              const input =
+                document.querySelector<HTMLInputElement>("#ns-input");
+              if (!input || input.disabled) {
+                document.querySelector("#assistant")?.scrollIntoView();
+                return;
+              }
+              if (
+                input.value &&
+                input.value !== q &&
+                !window.confirm("Replace your unsent question?")
+              )
+                return;
+              input.value = q;
+              input.dispatchEvent(new Event("input", { bubbles: true }));
+              input.focus();
+              input.scrollIntoView({ block: "center" });
+            }}
+          >
+            {q}
+          </button>
+        ))}
+      </section>
       <details className="receipt">
         <summary>Connection details · {o.checked}</summary>
         <p>These reads use the Cognizant browser bridge. Chat is optional.</p>

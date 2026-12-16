@@ -87,3 +87,15 @@ it("DST boundaries", () => {
   for (const time of ["2027-03-14T02:30", "2027-11-07T01:30"])
     expect(() => wall(time)).toThrow();
 });
+it("separates a printed date match from a confirmed time conflict", () => {
+  const sample = test({ timeVerified: false }, "2027-01-06T08:00");
+  expect(sample.listedDates).toHaveLength(1);
+  expect(sample.matches).toHaveLength(0);
+  expect(
+    test({ timeVerified: false }, "2027-01-07T01:00").listedDates,
+  ).toHaveLength(1);
+  expect(
+    test({ timeVerified: false }, "2027-01-08T01:00").listedDates,
+  ).toHaveLength(0);
+  expect(test({ failed: true }).listedDates).toHaveLength(0);
+});

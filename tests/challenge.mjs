@@ -47,6 +47,23 @@ try {
   await slider.press("ArrowRight");
   await wait(/Reach the platform by 18:39/);
   assert.equal(requests.length, 6);
+  const prompt = "Would four minutes to spare work on this practice trip?";
+  const modelRequests = [];
+  page.on("request", (r) => {
+    if (r.url().includes("chat/completions")) modelRequests.push(r.url());
+  });
+  await click(page, prompt);
+  assert.equal(await page.locator("#ns-input").inputValue(), prompt);
+  assert.equal(modelRequests.length, 0);
+  const answer = await page.evaluate(async () => {
+    const { registerActions } = await import("/site-actions.js");
+    const catalog = {};
+    registerActions({ register: (action) => (catalog[action.name] = action) });
+    return catalog.compare_buffer.execute({ minutes: 4 });
+  });
+  assert.equal(answer.route, "West lift");
+  assert.equal(answer.roomArrival, "18:56");
+  assert.equal(requests.length, 6);
   await click(page, "Keep original time");
   await wait(/Original time kept · No matching path/);
   await click(page, "Review alternative");

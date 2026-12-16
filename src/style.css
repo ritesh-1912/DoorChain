@@ -781,3 +781,20 @@ pre {
     padding: 18px;
   }
 }
+.listed {
+  padding: 14px;
+  background: #ffebcb;
+  color: #713800;
+  border-radius: 12px;
+}
+.followup {
+  margin: 28px 0 12px;
+}
+#root .followup button {
+  font-size: 0.91rem;
+  text-align: left;
+  margin: 0 10px 10px 0;
+  padding: 10px 14px;
+  max-width: 100%;
+  font-weight: 600;
+}

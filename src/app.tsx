@@ -22,6 +22,58 @@ import {
 } from "./results.tsx";
 import { Peer as PeerPage } from "./peers.tsx";
 import "./style.css";
+function ThemeSwitch() {
+  const [dark, setDark] = useState(
+    () => getComputedStyle(document.documentElement).colorScheme === "dark",
+  );
+  useEffect(() => {
+    const media = matchMedia("(prefers-color-scheme: dark)");
+    const sync = () => {
+      if (!document.documentElement.dataset.theme) setDark(media.matches);
+    };
+    media.addEventListener("change", sync);
+    return () => media.removeEventListener("change", sync);
+  }, []);
+  function toggle() {
+    const theme = dark ? "light" : "dark";
+    document.documentElement.dataset.theme = theme;
+    setDark(!dark);
+    try {
+      localStorage.setItem("dc-theme", theme);
+    } catch {
+      /* Session only */
+    }
+  }
+  return (
+    <button
+      className="theme"
+      aria-label="Dark mode"
+      aria-pressed={dark}
+      title={dark ? "Switch to light mode" : "Switch to dark mode"}
+      onClick={toggle}
+    >
+      <svg
+        width="22"
+        height="22"
+        aria-hidden="true"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+        strokeWidth="1.9"
+        strokeLinecap="round"
+        fill="none"
+      >
+        {dark ? (
+          <>
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" />
+          </>
+        ) : (
+          <path d="M20.8 14A9 9 0 0110 3.2 9 9 0 1020.8 14Z" />
+        )}
+      </svg>
+    </button>
+  );
+}
 function Header({
   change,
   mode,
@@ -59,9 +111,12 @@ function Header({
             ))}
           </div>
         )}
-        <a className="chat" href="#assistant">
-          Ask Doorchain ↘
-        </a>
+        <div className="utilities">
+          <ThemeSwitch />
+          <a className="chat" href="#assistant">
+            Ask <span>Doorchain</span> ↘
+          </a>
+        </div>
       </nav>
     </header>
   );

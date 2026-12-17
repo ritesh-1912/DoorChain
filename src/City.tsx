@@ -22,13 +22,25 @@ export function City({ practice }: { practice: boolean }) {
         </pattern>
       </defs>
       <circle cx="319" cy="68" r="52" fill={practice ? "#ffbf78" : "#ffdb88"} />
+      <circle
+        cx="339"
+        cy="53"
+        r="45"
+        fill="light-dark(transparent,var(--wash))"
+      />
       <path
         d="M10 163V92h42V58h18V43h22v15h10v59h36V76h22V46h24V24h20v22h11v66h17V57h30v34h28v30h30V70h32V48h48v22h23V23h24v15h20v91h29V76h29v87Z"
-        fill="#d4e7dd"
+        fill="var(--skyline)"
       />
       <path
         d="M56 68h40v77H56zM166 52h45v88h-45zM236 65h23v77h-23zM359 51h34v47h-34zM426 40h35v103h-35zM498 82h24v67h-24z"
         fill="url(#windows)"
+      />
+      <circle
+        cx="339"
+        cy="53"
+        r="45"
+        fill="light-dark(transparent,var(--wash))"
       />
       <path
         d="M108 41h39m-27-8h16M248 23h35m-26-6h12M462 11h32"

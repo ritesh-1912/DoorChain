@@ -17,7 +17,10 @@ for (const role of ["planner", "transit", "venue"]) {
   const dir = "dist/" + role;
   cpSync("dist/ui", dir, { recursive: true });
   const html = readFileSync(dir + "/index.html", "utf8")
-    .replace("</head>", '<link rel="stylesheet" href="/app.css"></head>')
+    .replace(
+      "</head>",
+      '<script>try{const t=localStorage.getItem("dc-theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch{}</script><link rel="stylesheet" href="/app.css"></head>',
+    )
     .replace(
       "<body>",
       '<body><div id="root"></div><script type="module">import {config} from "/config.js";window.doorchain=config;import("/app.js")</script>',

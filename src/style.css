@@ -1,4 +1,11 @@
 :root {
+  color-scheme: light;
+  --surface: white;
+  --on-brand: white;
+  --focus: #145dbc;
+  --mint: #e3f2eb;
+  --pine: #005b51;
+  --skyline: #d4e7dd;
   --ink: #112f32;
   --muted: #476164;
   --brand: #006c60;
@@ -93,7 +100,7 @@ select {
   background: var(--brand);
   padding: 10px 21px;
   font-weight: 650;
-  color: white;
+  color: var(--on-brand);
 }
 #root button:hover,
 .chat:hover {
@@ -105,8 +112,8 @@ select {
 }
 #root .secondary,
 .chat {
-  background: #e3f2eb;
-  color: #005b51;
+  background: var(--mint);
+  color: var(--pine);
 }
 #root .quiet,
 #root .tabs button {
@@ -115,7 +122,7 @@ select {
   padding-inline: 10px;
 }
 :focus-visible {
-  outline: 3px solid #145dbc;
+  outline: 3px solid var(--focus);
   outline-offset: 4px;
 }
 main:focus {
@@ -204,7 +211,7 @@ main {
 .panel {
   border: 1px solid var(--line);
   border-radius: 23px;
-  background: white;
+  background: var(--surface);
   padding: clamp(22px, 3vw, 40px);
   box-shadow: 0 12px 32px #21473b06;
 }
@@ -218,7 +225,7 @@ main {
 #root input:not([type="checkbox"]),
 textarea {
   width: 100%;
-  background: #fff;
+  background: var(--surface);
   color: var(--ink);
   font-weight: 400;
   padding: 12px 13px;
@@ -296,8 +303,8 @@ textarea {
   margin-bottom: 6px;
 }
 .good {
-  background: #d5f4e4;
-  color: #005b51;
+  background: var(--mint);
+  color: var(--pine);
 }
 ol {
   list-style: none;
@@ -325,7 +332,7 @@ li b {
   display: grid;
   place-items: center;
   background: var(--brand);
-  color: white;
+  color: var(--on-brand);
   position: relative;
   width: 34px;
   height: 34px;
@@ -366,9 +373,13 @@ pre {
 #agent-app {
   --ns-primary: #006c60;
   --ns-accent: #005b51;
-  --ns-bg: white;
-  --ns-muted: #476164;
-  background: white;
+  --ns-bg: var(--surface);
+  --ns-fg: var(--ink);
+  --ns-panelbg: var(--surface);
+  --ns-msgbg: var(--wash);
+  --ns-border: var(--line);
+  --ns-muted: var(--muted);
+  background: var(--surface);
   border-radius: 15px;
   border: 1px solid var(--line);
   overflow: hidden;
@@ -499,7 +510,7 @@ pre {
 .skip {
   position: absolute;
   top: -100px;
-  background: white;
+  background: var(--surface);
   padding: 12px;
 }
 .skip:focus {
@@ -520,7 +531,7 @@ pre {
   display: none;
 }
 .exchange {
-  background: white;
+  background: var(--surface);
   margin: 0 0 32px;
   border: 1px solid var(--line);
   padding: 14px 22px;
@@ -608,8 +619,8 @@ pre {
 .stepfree {
   border-radius: 30px;
   padding: 6px 14px;
-  color: #075a50;
-  background: #e3f2eb;
+  color: var(--pine);
+  background: var(--mint);
   font-weight: 650;
   font-size: 0.85rem;
 }
@@ -644,10 +655,10 @@ pre {
   color: var(--brand);
 }
 .brief {
-  background: #e3f2eb;
+  background: var(--mint);
   padding: 14px 18px;
   border-radius: 12px;
-  color: #0d5149;
+  color: var(--pine);
 }
 @media (max-width: 960px) {
   .city {
@@ -709,7 +720,7 @@ pre {
   display: block;
   text-align: center;
   background: var(--brand);
-  color: white;
+  color: var(--on-brand);
   padding: 14px;
   border-radius: 12px;
   margin: 20px 0;
@@ -746,16 +757,16 @@ pre {
   grid-template-columns: 1fr 1fr;
   gap: 36px;
   padding: 28px;
-  border: 1px solid #c5dbd0;
+  border: 1px solid var(--line);
   border-radius: 16px;
-  background: #eaf4ec;
+  background: var(--mint);
 }
 .preview h2 {
   margin-top: 8px;
 }
 #root .preview input[type="range"] {
   cursor: pointer;
-  accent-color: #006c60;
+  accent-color: var(--brand);
   margin: 0;
   padding: 0;
   display: block;
@@ -768,10 +779,10 @@ pre {
   font-size: 0.9rem;
 }
 .preview strong {
-  color: #054f46;
+  color: var(--pine);
 }
 #root .preview button {
-  background: white;
+  background: var(--surface);
   border: 1px solid #408074;
 }
 @media (max-width: 760px) {
@@ -783,8 +794,8 @@ pre {
 }
 .listed {
   padding: 14px;
-  background: #ffebcb;
-  color: #713800;
+  background: var(--amber);
+  color: var(--brown);
   border-radius: 12px;
 }
 .followup {
@@ -797,4 +808,116 @@ pre {
   padding: 10px 14px;
   max-width: 100%;
   font-weight: 600;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #eff9f6;
+  --muted: #bad0cd;
+  --brand: #79e2c5;
+  --line: #385653;
+  --wash: #0d1d20;
+  --surface: #162c2e;
+  --on-brand: #0d2926;
+  --focus: #ffd27d;
+  --mint: #21463f;
+  --pine: #a4f4d9;
+  --amber: #473322;
+  --brown: #ffcf91;
+  --skyline: #305452;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --ink: #eff9f6;
+    --muted: #bad0cd;
+    --brand: #79e2c5;
+    --line: #385653;
+    --wash: #0d1d20;
+    --surface: #162c2e;
+    --on-brand: #0d2926;
+    --focus: #ffd27d;
+    --mint: #21463f;
+    --pine: #a4f4d9;
+    --amber: #473322;
+    --brown: #ffcf91;
+    --skyline: #305452;
+  }
+}
+.utilities {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: auto;
+}
+.utilities .chat {
+  display: block;
+  align-content: center;
+}
+#root .theme {
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  padding: 0;
+  min-width: 44px;
+  min-height: 44px;
+}
+#root .theme:hover,
+#root .tabs button:hover {
+  background: var(--mint);
+  color: var(--pine);
+  filter: none;
+}
+header {
+  background: var(--surface);
+}
+#root :is(select, input, textarea):focus-visible {
+  border-color: var(--brand);
+}
+#root button:active:not(:disabled),
+.venueLink:active {
+  transform: translateY(1px);
+}
+#root .challenge {
+  border: 1px solid #487c74;
+}
+#root .challenge:focus-visible {
+  outline-offset: 5px;
+}
+@media (max-width: 1100px) {
+  nav {
+    gap: 15px;
+  }
+  .tabs {
+    gap: 8px;
+  }
+}
+@media (max-width: 900px) {
+  .utilities .chat span {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  nav {
+    gap: 0;
+  }
+  .utilities {
+    gap: 8px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #root button,
+  .chat,
+  .venueLink {
+    transition:
+      filter 0.16s,
+      transform 0.16s,
+      background-color 0.16s;
+  }
+  #root .challenge:hover {
+    transform: translateY(-2px);
+  }
 }

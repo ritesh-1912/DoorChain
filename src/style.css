@@ -1390,3 +1390,54 @@ header {
 .community dialog .actions {
   margin-top: 18px;
 }
+
+.gps {
+  background: var(--mint);
+  border-radius: 18px;
+  padding: clamp(14px, 3vw, 24px);
+  margin: 16px 0;
+}
+.gpsBar, .gpsStats {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  color: var(--pine);
+}
+.gpsStats {
+  padding: 10px 0;
+  font-size: .9rem;
+}
+.gps h3 {
+  font-size: clamp(1.25rem, 4vw, 1.9rem);
+  line-height: 1.15;
+  margin: 18px 0 10px;
+}
+.gps .routeArt {
+  max-width: 390px;
+  margin: auto;
+}
+.gps .detail {
+  margin: 10px 0 0;
+}
+.gpsOverview {
+  display: block;
+  margin-top: 16px;
+  font-size: .84rem;
+}
+.gps ol {
+  padding-left: 24px;
+}
+.gps li {
+  margin-bottom: 10px;
+}
+#root .gps button {
+  transition: none;
+}
+#root .gps .secondary {
+  border: 1px solid var(--pine);
+}
+.gpsStats strong {
+  font-size: 1.1rem;
+}

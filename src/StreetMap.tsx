@@ -1,3 +1,4 @@
+import { Navigation } from "./Navigation.tsx";
 import { planLegs } from "./navigation.ts";
 import { CommunityPanel, type Choice } from "./CommunityPanel.tsx";
 import React from "react";
@@ -190,6 +191,12 @@ export function StreetMap({
           Require mapped lowered or flush curbs at both ends
         </label>
       </div>
+      <Navigation
+        key={[o.trip.space, o.trip.date, o.trip.time, o.trip.dir].join()}
+        o={o}
+        offline={community.state === "offline"}
+        diagram={(r) => <Diagram route={r} />}
+      />
       <div className="works" tabIndex={-1}>
         <div aria-live="polite">
           <strong>

@@ -40,10 +40,10 @@ export const url =
   "https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/nyct%2Fnyct_ene";
 export async function download(path: string) {
   const r = await fetch(path, {
-    redirect: "error",
+    redirect: "manual",
     signal: AbortSignal.timeout(12000),
   });
-  if (!r.ok) throw Error("Feed unavailable");
+  if (!r.ok) throw Error("Feed unavailable " + r.status);
   return r.text();
 }
 export function feed() {

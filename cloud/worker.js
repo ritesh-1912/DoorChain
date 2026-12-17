@@ -2,31 +2,42 @@ import { handler } from "../server/api.ts";
 import { download, parseFeeds, url } from "../server/data.ts";
 
 async function elevator(direction) {
-  const key = new Request(url + "/doorchain-" + direction);
+  if (!["uptown", "downtown"].includes(direction))
+    throw Error("Invalid direction");
+  const key = new Request(
+    "https://doorchain-transit.doorchain-1912.workers.dev/cache/" + direction,
+  );
   const cached = await caches.default.match(key);
   if (cached) return cached.json();
+  let stage = "download";
   try {
     const [equipment, outages] = await Promise.all([
       download(url + "_equipments.json"),
       download(url + ".json"),
     ]);
+    stage = "validation";
     const result = {
       ...parseFeeds(equipment, outages)(direction),
       revision: Date.now(),
       failed: false,
       timeVerified: false,
     };
-    await caches.default.put(
-      key,
-      Response.json(result, {
-        headers: { "Cache-Control": "public, max-age=60" },
-      }),
-    );
+    await caches.default
+      .put(
+        key,
+        Response.json(result, {
+          headers: { "Cache-Control": "public, max-age=60" },
+        }),
+      )
+      .catch(() => {});
     return result;
-  } catch {
+  } catch (error) {
     return {
       ok: false,
       reason: "Elevator reports unavailable. Recheck later.",
+      stage,
+      status: error.message.match(/^Feed unavailable (\d+)$/)?.[1],
+      kind: error.name,
     };
   }
 }

@@ -55,6 +55,10 @@ try {
   await page.getByLabel(/Venue · Entrance/).check();
   await button("Check selected sources");
   await wait(/Broadway at the south/);
+  if (process.env.DOORCHAIN_CLOUD) {
+    assert.match(await main(), /EL237/);
+    console.log("PASS live uptown elevator and studio entrance");
+  }
   await page.screenshot({ path: "/tmp/dc-nyc.png" });
   await audit("NYC");
   await button("Edit trip");

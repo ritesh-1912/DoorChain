@@ -1,3 +1,4 @@
+import { AgentMap } from "./AgentMap.tsx";
 import { places, stations, revision } from "./catalog.ts";
 import { Ask } from "./Ask.tsx";
 import { compareBuffer } from "./recovery.ts";
@@ -366,6 +367,7 @@ export function Results({
           <div role="status">{msg}</div>
         </aside>
       </div>
+      {o.frames && <AgentMap frames={o.frames} />}
       {!t.practice && (
         <section className="sources">
           <h3>Source evidence</h3>

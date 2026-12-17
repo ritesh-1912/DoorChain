@@ -20,6 +20,7 @@ export type Outcome = {
   door?: string;
   sessionAllowed: boolean;
   change?: string;
+  frames?: import("./activity.ts").Frame[];
   trace?: import("./recovery.ts").Exchange[];
 };
 export function decide(

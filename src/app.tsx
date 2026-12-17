@@ -1,3 +1,5 @@
+import { startActivity, type Frame } from "./activity.ts";
+import { AgentMap } from "./AgentMap.tsx";
 import { places, space as destinations, stations } from "./catalog.ts";
 import { City } from "./City.tsx";
 import { clock } from "../sdk/index.ts";
@@ -14,7 +16,13 @@ import {
   type Peer,
   type Fields,
 } from "./bridge.ts";
-import { decide, summary, type Outcome, type Trip } from "./outcome.ts";
+import {
+  headline,
+  decide,
+  summary,
+  type Outcome,
+  type Trip,
+} from "./outcome.ts";
 import { Results } from "./results.tsx";
 import { Peer as PeerPage } from "./peers.tsx";
 import "./style.css";
@@ -174,7 +182,7 @@ function Planner() {
     [session, sessionSet] = useState("");
   const [allow, choose] = useState({ venue: true, transit: true });
   const pending = useRef<AbortController | null>(null);
-  const [updates, update] = useState<string[]>([]);
+  const [frames, update] = useState<Frame[]>([]);
   const main = useRef<HTMLElement>(null);
   const mode = step === "saved" ? "saved" : trip.practice ? "practice" : "nyc";
   const edit = (m: string) => {
@@ -266,19 +274,26 @@ function Planner() {
     const stop = new AbortController();
     pending.current = stop;
     show("busy");
-    update([]);
+    const activity = startActivity(update, stop.signal);
     const messages: string[] = [];
     const signal = AbortSignal.any([stop.signal, AbortSignal.timeout(30000)]);
     const pair = await Promise.all(
       (["venue", "transit"] as const).map(async (peer) => {
         if (!allow[peer]) {
+          activity.skip(peer);
           messages.push("Skipped " + peer + " by request.");
           return;
         }
         try {
-          const response = await read(peer, args[peer], signal);
-          if (!signal.aborted) update((list) => [...list, peer + " responded"]);
-          return response;
+          return await activity.read(
+            peer,
+            peer === "venue"
+              ? "Entrance policy"
+              : trip.practice
+                ? "Platform arrival"
+                : "Elevator reports",
+            () => read(peer, args[peer], signal),
+          );
         } catch {
           messages.push("Could not verify " + peer + " data. Recheck later.");
         }
@@ -294,19 +309,26 @@ function Planner() {
           pair[1],
           trip.arrival,
           trip.buffer,
-          async (latest) => {
-            update((list) => [
-              ...list,
-              "Checking earlier arrivals by " + clock(latest),
-            ]);
-            return read(
+          (latest) =>
+            activity.read(
               "transit",
-              { latest: clock(latest) },
-              signal,
-              "find_arrival",
-            );
-          },
-          () => read("venue", args.venue, signal),
+              "Earlier service by " + clock(latest),
+              () =>
+                read(
+                  "transit",
+                  { latest: clock(latest) },
+                  signal,
+                  "find_arrival",
+                ),
+              "Searching",
+            ),
+          () =>
+            activity.read(
+              "venue",
+              "Confirm door policy",
+              () => read("venue", args.venue, signal),
+              "Rechecking",
+            ),
           next.trace,
         );
       } catch {
@@ -355,6 +377,11 @@ function Planner() {
           clock(after) +
           ".";
     }
+    next.frames = activity.finish(
+      next.policy?.alternative !== undefined
+        ? "Earlier arrival checked. Your approval is still needed."
+        : headline(next),
+    );
     result(next);
     show("result");
   }
@@ -382,11 +409,9 @@ function Planner() {
             }}
           />
         ) : step === "busy" ? (
-          <section aria-live="polite">
+          <section>
             <h1>Checking connections…</h1>
-            {updates.map((v) => (
-              <p key={v}>{v}</p>
-            ))}
+            <AgentMap frames={frames} />
             {out && (
               <p>
                 Previous check · Rechecking

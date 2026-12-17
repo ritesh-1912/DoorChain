@@ -1,3 +1,5 @@
+import { startActivity, type Frame } from "./activity.ts";
+import { AgentMap } from "./AgentMap.tsx";
 import { read } from "./bridge.ts";
 import { useEffect, useRef, useState } from "react";
 import { decide, summary, type Outcome } from "./outcome.ts";
@@ -43,6 +45,7 @@ export function Conversation({
   initial: Outcome;
   close: () => void;
 }) {
+  const [frames, setFrames] = useState<Frame[]>([]);
   const [current, setCurrent] = useState(initial);
   const [turns, setTurns] = useState<Entry[]>([]);
   const [q, setQ] = useState("");
@@ -99,6 +102,7 @@ export function Conversation({
   async function check(selection: Plan) {
     if (busy) return;
     const controller = (active.current = new AbortController());
+    const activity = startActivity(setFrames, controller.signal);
     status("Checking venue and transit…");
     warn("");
     const { space, direction } = selection;
@@ -109,10 +113,16 @@ export function Conversation({
         AbortSignal.timeout(22000),
       ]);
       const [v, t] = await Promise.all([
-        read("venue", { mode: "nyc", space }, signal).catch(() => null),
-        read("transit", { mode: "nyc", station, direction }, signal).catch(
-          () => null,
-        ),
+        activity
+          .read("venue", "Entrance", () =>
+            read("venue", { mode: "nyc", space }, signal),
+          )
+          .catch(() => null),
+        activity
+          .read("transit", "Elevator reports", () =>
+            read("transit", { mode: "nyc", station, direction }, signal),
+          )
+          .catch(() => null),
       ]);
       controller.signal.throwIfAborted();
       const result = decide(
@@ -136,6 +146,7 @@ export function Conversation({
         sameLift: !!lift && lift.id === current.lift?.id,
         sameDoor: !!door && door === current.door,
       };
+      activity.review("Hosted model reviewing evidence flags.");
       status("Reviewing the two replies…");
       const options = nextChecks(facts);
       let advice = "";
@@ -179,9 +190,15 @@ export function Conversation({
         "Street access, elevator operation and door hours remain unconfirmed.",
         advice,
       ];
+      activity.finish(
+        !door || !lift
+          ? "Comparison incomplete. See missing evidence."
+          : advice,
+      );
       setCurrent(result);
       record(selection, lines.filter(Boolean).join("\n"));
     } catch {
+      activity.finish("Comparison stopped.");
       warn(
         "Could not complete this comparison. Your previous check is unchanged.",
       );
@@ -223,6 +240,14 @@ export function Conversation({
           </div>
         ))}
       </div>
+      {frames.length > 0 && (
+        <AgentMap
+          key={
+            frames[frames.length - 1].planner === "Finished" ? "done" : "live"
+          }
+          frames={frames}
+        />
+      )}
       <p className="context">Current comparison · {title(target)}</p>
       {pending ? (
         <div className="approval">

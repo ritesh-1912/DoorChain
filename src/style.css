@@ -966,3 +966,148 @@ header {
   margin: 6px 0 12px;
   color: var(--pine);
 }
+.rail {
+  background: #103332
+    radial-gradient(ellipse at 50% 35%, #21504d, transparent 68%);
+  color: #f4fffa;
+  border-radius: 21px;
+  overflow: hidden;
+  max-width: 840px;
+  margin: 22px auto 30px;
+  box-shadow: 0 9px 24px #112f3212;
+  --signal: #9aead1;
+}
+.railTop,
+.railFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 15px clamp(14px, 3vw, 26px);
+}
+.railTop span,
+.railFoot span,
+.stop > span:last-child {
+  font-size: 0.83rem;
+  color: #c0ded8;
+  font-variant-numeric: tabular-nums;
+}
+.railNodes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 20px 0 18px;
+  background-image: radial-gradient(#c5f4ee1c 1px, transparent 1px);
+  background-size: 14px 14px;
+  border-block: 1px solid #ffffff1f;
+}
+.stop {
+  position: relative;
+  display: grid;
+  justify-items: center;
+}
+.stop.transit {
+  --signal: #88d7ff;
+}
+.stop.venue {
+  --signal: #ffcf81;
+}
+.stationIcon {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 52px;
+  height: 52px;
+  background: #103332;
+  color: var(--signal);
+  border: 3px solid currentColor;
+  box-shadow: 0 0 0 5px #103332;
+  margin-bottom: 12px;
+}
+.stop.planner .stationIcon {
+  background: var(--signal);
+  color: #103332;
+  outline: 2px solid var(--signal);
+}
+.track {
+  position: absolute;
+  height: 48px;
+  width: 100%;
+  top: 2px;
+  left: 50%;
+  overflow: visible;
+  fill: none;
+  stroke-width: 4;
+  stroke: var(--signal);
+}
+.venue .track {
+  left: -50%;
+  transform: scaleX(-1);
+}
+.track path {
+  vector-effect: non-scaling-stroke;
+}
+.track path:first-child {
+  opacity: 0.28;
+}
+.track path:last-child {
+  stroke-dasharray: 3 8;
+}
+.Replied .track path:last-child {
+  stroke-dasharray: none;
+}
+.Skipped,
+.Waiting {
+  --signal: #aeccc8 !important;
+}
+.Unavailable {
+  --signal: #ffad9e !important;
+}
+.Unavailable .track path:last-child,
+.Skipped .track path:last-child,
+.Waiting .track path:last-child {
+  display: none;
+}
+.railCaption {
+  padding: 15px clamp(14px, 3vw, 26px) 0;
+  font-size: 0.96rem;
+}
+.railFoot div {
+  display: flex;
+  gap: 8px;
+}
+#root .rail button {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0;
+  font-size: 1.22rem;
+  background: #295550;
+  color: white;
+  border: 1px solid #779992;
+}
+#root .rail button:focus-visible {
+  outline-color: #ffcf81;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .active .track path:last-child {
+    animation: travel 0.9s linear infinite;
+    stroke-dasharray: 8 14;
+  }
+  .active .stationIcon {
+    animation: signal 1.45s ease-in-out infinite;
+  }
+}
+@keyframes travel {
+  to {
+    stroke-dashoffset: 44;
+  }
+}
+@keyframes signal {
+  50% {
+    box-shadow:
+      0 0 0 5px #103332,
+      0 0 22px var(--signal);
+  }
+}

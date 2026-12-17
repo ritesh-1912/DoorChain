@@ -39,21 +39,29 @@ export async function reason(request, env) {
       messages: [
         {
           role: "system",
-          content:
-            (primary ? planning : reviewing) +
-            " Respond ONLY with one valid JSON object. Use exactly these keys, each with one allowed value: " +
-            JSON.stringify(properties),
+          content: primary
+            ? planning +
+              " Respond ONLY with one valid JSON object. Use exactly these keys, each with one allowed value: " +
+              JSON.stringify(properties)
+            : reviewing +
+              " Reply with exactly one lowercase word from this allowed list, without JSON or explanation: " +
+              options.join(", "),
         },
         { role: "user", content: JSON.stringify(data) },
       ],
       temperature: 0,
-      max_tokens: 90,
+      max_tokens: primary ? 90 : 12,
     });
+    if (!primary) {
+      const next = output.response?.trim().toLowerCase().replace(/[."]+/g, "");
+      if (!options.includes(next)) return fail(502);
+      return send({ model, next });
+    }
     const result =
       typeof output.response === "string"
         ? JSON.parse(output.response.match(/\{[^{}]*\}/)?.[0] ?? "null")
         : output.response;
-    if (primary) {
+    {
       const selection = plan.safeParse(
         result?.tool === "unsupported"
           ? { ...data.current, tool: "unsupported" }
@@ -69,8 +77,6 @@ export async function reason(request, env) {
         value.tool = "compare";
       return send({ model, plan: value });
     }
-    if (!options.includes(result?.next)) return fail(502);
-    return send({ model, next: result.next });
   } catch {
     return fail(503);
   }

@@ -14,13 +14,8 @@ import {
   type Peer,
   type Fields,
 } from "./bridge.ts";
-import {
-  decide,
-  Results,
-  summary,
-  type Outcome,
-  type Trip,
-} from "./results.tsx";
+import { decide, summary, type Outcome, type Trip } from "./outcome.ts";
+import { Results } from "./results.tsx";
 import { Peer as PeerPage } from "./peers.tsx";
 import "./style.css";
 function ThemeSwitch() {

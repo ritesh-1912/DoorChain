@@ -1,7 +1,7 @@
 import { it, expect } from "vitest";
 import { interpret } from "../cloud/intent.js";
-import { answer } from "../src/Ask.tsx";
-import type { Outcome } from "../src/results.tsx";
+import { answer } from "../src/answer.ts";
+import type { Outcome } from "../src/outcome.ts";
 const origin = "https://planner.example";
 async function run(
   raw: string,

@@ -935,3 +935,34 @@ header {
   color: var(--pine);
   border-radius: 12px;
 }
+.compareStart,
+.hosted .approval {
+  background: var(--mint);
+  color: var(--pine);
+  border-radius: 14px;
+  padding: 18px;
+  margin: 16px 0;
+}
+.compareStart {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.hosted .context {
+  font-weight: 650;
+  margin: 18px 0;
+  color: var(--ink);
+}
+.hosted .controls {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.hosted [role="status"]:not(:empty) {
+  margin-top: 14px;
+}
+.hosted .reply p {
+  margin: 6px 0 12px;
+  color: var(--pine);
+}

@@ -1172,3 +1172,71 @@ header {
     gap: 12px;
   }
 }
+.request {
+  margin: 18px 0 0;
+  padding: 16px 18px;
+  border-radius: 18px;
+  background: var(--mint);
+}
+#root .request label {
+  margin: 0;
+  color: var(--pine);
+}
+#root .request textarea {
+  font-family: inherit;
+  display: block;
+}
+.request .row {
+  margin-top: 10px;
+  gap: 12px;
+}
+.request .detail {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--pine);
+}
+.request button {
+  flex-shrink: 0;
+}
+.request .controls {
+  margin-top: 6px;
+  gap: 6px;
+}
+#root .request button {
+  padding: 10px 13px;
+}
+.request p {
+  color: var(--pine);
+  margin: 12px 0 0;
+  font-size: 0.95rem;
+}
+.platforms {
+  margin-bottom: 24px;
+}
+.platforms > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  gap: 10px;
+}
+#root .platforms button {
+  transition: none;
+  filter: none;
+  text-align: left;
+  border: 2px solid transparent;
+}
+#root .platforms button[aria-pressed="true"] {
+  border-color: var(--brand);
+  background: var(--brand);
+  color: var(--on-brand);
+}
+.platforms span {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 400;
+  margin-top: 4px;
+}
+@media (max-width: 960px) {
+  .request {
+    margin-top: 2px;
+  }
+}

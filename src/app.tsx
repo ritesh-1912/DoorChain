@@ -1,3 +1,4 @@
+import { TripRequest } from "./TripRequest.tsx";
 import { startActivity, type Frame } from "./activity.ts";
 import { AgentMap } from "./AgentMap.tsx";
 import { places, space as destinations, stations } from "./catalog.ts";
@@ -179,6 +180,15 @@ function Planner() {
   const [error, warn] = useState(""),
     [out, result] = useState<Outcome>(),
     [session, sessionSet] = useState("");
+  const [request, write] = useState("");
+  const [timing, describe] = useState("");
+  const [both, compare] = useState(false);
+  const [alternate, other] = useState<Outcome>();
+  function clearRequest() {
+    describe("");
+    compare(false);
+    other(undefined);
+  }
   const [allow, choose] = useState({ venue: true, transit: true });
   const pending = useRef<AbortController | null>(null);
   const [frames, update] = useState<Frame[]>([]);
@@ -186,6 +196,7 @@ function Planner() {
   const mode = step === "saved" ? "saved" : trip.practice ? "practice" : "nyc";
   const edit = (m: string) => {
     pending.current?.abort();
+    clearRequest();
     set({ ...trip, practice: m === "practice" });
     warn("");
     result(undefined);
@@ -217,6 +228,7 @@ function Planner() {
     const draft = (e: Event) => {
       const { direction, space, arrival } = (e as CustomEvent).detail;
       pending.current?.abort();
+      clearRequest();
       const date =
         typeof arrival === "string" &&
         /^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(arrival)
@@ -304,6 +316,36 @@ function Planner() {
     );
     if (stop.signal.aborted) return;
     const next = decide(trip, session, pair[0], pair[1], messages, allow.venue);
+    let second: Outcome | undefined;
+    if (!trip.practice && both && allow.transit) {
+      const dir = trip.dir === "uptown" ? "downtown" : "uptown";
+      const notes = allow.venue ? [] : ["Skipped venue by request."];
+      let record;
+      try {
+        record = await activity.read(
+          "transit",
+          "Compare " + dir + " platform",
+          () => read("transit", { ...args.transit, direction: dir }, signal),
+          "Rechecking",
+        );
+      } catch {
+        notes.push(
+          "Could not verify the " +
+            dir +
+            " elevator. Recheck before travelling.",
+        );
+      }
+      if (stop.signal.aborted) return;
+      second = decide(
+        { ...trip, dir },
+        session,
+        pair[0],
+        record,
+        notes,
+        allow.venue,
+      );
+    }
+    other(second);
     if (trip.practice && next.policy) {
       next.trace = [];
       try {
@@ -392,6 +434,7 @@ function Planner() {
         ? "Earlier arrival checked. Your approval is still needed."
         : headline(next),
     );
+    if (second) second.frames = next.frames;
     result(next);
     show("result");
   }
@@ -402,26 +445,68 @@ function Planner() {
         {step === "saved" ? (
           <Saved reset={() => edit("nyc")} />
         ) : step === "result" && out ? (
-          <Results
-            o={out}
-            again={review}
-            edit={() => {
-              result(undefined);
-              show("edit");
-            }}
-            checkDate={(date) => {
-              set({ ...trip, date });
-              show("review");
-            }}
-            testBuffer={(buffer) => {
-              set({ ...trip, buffer });
-              review();
-            }}
-            accept={(arrival) => {
-              set({ ...trip, arrival });
-              review();
-            }}
-          />
+          <>
+            {alternate && (
+              <section className="platforms" aria-label="Platform comparison">
+                <h2>Compare platforms</h2>
+                <p>
+                  Choose the platform your train arrives on. A different
+                  platform may require a different train.
+                </p>
+                <div>
+                  {[out, alternate]
+                    .sort((a, b) => b.trip.dir.localeCompare(a.trip.dir))
+                    .map((item) => (
+                      <button
+                        key={item.trip.dir}
+                        className="secondary"
+                        aria-pressed={item === out}
+                        onClick={() => {
+                          set(item.trip);
+                          other(item === out ? alternate : out);
+                          result(item);
+                        }}
+                      >
+                        {item.trip.dir === "uptown" ? "Uptown" : "Downtown"} ·{" "}
+                        {item.lift?.id ?? "Unknown"}
+                        <span>
+                          {!item.lift
+                            ? "No elevator data"
+                            : item.lift.stale
+                              ? "Refresh needed"
+                              : item.lift.listedDates.length
+                                ? "Outage date listed"
+                                : "No outage listed for date"}
+                        </span>
+                      </button>
+                    ))}
+                </div>
+              </section>
+            )}
+            <Results
+              key={out.trip.dir}
+              o={out}
+              again={review}
+              edit={() => {
+                clearRequest();
+                result(undefined);
+                show("edit");
+              }}
+              checkDate={(date) => {
+                describe("");
+                set({ ...trip, date });
+                show("review");
+              }}
+              testBuffer={(buffer) => {
+                set({ ...trip, buffer });
+                review();
+              }}
+              accept={(arrival) => {
+                set({ ...trip, arrival });
+                review();
+              }}
+            />
+          </>
         ) : step === "busy" ? (
           <section>
             <h1>Checking connections…</h1>
@@ -454,9 +539,14 @@ function Planner() {
                 <p className="brief">
                   <strong>{places[trip.space].name}</strong>
                   <br />
-                  {trip.dir === "uptown" ? "Uptown" : "Downtown"} ·{" "}
-                  {stations[places[trip.space].stop].name}
+                  {both
+                    ? "Uptown and downtown"
+                    : trip.dir === "uptown"
+                      ? "Uptown"
+                      : "Downtown"}{" "}
+                  · {stations[places[trip.space].stop].name}
                   <br />
+                  {timing && timing + " · "}
                   {trip.date} at {trip.time} New York time
                 </p>
               )}
@@ -518,7 +608,9 @@ function Planner() {
                               : "Station · " +
                                 stations[places[trip.space].stop].name +
                                 " · " +
-                                trip.dir)}
+                                (both
+                                  ? "uptown and downtown (two reads)"
+                                  : trip.dir))}
                       </span>
                     </span>
                   </label>
@@ -543,6 +635,7 @@ function Planner() {
                   className="secondary"
                   onClick={() => {
                     if (out) set(out.trip);
+                    else clearRequest();
                     show(out ? "result" : "edit");
                   }}
                 >
@@ -569,8 +662,28 @@ function Planner() {
               <p>
                 {trip.practice
                   ? "Try a fictional trip to Juniper Theatre. Change a door policy and see how it affects your options."
-                  : "Match your platform elevator to a venue entrance. See which parts of the street connection still need checking."}
+                  : "Tell us where you’re going. The transit and venue agents will check your elevator and entrance."}
               </p>
+              {!trip.practice && (
+                <TripRequest
+                  text={request}
+                  change={write}
+                  submit={(draft) => {
+                    set({
+                      ...first,
+                      space: draft.space,
+                      dir: draft.dir === "both" ? "uptown" : draft.dir,
+                      date: draft.date,
+                      time: draft.time,
+                    });
+                    compare(draft.dir === "both");
+                    describe(draft.timing);
+                    sessionSet("");
+                    warn("");
+                    show("review");
+                  }}
+                />
+              )}
               <City practice={trip.practice} />
               {!trip.practice ? (
                 <button

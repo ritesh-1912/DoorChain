@@ -49,7 +49,7 @@ Choose **Try a door closing early**. This starts a fresh fictional theatre sessi
 
 The east entrance is now two minutes out of reach. The west path leaves four minutes when you asked for five. Doorchain calculates that you need to reach the platform by 18:39. Only then does it ask the transit site for another option. The 18:30 offer is checked against a fresh venue revision before it appears. You can accept or keep the original time.
 
-[See the mobile offer](docs/screens/offer.png) · [Judge walkthrough](docs/JUDGE_REVIEW.md) · [Verification and limitations](docs/VERIFICATION.md)
+[See the mobile offer](docs/screens/offer.png) · [Judge walkthrough](docs/JUDGE_GUIDE.md) · [Verification and limitations](docs/VERIFICATION.md)
 
 Open the coordination details to inspect the steps. Change the buffer from five to four minutes to see why West becomes possible. This preview runs locally on the last checked evidence. Applying a different buffer requires a new check. The optional model can call the same calculation through website_compare_buffer. Form actions and route decisions remain deterministic.
 

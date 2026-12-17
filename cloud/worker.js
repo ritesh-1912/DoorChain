@@ -1,3 +1,4 @@
+import { reason } from "./reason.js";
 import { interpret } from "./intent.js";
 import { handler } from "../server/api.ts";
 import { download, parseFeeds, url } from "../server/data.ts";
@@ -56,6 +57,8 @@ export function serve(request, env, store) {
 export default {
   async fetch(request, env) {
     const path = new URL(request.url).pathname;
+    if (env.SITE === "planner" && path === "/api/reason")
+      return reason(request, env);
     if (!path.startsWith("/api/")) {
       const response = await env.ASSETS.fetch(
         path === "/"

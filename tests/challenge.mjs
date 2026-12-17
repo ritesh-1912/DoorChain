@@ -1,3 +1,9 @@
+const { config } = await import(
+  process.env.DOORCHAIN_CLOUD
+    ? "../dist/public/planner/config.js"
+    : "../dist/planner/config.js"
+);
+const { origins } = config;
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 const browser = await chromium.launch({ channel: "chrome" });
@@ -5,7 +11,7 @@ try {
   const context = await browser.newContext({
     viewport: { width: 390, height: 844 },
   });
-  context.setDefaultTimeout(6000);
+  context.setDefaultTimeout(18000);
   const page = await context.newPage();
   const click = (p, name) =>
     p.getByRole("button", { name, exact: true }).click();
@@ -15,7 +21,7 @@ try {
   page.on("request", (req) => {
     if (req.url().includes("/api/evidence")) requests.push(new URL(req.url()));
   });
-  await page.goto("http://127.0.0.1:4310/");
+  await page.goto(origins.planner);
   await page.locator(".challenge").click();
   await wait(/5 min buffer/);
   assert.equal(requests.length, 0);
@@ -35,7 +41,7 @@ try {
   assert.equal(requests.length, 6);
   assert.ok(
     requests
-      .filter((r) => r.port === "4312")
+      .filter((r) => r.origin === origins.transit)
       .every(
         (r) => !r.searchParams.has("session") && !r.searchParams.has("buffer"),
       ),
@@ -72,6 +78,10 @@ try {
   await wait("Plan updated");
   await wait(/20 minutes to spare/);
   assert.equal(requests.length, 8);
+  for (const origin of [origins.transit, origins.venue]) {
+    assert.equal(requests.filter((r) => r.origin === origin).length, 4);
+    console.log("4 reads", origin);
+  }
   console.log(
     "PASS mobile guided challenge · 2 initial + 4 recovery + 2 confirmation requests",
   );

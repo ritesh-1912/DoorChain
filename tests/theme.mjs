@@ -1,7 +1,11 @@
 import { chromium } from "playwright";
 import { AxeBuilder } from "@axe-core/playwright";
 import assert from "node:assert/strict";
-import { config } from "../dist/planner/config.js";
+const { config } = await import(
+  process.env.DOORCHAIN_CLOUD
+    ? "../dist/public/planner/config.js"
+    : "../dist/planner/config.js"
+);
 const browser = await chromium.launch({ channel: "chrome" });
 try {
   const context = await browser.newContext({ colorScheme: "dark" });

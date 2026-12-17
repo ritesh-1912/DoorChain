@@ -1,3 +1,9 @@
+const { config } = await import(
+  process.env.DOORCHAIN_CLOUD
+    ? "../dist/public/planner/config.js"
+    : "../dist/planner/config.js"
+);
+const { origins } = config;
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 import { AxeBuilder } from "@axe-core/playwright";
@@ -5,7 +11,7 @@ const browser = await chromium.launch({ channel: "chrome" });
 const ctx = await browser.newContext({
   viewport: { width: 1360, height: 910 },
 });
-ctx.setDefaultTimeout(5500);
+ctx.setDefaultTimeout(18000);
 const page = await ctx.newPage();
 const errors = [],
   requests = [];
@@ -27,7 +33,7 @@ async function audit(name) {
   );
 }
 try {
-  await page.goto("http://127.0.0.1:4310");
+  await page.goto(origins.planner);
   await wait("Your trip");
   await page.waitForSelector("#ns-apply", { state: "attached" });
   await page.screenshot({ path: "/tmp/dc-ui.png" });
@@ -43,10 +49,7 @@ try {
   await page.getByLabel(/Venue · Entrance/).uncheck();
   await button("Check selected sources");
   await wait("Skipped venue by request.");
-  assert.equal(
-    requests.filter((x) => x.startsWith("http://127.0.0.1:4311")).length,
-    0,
-  );
+  assert.equal(requests.filter((x) => x.startsWith(origins.venue)).length, 0);
   assert.match(await main(), /Current curb and path conditions are unknown/);
   await button("Recheck");
   await page.getByLabel(/Venue · Entrance/).check();
@@ -116,15 +119,13 @@ try {
   await button("Check practice trip");
   await button("Check selected sources");
   await wait(/West ramp unconfirmed/);
-  await page.route("http://127.0.0.1:4311/agent-manifest.json", (r) =>
-    r.abort(),
-  );
+  await page.route(origins.venue + "/agent-manifest.json", (r) => r.abort());
   await button("Recheck");
   await button("Check selected sources");
   await wait(/Could not verify venue/);
   await page.unrouteAll();
   await page.route(
-    "http://127.0.0.1:4311/agent-manifest.json",
+    origins.venue + "/agent-manifest.json",
     (r) =>
       new Promise((resolve) =>
         setTimeout(() => resolve(r.continue().catch(() => {})), 1200),

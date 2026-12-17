@@ -10,7 +10,11 @@ if (!existsSync(check))
     "Set AGENTIC_WEB to a checkout of cognizant-ai-labs/agentic-web.",
   );
 for (const role of ["planner", "venue", "transit"]) {
-  const { config } = await import("../dist/" + role + "/config.js");
+  const { config } = await import(
+    (process.env.DOORCHAIN_CLOUD ? "../dist/public/" : "../dist/") +
+      role +
+      "/config.js"
+  );
   const origin = config.origins[role];
   const args = [
     check,

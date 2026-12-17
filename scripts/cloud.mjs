@@ -13,7 +13,7 @@ for (const role of roles) {
     preview_urls: false,
     vars: { SITE: role, ORIGIN: origin },
     assets: {
-      directory: "./" + role,
+      directory: "./public/" + role,
       binding: "ASSETS",
       run_worker_first: true,
       html_handling: "none",
@@ -27,4 +27,5 @@ for (const role of roles) {
   }
   writeFileSync("dist/" + role + ".json", JSON.stringify(config, null, 2));
 }
+process.env.DOORCHAIN_CLOUD = "1";
 await import("./build.mjs");

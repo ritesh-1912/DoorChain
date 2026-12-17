@@ -14,7 +14,7 @@ await build({
   define: { "process.env.NODE_ENV": '"production"' },
 });
 for (const role of ["planner", "transit", "venue"]) {
-  const dir = "dist/" + role;
+  const dir = (process.env.DOORCHAIN_CLOUD ? "dist/public/" : "dist/") + role;
   cpSync("dist/ui", dir, { recursive: true });
   const html = readFileSync(dir + "/index.html", "utf8")
     .replace(

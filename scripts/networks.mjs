@@ -46,7 +46,8 @@ for (const [role, front, description, question] of [
     "What serves the uptown platform?",
   ],
 ]) {
-  const dir = "dist/" + role + "/",
+  const dir =
+      (process.env.DOORCHAIN_CLOUD ? "dist/public/" : "dist/") + role + "/",
     name = role + "_access",
     action = "read_" + role;
   mkdirSync(dir + "bridge", { recursive: true });

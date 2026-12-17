@@ -1,5 +1,7 @@
 # Doorchain
 
+[Planner](https://doorchain-planner.doorchain-1912.workers.dev/) · [Venue](https://doorchain-venue.doorchain-1912.workers.dev/) · [Transit](https://doorchain-transit.doorchain-1912.workers.dev/)
+
 Check the last connection from 66 St–Lincoln Center to the right David Geffen Hall entrance. Doorchain pairs direction-specific elevator reports with venue guidance, highlights missing street evidence and drafts a question for staff. It is an independent planning prototype. No NYC route is certified as step-free.
 
 ![Doorchain planner with the NYC form and practice shortcut](docs/screens/planner.png)
@@ -38,7 +40,29 @@ Open [the planner](http://127.0.0.1:4310), [venue](http://127.0.0.1:4311) or [tr
 - With a checkout of [agentic-web](https://github.com/cognizant-ai-labs/agentic-web), run `AGENTIC_WEB=/path/to/agentic-web npm run conformance`. This checks the origins from the last build. Keep provider secrets out of the repository.
 - With sites stopped, use the isolated bridge test below.
 
-## Production topology
+## Cloudflare Workers deployment
+
+The three public sites use the same build. Each origin serves its own network and browser runtime. The venue uses a SQLite-backed Durable Object for anonymous practice edits with a one-hour session lifetime. The transit Worker fetches MTA inventory and outages on demand and caches validated results for 60 seconds. A failed refresh shows missing evidence. Each site follows the system theme until you select light or dark mode on that origin.
+
+After installing dependencies, use the following commands to verify the live sites. The cloud build writes to `dist/public` independently of localhost. The browser tests create isolated practice sessions.
+
+```sh
+npm run cloud
+npm run verify:cloud
+AGENTIC_WEB=/path/to/agentic-web npm run conformance:cloud
+```
+
+To publish from the authorized account, build first with `npm run cloud`, then deploy the peers before the planner. For a fork, change the Workers subdomain in scripts/cloud.mjs and the transit cache URL in cloud/worker.js.
+
+```sh
+for role in venue transit planner; do
+  npx wrangler@4.175.0 deploy --config "dist/$role.json" || exit 1
+done
+```
+
+[Dark mode preview](docs/screens/dark.png) · [Public verification](docs/VERIFICATION.md)
+
+## Alternative Node deployment
 
 Use three independent HTTPS origins with the same build, each serving its own files at the root. Every build needs the same PLANNER_ORIGIN, VENUE_ORIGIN and TRANSIT_ORIGIN. For example, replace these example hosts with actual domains before building.
 

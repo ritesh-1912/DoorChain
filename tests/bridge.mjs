@@ -4,6 +4,16 @@ import assert from "node:assert/strict";
 import { host } from "../scripts/host.mjs";
 import { MockRouter } from "../vendor/mock_router.mjs";
 import { PageScripts } from "../vendor/page_scripts.mjs";
+const planner = process.env.PLANNER_ORIGIN || "http://127.0.0.1:4310";
+const venue = process.env.VENUE_ORIGIN || "http://127.0.0.1:4311";
+const transit = process.env.TRANSIT_ORIGIN || "http://127.0.0.1:4312";
+const ports = [planner, venue, transit].map((origin) => {
+  const u = new URL(origin);
+  assert.equal(u.hostname, "127.0.0.1");
+  assert.equal(u.protocol, "http:");
+  assert.ok(u.port);
+  return Number(u.port);
+});
 const real = process.env.LOCAL_MODEL === "1";
 const live = real && process.env.RUNNING_SITES === "1";
 const key = "local-test-value";
@@ -23,7 +33,7 @@ const servers = live
   ? []
   : await Promise.all(
       ["planner", "venue", "transit"].map((r, i) =>
-        host(r, 4310 + i, (req, res) => {
+        host(r, ports[i], (req, res) => {
           calls.push([r, req.url]);
           res.setHeader("Content-Type", "application/json");
           res.end(
@@ -46,16 +56,16 @@ try {
     page.setDefaultTimeout(real ? 90000 : 9000);
     const visits = [];
     page.on("request", (req) => {
-      if (live && req.url().startsWith("http://127.0.0.1:4311/api/evidence"))
+      if (live && req.url().startsWith(venue + "/api/evidence"))
         calls.push(["venue", req.url()]);
-      if (req.url().startsWith("http://127.0.0.1:4311")) visits.push(req.url());
+      if (req.url().startsWith(venue + "/")) visits.push(req.url());
     });
     page.on("pageerror", (err) => console.error(err.message));
     page.on("console", (msg) => {
       if (msg.type() === "error") console.log(msg.text().slice(0, 160));
     });
     try {
-      await page.goto("http://127.0.0.1:4310");
+      await page.goto(planner);
       await page.waitForSelector("#ns-apply", { state: "attached" });
       await page.evaluate(
         PageScripts.applySetup(

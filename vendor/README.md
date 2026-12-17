@@ -1,1 +1,1 @@
-Cognizant AI Lab, https://github.com/cognizant-ai-labs/agentic-web revision 329ed5c840fdba845880401ff4c1fe3394a7a8c9. Unmodified agentify-website runtime and build inputs plus linking test helpers. Apache-2.0, see LICENSE and runtime/LICENSE.txt.
+Cognizant AI Lab, https://github.com/cognizant-ai-labs/agentic-web revision 5c4ca2b2295d9edef817e68b077b84189480ce5b. Unmodified agentify-website runtime and build inputs plus linking test helpers. Apache-2.0, see LICENSE and runtime/LICENSE.txt.

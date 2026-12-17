@@ -92,6 +92,7 @@ function Preview({
   );
 }
 export function Results({
+  community,
   onAvoid,
   onCurbFilter,
   o,
@@ -101,6 +102,7 @@ export function Results({
   checkDate,
   testBuffer,
 }: {
+  community: import("./useCommunity.ts").Community;
   onAvoid: (change: Pick<Outcome, "avoidWork" | "blocked">) => void;
   onCurbFilter: (active: boolean) => void;
   o: Outcome;
@@ -222,6 +224,7 @@ export function Results({
       {!t.practice && (
         <StreetMap
           outcome={o}
+          community={community}
           change={(change) => {
             setSaved(false);
             status("");

@@ -1340,3 +1340,53 @@ header {
   margin: 10px 0;
   border: 1px solid var(--brand);
 }
+.community {
+  margin: 18px 0;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+}
+.community h3 {
+  margin: 0;
+}
+.community .row,
+.community .actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.community .connection {
+  background: var(--mint);
+  color: var(--pine);
+  padding: 5px 12px;
+  border-radius: 22px;
+  font-size: 0.84rem;
+  font-weight: 650;
+}
+.community p {
+  margin: 8px 0;
+}
+.community .incident {
+  padding: 16px 0 0;
+  margin-top: 16px;
+  border-top: 1px solid var(--line);
+}
+#root .community button {
+  font-size: 0.92rem;
+  min-height: 44px;
+}
+.community dialog {
+  width: min(90vw, 480px);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: 20px;
+  padding: 22px;
+}
+.community dialog::backdrop {
+  background: #081f25aa;
+}
+.community dialog .actions {
+  margin-top: 18px;
+}

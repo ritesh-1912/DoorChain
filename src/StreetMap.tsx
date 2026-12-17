@@ -1,3 +1,4 @@
+import { CommunityPanel, type Choice } from "./CommunityPanel.tsx";
 import React from "react";
 import {
   restrictions,
@@ -182,13 +183,16 @@ function Diagram({ route: r }: { route: StreetRoute }) {
 }
 export function StreetMap({
   outcome: o,
+  community,
   filter,
   change,
 }: {
   change: (value: Pick<Outcome, "avoidWork" | "blocked">) => void;
+  community: import("./useCommunity.ts").Community;
   outcome: Outcome;
   filter: (active: boolean) => void;
 }) {
+  const [choice, select] = React.useState<Choice>();
   const strict = !!o.curbFilter;
   const base = streetFor(o, false, true);
   if (!base) return null;
@@ -310,6 +314,13 @@ export function StreetMap({
           ))}
         </details>
       </div>
+      <CommunityPanel
+        o={o}
+        g={base.g}
+        community={community}
+        choice={choice}
+        select={select}
+      />
       {!normal ? (
         <p role="status">
           The original path has incomplete curb evidence or an unmarked crossing
@@ -371,7 +382,8 @@ export function StreetMap({
               <h3>Crossings from A to B</h3>
               <p className="detail">
                 See a blockage? Open a crossing or path segment to avoid it on
-                this trip. Your changes stay on this device.
+                this trip. Avoiding it is private. Reporting requires a separate
+                confirmation.
               </p>
               {r.crossings.map((c, i) => (
                 <details key={c.index}>
@@ -400,6 +412,14 @@ export function StreetMap({
                   >
                     Avoid this crossing
                   </button>
+                  <button
+                    className="quiet"
+                    onClick={() =>
+                      select({ way: r.edges[c.index].id, action: "blocked" })
+                    }
+                  >
+                    Report blocked crossing
+                  </button>{" "}
                   <a href={"https://www.openstreetmap.org/way/" + c.way}>
                     View crossing geometry ↗
                   </a>
@@ -413,6 +433,14 @@ export function StreetMap({
                     {typeof l.id === "string"
                       ? "Cross " + r.g.crossings[l.id].road
                       : r.g.paths[l.id][0]}
+                    {typeof l.id === "number" && (
+                      <button
+                        className="quiet"
+                        onClick={() => select({ way: l.id, action: "blocked" })}
+                      >
+                        Report blocked path
+                      </button>
+                    )}
                     {typeof l.id === "number" && (
                       <button
                         className="secondary avoid"

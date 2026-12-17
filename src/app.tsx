@@ -1,3 +1,4 @@
+import { useCommunity } from "./useCommunity.ts";
 import { fetchWorks, refreshed } from "./works.ts";
 import { TripRequest } from "./TripRequest.tsx";
 import { startActivity, type Frame } from "./activity.ts";
@@ -196,6 +197,7 @@ function Planner() {
   const main = useRef<HTMLElement>(null);
   const watch =
     step === "result" && !trip.practice && !!out?.lift && !!out?.door;
+  const community = useCommunity(watch);
   useEffect(() => {
     if (!watch) return;
     const controller = new AbortController();
@@ -242,7 +244,9 @@ function Planner() {
             arrival: trip.date + "T" + trip.time,
           },
       verifiedSteps: out?.trace,
-      assessment: out ? summary(out) : "No check yet. Ask for missing fields.",
+      assessment: out
+        ? summary({ ...out, community: community.board })
+        : "No check yet. Ask for missing fields.",
     });
     const draft = (e: Event) => {
       const { direction, space, arrival } = (e as CustomEvent).detail;
@@ -267,7 +271,7 @@ function Planner() {
     };
     window.addEventListener("doorchain-draft", draft);
     return () => window.removeEventListener("doorchain-draft", draft);
-  }, [trip, out, mode, step]);
+  }, [trip, out, mode, step, community.board]);
   const args: Record<Peer, Fields> = trip.practice
     ? {
         venue: { mode: "practice", session },
@@ -517,7 +521,8 @@ function Planner() {
             )}
             <Results
               key={out.trip.dir}
-              o={out}
+              o={{ ...out, community: community.board }}
+              community={community}
               onAvoid={(changes) => {
                 result({ ...out, ...changes });
                 if (alternate) other({ ...alternate, ...changes });
@@ -606,8 +611,9 @@ function Planner() {
                 {!trip.practice && (
                   <>
                     With both sites selected, Doorchain also checks public NYC
-                    street notices every five minutes while results are open.
-                    Your trip time stays here.{" "}
+                    street notices every five minutes and listens for shared
+                    blockage reports while results are open. Nothing is posted
+                    automatically. Your trip time stays here.{" "}
                   </>
                 )}
                 Choose which sites to contact. You can skip either one.

@@ -13,6 +13,7 @@ export type Trip = {
 };
 export type Outcome = {
   curbFilter?: boolean;
+  community?: import("./community.ts").Bulletin;
   works?: import("./works.ts").Works;
   worksFailed?: boolean;
   avoidWork?: boolean;

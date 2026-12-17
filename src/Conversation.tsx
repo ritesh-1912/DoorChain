@@ -135,6 +135,7 @@ export function Conversation({
         true,
       );
       result.curbFilter = initial.curbFilter;
+      result.community = initial.community;
       result.works = initial.works;
       result.worksFailed = initial.worksFailed;
       result.blocked = initial.blocked;

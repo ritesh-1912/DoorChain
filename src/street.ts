@@ -154,6 +154,11 @@ export function streetSummary(o: Outcome) {
       ? "Check missing curb details at " + gaps.join(", ") + "."
       : "Lowered or flush curbs mapped at both ends of each crossing.",
     r.inclines ? "Verify the incline." : "",
+    nearbyReports(o).some((r) => r.excluded)
+      ? "Community-corroborated blockage avoided. Recheck before leaving."
+      : nearbyReports(o).length
+        ? "Community report nearby. Verify access."
+        : "",
     info.avoid.size ? "Reported exclusions applied." : "",
     info.alerts.length
       ? info.alerts.length + " work or obstruction notices near this approach."
@@ -165,6 +170,20 @@ export function streetSummary(o: Outcome) {
     .join(" ");
 }
 
+export function nearbyReports(o: Outcome, now = Date.now()) {
+  if (!o.trip.space || o.trip.practice) return [];
+  const g = graphs[places[o.trip.space].stop];
+  const arrival = DateTime.fromISO(o.trip.date + "T" + o.trip.time, {
+    zone: "America/New_York",
+  }).toMillis();
+  return (o.community?.items ?? [])
+    .filter(
+      (r) =>
+        r.expires > now &&
+        (typeof r.way === "number" ? g.paths[r.way] : g.crossings[r.way]),
+    )
+    .map((r) => ({ ...r, excluded: r.until > Math.max(now, arrival) }));
+}
 export function restrictions(o: Outcome) {
   const avoid: Avoid = new Set(o.blocked);
   const alerts: { id: string; label: string; excluded: boolean }[] = [];
@@ -177,6 +196,8 @@ export function restrictions(o: Outcome) {
     [w?.dot, w?.terms, w?.reports].some(
       (d) => !d || now - d > 72 * 3600000 || d > now + 60000,
     );
+  for (const report of nearbyReports(o, now))
+    if (report.excluded) avoid.add(report.way);
   if (!trip.space || !w) return { avoid, alerts, partial };
   const g = graphs[places[trip.space].stop];
   for (const p of w.permits) {

@@ -39,3 +39,31 @@ it("requires two later clear observations or a withdrawal of one's own evidence"
   expect(applyVote(pair, way, "withdraw", "z", "3", 300)).toBeUndefined();
   expect(applyVote(pair, way, "withdraw", "a", "1", 300)).toEqual([pair[1]]);
 });
+
+import { places } from "../src/catalog.ts";
+import { streetFor } from "../src/street.ts";
+import type { Outcome } from "../src/outcome.ts";
+it("applies corroboration only for arrivals before the first expiry and never overrides other exclusions", () => {
+  const now = Date.now();
+  const votes = pair.map((v) => ({ ...v, time: now }));
+  const trip = {
+    space: "beacon",
+    dir: "uptown",
+    date: "2026-12-17",
+    time: "10:30",
+  };
+  const o = {
+    trip,
+    door: places.beacon.entrance,
+    lift: { id: "EL239", matches: [], listedDates: [] },
+    community: summarize(votes, now),
+  } as unknown as Outcome;
+  expect(streetFor(o)?.meters).toBe(223);
+  expect(
+    streetFor({ ...o, trip: { ...o.trip, date: "2099-01-01" } })?.meters,
+  ).toBe(174);
+  expect(streetFor({ ...o, blocked: [942511256] })).toBeUndefined();
+  expect(
+    streetFor({ ...o, community: summarize(votes.slice(0, 1), now) })?.meters,
+  ).toBe(174);
+});

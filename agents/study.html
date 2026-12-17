@@ -44,10 +44,12 @@
             rate ease and confidence. Link openings, ratings, scores and times
             stay in this tab unless you share the final summary. The linked
             sites receive normal web requests. No personal information is
-            needed. Participation is voluntary. Close the tab to stop.
+            needed. Participation is voluntary. Adults who have not helped build
+            Doorchain can take part once. Close this tab to stop.
           </p>
           <button id="start">I agree · Start first task</button>
         </section>
+        <a href="/">Return to Doorchain</a>
       </main>
     </div>
     <script type="module">
@@ -109,6 +111,9 @@
                   " ↗</a>",
               )
               .join("") +
+            (guided
+              ? "<p>Select the train direction and destination, then check both sources. Return here to answer.</p>"
+              : "<p>On the transit page, select the station above. Use the venue page to look up the entrance. Return here to answer.</p>") +
             "<form>" +
             fields
               .map(
@@ -215,7 +220,7 @@
                     "</p>",
                 )
                 .join("") +
-                '<p>Neither trip establishes the full street connection. This exercise is not travel advice.</p><h3>Optional study summary</h3><p>Includes task, direction, seconds, accuracy, interruptions, scenario, number of distinct study links opened, ease and confidence. A dash means no rating. Copy only if you want to share. Close this tab to clear.</p><pre></pre><button>Copy summary</button><p role="status"></p>',
+                '<p>Neither trip establishes the full street connection. This exercise is not travel advice.</p><h3>Optional study summary</h3><p>Includes task, direction, seconds, accuracy, interruptions, scenario, number of distinct study links opened, ease and confidence. A dash means no rating. If you were invited by a facilitator, you may share these two rows privately with them for aggregate analysis. Do not include your name. Closing this tab clears the page, but any copy stays on your clipboard.</p><pre></pre><button>Copy summary</button><p role="status"></p>',
             );
             const output = content.querySelector("pre");
             output.textContent =

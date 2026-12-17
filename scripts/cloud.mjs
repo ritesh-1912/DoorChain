@@ -1,7 +1,9 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync, rmSync } from "node:fs";
 mkdirSync("dist", { recursive: true });
 const roles = ["planner", "venue", "transit"];
 for (const role of roles) {
+  // Never publish stale bundles or a previous version's runtime from dist.
+  rmSync("dist/public/" + role, { recursive: true, force: true });
   const name = "doorchain-" + role;
   const origin = "https://" + name + ".doorchain-1912.workers.dev";
   process.env[role.toUpperCase() + "_ORIGIN"] = origin;

@@ -1,15 +1,15 @@
-UTC 2026-12-17T06:35:00.708Z
-uptown studio EL237 Broadway at the south side of W 65th Street crossing unknown 2859 ms
+UTC 2026-12-17T06:44:52.997Z
+uptown studio EL237 Broadway at the south side of W 65th Street crossing unknown 3365 ms
 PASS question-only payload and checked entrance
-uptown lobby EL237 Josie Robertson Plaza crossing unknown 2326 ms
-uptown beacon EL239 2124 Broadway crossing unknown 2321 ms
-uptown sharp EL146 Broadway and W 95th Street crossing unknown 2825 ms
-uptown thalia EL146 250 W 95th Street crossing unknown 2329 ms
-uptown poster EL298 119 W 23rd Street crossing unknown 2822 ms
-downtown studio EL238 Broadway at the south side of W 65th Street crossing unknown 2315 ms
+uptown lobby EL237 Josie Robertson Plaza crossing unknown 2323 ms
+uptown beacon EL239 2124 Broadway crossing unknown 2323 ms
+uptown sharp EL146 Broadway and W 95th Street crossing unknown 2829 ms
+uptown thalia EL146 250 W 95th Street crossing unknown 2327 ms
+uptown poster EL298 119 W 23rd Street crossing unknown 2828 ms
+downtown studio EL238 Broadway at the south side of W 65th Street crossing unknown 2821 ms
 downtown lobby EL238 Josie Robertson Plaza crossing unknown 2318 ms
-downtown beacon EL240 2124 Broadway crossing unknown 2323 ms
-downtown sharp EL145 Broadway and W 95th Street crossing unknown 3336 ms
-downtown thalia EL145 250 W 95th Street crossing unknown 2341 ms
-downtown poster EL299 119 W 23rd Street crossing unknown 2329 ms
+downtown beacon EL240 2124 Broadway crossing unknown 2435 ms
+downtown sharp EL145 Broadway and W 95th Street crossing unknown 2828 ms
+downtown thalia EL145 250 W 95th Street crossing unknown 2331 ms
+downtown poster EL299 119 W 23rd Street crossing unknown 2328 ms
 PASS hosted practice buffer, no further partner reads

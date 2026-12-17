@@ -6,6 +6,16 @@ Check the connection between a subway platform and one of six destinations at fo
 
 ![Doorchain planner with the NYC form and practice shortcut](docs/screens/planner.png)
 
+## Follow the live exchange
+
+Choose **Try a door closing early** on the [planner](https://doorchain-planner.doorchain-1912.workers.dev/) and approve the sources. The lines between transit, planner and venue follow actual browser requests. After a check, use the arrow buttons under **Agent exchange** to inspect each event without calling the sites again. The event count includes local decisions. The read count tracks attempted partner actions, including failed reads. A reply still has to pass validation.
+
+![Transit has replied while the venue is still reading](docs/screens/exchange.png)
+
+If the venue changes its policy mid-search, the planner discards the earlier offer and can repeat the search once under the original deadline and permissions. Conflicting revisions or another change stop the offer. In NYC mode, a dated outage listing can prompt a review of a different day within the next week. Check the proposed date and approve a fresh lookup. Absence of a listing does not establish service.
+
+[Try the optional two-task study](https://doorchain-planner.doorchain-1912.workers.dev/study.html) · [Impact measures](study/README.md) · [Production checks](docs/VERIFICATION.md)
+
 ## Compare trips in conversation
 
 1. On the [planner](https://doorchain-planner.doorchain-1912.workers.dev/), check Uptown to Griffin Sidewalk Studio. Approve the evidence reads. Under **Ask about this result**, choose **Compare trips**.

@@ -2,25 +2,36 @@
 
 [Planner](https://doorchain-planner.doorchain-1912.workers.dev/) · [Venue](https://doorchain-venue.doorchain-1912.workers.dev/) · [Transit](https://doorchain-transit.doorchain-1912.workers.dev/)
 
-After the expanded NYC release, the official [Cognizant checker](https://github.com/cognizant-ai-labs/agentic-web/tree/295c757a81b70408c2fc8dce4f69ebde1fa45461/conformance) returned **Stage 1 PASS** on all three public origins without the local flag. The conformance directory was unchanged between the local checkout at 329ed5c and upstream 295c757. The checker used its scripted model responses and skipped the live Otari request because no provider key was supplied.
+After the live exchange and study release, the official [Cognizant checker](https://github.com/cognizant-ai-labs/agentic-web/tree/295c757a81b70408c2fc8dce4f69ebde1fa45461/conformance) returned **Stage 1 PASS** on all three public origins without the local flag. The conformance directory was unchanged between the local checkout at 329ed5c and upstream 295c757. The checker used its scripted model responses and skipped the live Otari request because no provider key was supplied.
 
 | Site | Public file and page checks | Worker version |
 | --- | --- | --- |
-| Planner | [PASS](checks/public-planner.txt) | d361a918-f767-4be8-b7d7-72c705f75100 |
-| Venue | [PASS](checks/public-venue.txt) | b2b31bc3-79ab-4944-b653-67ef5a7bf2fc |
-| Transit | [PASS](checks/public-transit.txt) | a71ca25e-ea85-4298-9437-f1b7aaa91876 |
+| Planner | [PASS](checks/public-planner.txt) | 9e356674-f10a-40a7-84f5-ccedf9076d7f |
+| Venue | [PASS](checks/public-venue.txt) | aa59acd5-5fdb-4728-9650-03795dee1f46 |
+| Transit | [PASS](checks/public-transit.txt) | 7633ed7c-075a-4dcd-8df9-b28356c91540 |
+
+## Live exchange, disruption and study checks
+
+[Production browser results](checks/recovery-and-study.txt) · [Agent activity screenshot](screens/exchange.png)
+
+- Chrome held a venue response while the real transit reply arrived. The map showed both states concurrently. Moving backward and forward in the completed history made zero new requests. A skipped venue generated no read. Automated axe checks passed on the map and it fit a 320 px viewport.
+- The practice test edited the public venue twice within a disposable session. While the planner was confirming the first offer, the second edit removed ramp confirmation. The planner discarded the offer, recalculated the cutoff, asked again and reconfirmed revision 3 in six reads for that recheck. A conflicting, older or repeatedly changing revision fails closed in unit tests.
+- The NYC test used a browser-only maintenance fixture on a production transit response. It covered the inclusive last day of the listing, cancellation without reads, and fresh consent for the later date. It did not change a public record or assert an actual outage.
+- A synthetic participant session completed both tasks, produced a valid pair and sent no study responses. The scorer runs locally. No human trial is included.
+
+After `npm run cloud`, use `DOORCHAIN_CLOUD=1 node tests/activity.mjs`, `DOORCHAIN_CLOUD=1 node tests/disruption.mjs` and `DOORCHAIN_CLOUD=1 node tests/study.mjs`. The disruption check creates isolated practice edits.
 
 ## Four stations and conversational comparisons
 
 [Final public matrix](checks/coverage.txt) · [Mobile conversation checks](checks/conversation.txt) · [Source mapping](../README.md#nyc-coverage)
 
-All 12 direction and destination combinations returned the expected lift and entrance and disclosed the unknown street connection. Each received two evidence reads after approval. Median elapsed time from approval to result heading was 2.329 seconds across a single sequential Chrome run with a shared cache. These measurements exclude typing, model calls and reading.
+All 12 direction and destination combinations returned the expected lift and entrance and disclosed the unknown street connection. Each received two evidence reads after approval. Median elapsed time from approval to result heading was 2.383 seconds across a single sequential Chrome run with a shared cache. These measurements exclude typing, model calls and reading.
 
 The 390 px Chrome trial started at the studio. Declining Beacon generated no partner traffic. Approving it returned EL239 and the Broadway entrance. Asking about the opposite direction retained Beacon and switched to EL240. A follow-up door question reused checked information. Blocking the venue manifest on a Poster House comparison withheld the entrance instead of carrying over Beacon. Ending the conversation restored the original view. The hosted reviewer selected a permitted follow-up on both complete checks.
 
 After building with `npm run cloud`, run `node tests/impact.mjs` and `node tests/conversation.mjs` against production. Run `npm run verify:cloud` for the original flows and themes and `DOORCHAIN_CLOUD=1 node tests/study.mjs` for the study. Hosted tests share a per-IP limit of ten inference requests per minute. Allow a new window between suites if necessary.
 
-The [hosted assistant](FINAL_AUDIT.md) passed six live Workers AI questions. This uses a separate binding from the optional Otari router. The current suite has 41 passing tests. See the [NYC benchmark and study protocol](../study/README.md).
+The [hosted assistant](FINAL_AUDIT.md) passed six live Workers AI questions. This uses a separate binding from the optional Otari router. The current suite has 47 passing tests. See the [NYC benchmark and study protocol](../study/README.md).
 
 Separate Chrome tests followed the real browser bridge across the three public sites. The mobile journey recorded zero evidence calls before approval, two initial reads, four recovery reads and two confirmation reads. Each peer received four reads. The desktop flow checked denial, editing, saving, simulated partner failure and cancellation. Both themes passed automated axe checks under the application root on all three landing pages. Width checks covered 320, 390, 768, 1024 and 1360 pixels. These checks exclude the embedded assistant and do not establish WCAG compliance.
 

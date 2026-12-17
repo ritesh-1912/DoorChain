@@ -6,6 +6,14 @@ Check the last connection from 66 St–Lincoln Center to the right David Geffen 
 
 ![Doorchain planner with the NYC form and practice shortcut](docs/screens/planner.png)
 
+## Try the hosted assistant
+
+On the [public planner](https://doorchain-planner.doorchain-1912.workers.dev/), select Uptown and Griffin Sidewalk Studio, check the trip and approve both sources. Under **Ask about this result**, choose **Use example** and **Ask**. Try “Which lift serves my platform?” or “Is the crossing confirmed?” For a practice trip, try “Would 4 minutes to spare work?”
+
+No account or key is needed for this feature. Cloudflare Workers AI classifies the submitted question. The browser uses checked evidence and the local evaluator to answer. Do not include personal information. If inference is unavailable, the original result remains usable. The separate **Ask Doorchain** network chat uses your own provider settings.
+
+[Judging audit](docs/FINAL_AUDIT.md) · [Live benchmark and study](study/README.md) · [Reusable connection evaluator](sdk/README.md)
+
 ## Try a disruption
 
 Choose **Try a door closing early**. This starts a fresh fictional theatre session. Approve both sites. The 18:40 arrival originally reaches the room at 18:50. Open **Edit venue policy**, review the suggested 18:45 cutoff and confirm. Return to the planner and recheck.

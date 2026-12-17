@@ -2,13 +2,15 @@
 
 [Planner](https://doorchain-planner.doorchain-1912.workers.dev/) · [Venue](https://doorchain-venue.doorchain-1912.workers.dev/) · [Transit](https://doorchain-transit.doorchain-1912.workers.dev/)
 
-The official [Cognizant checker](https://github.com/cognizant-ai-labs/agentic-web/tree/295c757a81b70408c2fc8dce4f69ebde1fa45461/conformance) returned **Stage 1 PASS** on all three public origins without the local flag. The conformance directory was unchanged between the local checkout at 329ed5c and upstream 295c757. The checker used its scripted model responses and skipped the live Otari request because no provider key was supplied.
+After the Workers AI release, the official [Cognizant checker](https://github.com/cognizant-ai-labs/agentic-web/tree/295c757a81b70408c2fc8dce4f69ebde1fa45461/conformance) returned **Stage 1 PASS** on all three public origins without the local flag. The conformance directory was unchanged between the local checkout at 329ed5c and upstream 295c757. The checker used its scripted model responses and skipped the live Otari request because no provider key was supplied.
 
 | Site | Public file and page checks | Worker version |
 | --- | --- | --- |
-| Planner | [PASS](checks/public-planner.txt) | 70a85a98-9dab-4c2d-9981-c21bd77681b8 |
+| Planner | [PASS](checks/public-planner.txt) | 73b0e3db-7b4e-4efc-ba91-94725fedb97e |
 | Venue | [PASS](checks/public-venue.txt) | 47a51e52-744d-46a5-9d62-409bec9fa08d |
 | Transit | [PASS](checks/public-transit.txt) | 21a974cf-2efe-4e96-8f58-cc7d37def63c |
+
+The [hosted assistant](FINAL_AUDIT.md) passed six live Workers AI questions. This uses a separate binding from the optional Otari router. The current suite has 36 passing tests. See the [NYC benchmark and study protocol](../study/README.md).
 
 Separate Chrome tests followed the real browser bridge across the three public sites. The mobile journey recorded zero evidence calls before approval, two initial reads, four recovery reads and two confirmation reads. Each peer received four reads. The desktop flow checked denial, editing, saving, simulated partner failure and cancellation. Both themes passed automated axe checks under the application root on all three landing pages. Width checks covered 320, 390, 768, 1024 and 1360 pixels. These checks exclude the embedded assistant and do not establish WCAG compliance.
 
@@ -32,7 +34,7 @@ Tested on Node 24.16 and headless Google Chrome. Reference repository revision 3
 
 Cases 01–02, 06–08, 10–18 and 24 have evaluator or contract tests. The time-conflict fixture explicitly enables a confirmed zone. Cases 03–05, 09, 19–20 and 22 have browser checks. Case 21 has a malformed-record rejection test and key isolation checks, without a comprehensive adversarial model trial. Case 23 tests concurrent edits, owner checks and stale revisions, without an interrupted-network write trial.
 
-Still required for release — independent human review of fixtures, representative user comparisons, full keyboard and screen reader review, production data permissions and time semantics, hosted-model smoke test. These local results are not submission approval.
+Still required for release — independent human review of fixtures, representative user comparisons, full keyboard and screen reader review, production data permissions and time semantics, Otari router smoke test. These local results are not submission approval.
 
 A separate clean copy installed its locked dependencies, passed type checking and 21 tests, built three distinct example HTTPS origins and served each manifest from a separate single-role startup. The container image was not run because the local Docker daemon was unavailable. No public endpoints were created.
 

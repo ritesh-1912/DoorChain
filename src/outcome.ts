@@ -13,6 +13,10 @@ export type Trip = {
 };
 export type Outcome = {
   curbFilter?: boolean;
+  works?: import("./works.ts").Works;
+  worksFailed?: boolean;
+  avoidWork?: boolean;
+  blocked?: (number | string)[];
   trip: Trip;
   session: string;
   checked: string;

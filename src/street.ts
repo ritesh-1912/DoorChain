@@ -1,3 +1,5 @@
+import { blocks } from "./works.ts";
+import { DateTime } from "luxon";
 import snapshot from "../data/streets.json" with { type: "json" };
 import { places, stations, type Space, type Stop } from "./catalog.ts";
 import type { Outcome } from "./outcome.ts";
@@ -21,7 +23,16 @@ export function paired(c: Crossing) {
   );
 }
 type Edge = { to: number; meters: number; cost: number; id: number | string };
-export function route(space: Space, lift: string, strict = false) {
+type Avoid = Set<string | number>;
+function edgeKey(a: number, b: number) {
+  return Math.min(a, b) + ":" + Math.max(a, b);
+}
+export function route(
+  space: Space,
+  lift: string,
+  strict = false,
+  avoid: Avoid = new Set(),
+) {
   const stop = places[space].stop;
   const station = stations[stop];
   if (lift !== station.uptown && lift !== station.downtown) return;
@@ -30,6 +41,7 @@ export function route(space: Space, lift: string, strict = false) {
   const end = g.anchors[space];
   const links = new Map<number, Edge[]>();
   for (const [a, b, id] of g.edges) {
+    if (avoid.has(id) || avoid.has(edgeKey(a, b))) continue;
     const c = g.crossings[id];
     if (c && strict && (!paired(c) || c.type === "unmarked")) continue;
     const [x, y] = project(g.points[a]),
@@ -98,7 +110,7 @@ export function route(space: Space, lift: string, strict = false) {
   };
 }
 export type StreetRoute = NonNullable<ReturnType<typeof route>>;
-export function streetFor(o: Outcome, strict = false) {
+export function streetFor(o: Outcome, strict = false, ignoreBlocks = false) {
   const { trip, door, lift } = o;
   if (
     trip.practice ||
@@ -112,16 +124,24 @@ export function streetFor(o: Outcome, strict = false) {
     lift.id !== stations[places[trip.space].stop][trip.dir]
   )
     return;
-  return route(trip.space, lift.id, strict);
+  return route(
+    trip.space,
+    lift.id,
+    strict,
+    ignoreBlocks ? undefined : restrictions(o).avoid,
+  );
 }
 
 export function streetSummary(o: Outcome) {
   if (o.trip.practice) return "";
   const r = streetFor(o, o.curbFilter);
+  if (!r && streetFor(o, !!o.curbFilter, true))
+    return "No mapped detour avoids the reported disruption. Do not rely on the original path.";
   if (!r)
     return o.curbFilter && streetFor(o)
       ? "No mapped path meets the curb filter."
       : "Street route withheld until the entrance and elevator checks are clear.";
+  const info = restrictions(o);
   const gaps = r.crossings.filter((c) => !paired(c)).map((c) => c.road);
   return [
     "Mapped street estimate · " +
@@ -134,8 +154,82 @@ export function streetSummary(o: Outcome) {
       ? "Check missing curb details at " + gaps.join(", ") + "."
       : "Lowered or flush curbs mapped at both ends of each crossing.",
     r.inclines ? "Verify the incline." : "",
+    info.avoid.size ? "Reported exclusions applied." : "",
+    info.alerts.length
+      ? info.alerts.length + " work or obstruction notices near this approach."
+      : "",
+    info.partial ? "City updates incomplete." : "City reports can be delayed.",
     "Endpoint gaps excluded. Street conditions unconfirmed.",
   ]
     .filter(Boolean)
     .join(" ");
+}
+
+export function restrictions(o: Outcome) {
+  const avoid: Avoid = new Set(o.blocked);
+  const alerts: { id: string; label: string; excluded: boolean }[] = [];
+  const { works: w, trip } = o;
+  const now = Date.now();
+  const partial =
+    !!o.worksFailed ||
+    !w ||
+    now - w.checked > 600000 ||
+    [w?.dot, w?.terms, w?.reports].some(
+      (d) => !d || now - d > 72 * 3600000 || d > now + 60000,
+    );
+  if (!trip.space || !w) return { avoid, alerts, partial };
+  const g = graphs[places[trip.space].stop];
+  for (const p of w.permits) {
+    if (trip.date < p.start || trip.date > p.end) continue;
+    const [road, a, b, ids] = blocks[p.block];
+    const relevant = ids.filter((id) => g.paths[id]);
+    if (!relevant.length) continue;
+    const excluded = p.closure || !!o.avoidWork;
+    if (excluded) relevant.forEach((id) => avoid.add(id));
+    alerts.push({
+      id: p.id,
+      label: [
+        road + " · " + a + " to " + b,
+        p.closure ? "Full sidewalk closure permitted under conditions" : p.kind,
+        p.start + " – " + p.end,
+      ].join(" · "),
+      excluded,
+    });
+  }
+  for (const report of w.incidents) {
+    const age = DateTime.fromISO(trip.date, { zone: "America/New_York" }).diff(
+      DateTime.fromISO(report.day, { zone: "America/New_York" }),
+      "days",
+    ).days;
+    if (age < 0 || age > 14) continue;
+    const [x, y] = project([report.lat, report.lon]);
+    const hits: string[] = [];
+    for (const [a, b] of g.edges) {
+      const [u, v] = project(g.points[a]),
+        [s, t] = project(g.points[b]);
+      const dx = s - u,
+        dy = t - v;
+      const z = Math.min(
+        1,
+        Math.max(0, ((x - u) * dx + (y - v) * dy) / (dx * dx + dy * dy || 1)),
+      );
+      if (Math.hypot(x - u - z * dx, y - v - z * dy) <= 12)
+        hits.push(edgeKey(a, b));
+    }
+    if (!hits.length) continue;
+    const excluded =
+      report.kind === "Blocked - Construction" ||
+      report.kind === "Sidewalk Collapsed" ||
+      (age <= 1 &&
+        ["Blocked Sidewalk", "Sidewalk Zone Blocked"].includes(report.kind)) ||
+      !!o.avoidWork;
+    if (excluded) hits.forEach((id) => avoid.add(id));
+    alerts.push({
+      id: report.id,
+      label:
+        "311 · " + report.kind + " · " + report.day + " · approximate location",
+      excluded,
+    });
+  }
+  return { avoid, alerts, partial };
 }

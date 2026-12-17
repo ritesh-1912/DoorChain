@@ -6,6 +6,19 @@ Check the connection between a subway platform and one of six destinations at fo
 
 ![Doorchain planner with the NYC form and practice shortcut](docs/screens/planner.png)
 
+## Describe your trip
+
+Type **I need a step-free entrance at Beacon Theatre tomorrow at 7 pm** and choose **Plan trip**. If you know your arriving train direction, include it. Otherwise choose **Check both**. Confirm the New York platform arrival, then approve the sites. Doorchain asks for the entrance once and checks each selected platform through the browser bridge. Switch between Uptown and Downtown without repeating the requests.
+
+| Try this | What happens |
+| --- | --- |
+| Downtown to Poster House tomorrow at noon | Review the 23 St approach on the 6 train. |
+| Both directions to Thalia at Symphony Space in 40 minutes | Compare two 96 St elevators and one entrance. |
+| Uptown to Beacon Theatre tomorrow | Supply the missing arrival time. |
+| Symphony Space at 6 pm | Specify Peter Jay Sharp or Thalia. |
+
+The [English interpreter](src/request.ts) runs locally using the six-destination catalog and New York time. It supports today, tomorrow, weekdays, ISO dates, clocks, noon, midnight and relative minutes or hours. A clock alone uses its next occurrence. With no date or time, review the suggested time. The check starts at the supported station platform. It cannot plan travel from an arbitrary address, guarantee elevator operation or verify a continuous street route. Use the form for unsupported wording.
+
 ## Check an entrance
 
 Choose **Try Uptown to Beacon Theatre** to preview an upcoming trip, or pick your own destination and direction. Doorchain suggests a New York arrival at least 30 minutes ahead, rounded up to the next quarter hour. Change it to match your plans. This is a planning time, not a train prediction.

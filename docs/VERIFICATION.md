@@ -2,13 +2,21 @@
 
 [Planner](https://doorchain-planner.doorchain-1912.workers.dev/) · [Venue](https://doorchain-venue.doorchain-1912.workers.dev/) · [Transit](https://doorchain-transit.doorchain-1912.workers.dev/)
 
-After the planner and retry updates, the official [Cognizant checker](https://github.com/cognizant-ai-labs/agentic-web/tree/295c757a81b70408c2fc8dce4f69ebde1fa45461/conformance) returned **Stage 1 PASS** on all three public origins without the local flag. The conformance directory was unchanged between the local checkout at 329ed5c and upstream 295c757. The checker used its scripted model responses and skipped the live Otari request because no provider key was supplied.
+After the natural-language planning release, the official [Cognizant checker](https://github.com/cognizant-ai-labs/agentic-web/tree/295c757a81b70408c2fc8dce4f69ebde1fa45461/conformance) returned **Stage 1 PASS** on all three public origins without the local flag. The conformance directory was unchanged between the local checkout at 329ed5c and upstream 295c757. The checker used its scripted model responses and skipped the live Otari request because no provider key was supplied.
 
 | Site | Public file and page checks | Worker version |
 | --- | --- | --- |
-| Planner | [PASS](checks/public-planner.txt) | 5a816208-3392-4383-8d33-5666243bb981 |
-| Venue | [PASS](checks/public-venue.txt) | 8b81114f-64a3-4e02-b706-ecb77c777b8a |
-| Transit | [PASS](checks/public-transit.txt) | dcb4dc06-e8d0-4164-b68a-fbd43313e71f |
+| Planner | [PASS](checks/public-planner.txt) | d1c9bbea-79d5-4e7a-961b-6b42cf5eb2e9 |
+| Venue | [PASS](checks/public-venue.txt) | 239d7058-9aec-43d5-8db1-4d44df93b854 |
+| Transit | [PASS](checks/public-transit.txt) | 32f1bd92-d089-4879-a5b2-259c0c034bc0 |
+
+## Natural-language planning
+
+[Browser checks](checks/natural.txt) · [Mobile comparison](screens/platforms.png) · [Request tests](../tests/request.test.ts)
+
+On a 390 px viewport with the device set to India time, Chrome asked for Beacon Theatre tomorrow, filled in the missing New York time and chose both platforms. The planner made no partner reads before approval. Transit received the station and one direction per read. Venue received the destination once. The raw text and arrival stayed local. Selecting Downtown displayed EL240 and 2124 Broadway without another call. The result retained the street uncertainty. A single-direction request replaced the comparison. Declining transit blocked both lift reads. A browser-only failure of the downtown lookup kept the entrance and uptown evidence while marking the downtown result incomplete.
+
+Run `npm run cloud` and `DOORCHAIN_CLOUD=1 node tests/natural.mjs`. This checks a bounded English grammar against known mappings. It cannot verify the actual accessibility of a journey.
 
 ## Partner privacy
 
@@ -29,13 +37,13 @@ After `npm run cloud`, run `DOORCHAIN_CLOUD=1 node tests/quick.mjs`, `DOORCHAIN_
 
 [Final public matrix](checks/coverage.txt) · [Mobile conversation checks](checks/conversation.txt) · [Source mapping](../README.md#nyc-coverage)
 
-All 12 direction and destination combinations returned the expected lift and entrance and disclosed the unknown street connection. Each received two evidence reads after approval. Median elapsed time from approval to result heading was 2.827 seconds across a single sequential Chrome run with a shared cache. Other browser suites were running concurrently, so treat this as a point-in-time measurement. These measurements exclude typing, model calls and reading.
+All 12 direction and destination combinations returned the expected lift and entrance and disclosed the unknown street connection. Each received two evidence reads after approval. Median elapsed time from approval to result heading was 2.327 seconds across a single sequential Chrome run with a shared cache. Other browser suites were running concurrently, so treat this as a point-in-time measurement. These measurements exclude typing, model calls and reading.
 
 The 390 px Chrome trial started at the studio. Declining Beacon generated no partner traffic. Approving it returned EL239 and the Broadway entrance. Asking about the opposite direction retained Beacon and switched to EL240. A follow-up door question reused checked information. Blocking the venue manifest on a Poster House comparison withheld the entrance instead of carrying over Beacon. Ending the conversation restored the original view. The hosted reviewer selected a permitted follow-up on both complete checks.
 
 After building with `npm run cloud`, run `node tests/impact.mjs` and `node tests/conversation.mjs` against production. Run `npm run verify:cloud` for the original flows and themes. Hosted tests share a per-IP limit of ten inference requests per minute. Allow a new window between suites if necessary.
 
-The [hosted assistant](FINAL_AUDIT.md) passed six live Workers AI questions. This uses a separate binding from the optional Otari router. The current suite has 50 passing tests, including New York midnight and both daylight-saving transitions.
+The [hosted assistant](FINAL_AUDIT.md) passed six live Workers AI questions. This uses a separate binding from the optional Otari router. The current suite has 76 passing tests, including New York midnight and both daylight-saving transitions.
 
 Separate Chrome tests followed the real browser bridge across the three public sites. The mobile journey recorded zero evidence calls before approval, two initial reads, four recovery reads and two confirmation reads. Each peer received four reads. The desktop flow checked denial, editing, saving, simulated partner failure and cancellation. Both themes passed automated axe checks under the application root on all three landing pages. Width checks covered 320, 390, 768, 1024 and 1360 pixels. These checks exclude the embedded assistant and do not establish WCAG compliance.
 

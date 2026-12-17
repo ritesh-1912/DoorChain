@@ -28,7 +28,19 @@ try {
       .getByText("Revision " + rev + " confirmed.", { exact: false })
       .waitFor();
   }
+  let writes = 0;
+  await editor.route(origins.venue + "/api/policy", async (r) => {
+    writes++;
+    const response = await r.fetch({ maxRetries: 0 });
+    assert.ok(response.ok());
+    await r.abort("failed");
+  });
   await save(2);
+  assert.equal(writes, 1);
+  await editor.unrouteAll();
+  console.log(
+    "PASS lost practice write response recovered by read-back, exactly one write",
+  );
   let count = 0;
   await page.route(origins.venue + "/api/evidence**", async (route) => {
     if (++count === 2) {

@@ -73,12 +73,26 @@ try {
   console.log(
     "PASS advisory permit, local crossing avoidance, undo and opt-in construction detour",
   );
+  page.once("dialog", (d) => d.accept());
+  await click("Save summary");
+  const saved = () => page.evaluate(() => localStorage.getItem("dc-plan"));
+  assert.match(await saved(), /174 m/);
   const tick = async () => page.clock.fastForward(300100);
   await tick();
   await distance(244);
+  await page.getByText(/Your saved copy/).waitFor();
+  assert.match(await saved(), /174 m/);
+  page.once("dialog", (d) => d.accept());
+  await click("Save summary");
+  assert.match(await saved(), /244 m/);
+  console.log(
+    "PASS detour invalidates saved status and waits for confirmation before replacing local copy",
+  );
   await tick();
   await map.getByText(/City updates incomplete/).waitFor();
   await distance(244);
+  await page.getByText(/Your saved copy/).waitFor();
+  assert.match(await saved(), /244 m/);
   await tick();
   await map.getByText("No detour in this map").waitFor();
   assert.equal(await map.locator("svg").count(), 0);

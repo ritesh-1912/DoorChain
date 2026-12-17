@@ -54,6 +54,7 @@ function Editor({ session }: { session: string }) {
       "/api/evidence?mode=practice&session=" + encodeURIComponent(session),
       { cache: "no-store", signal: AbortSignal.timeout(6000) },
     );
+    if (!result.ok) throw Error();
     const s = pack.parse(await result.json());
     setSite(s);
     setRamp(s.links[4].stepFree === true);
@@ -78,8 +79,10 @@ function Editor({ session }: { session: string }) {
     )
       return;
     setSaving(true);
+    setMessage("Checking the venue revision…");
     try {
-      const res = await fetch("/api/policy", {
+      // A dropped reply can follow a committed edit. Never replay the write.
+      const response = await fetch("/api/policy", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -89,27 +92,28 @@ function Editor({ session }: { session: string }) {
           ramp,
         }),
         signal: AbortSignal.timeout(8000),
-      });
-      if (!res.ok) {
-        setMessage("Change refused. Recheck your session.");
-        return;
-      }
+        redirect: "error",
+      }).catch(() => undefined);
       const after = await refresh();
-      if (
-        after.revision !== site.revision + 1 ||
-        after.links[1].lastEntry !== minutes(cut) ||
-        Boolean(after.links[4].stepFree) !== ramp
-      )
-        throw Error();
-      setMessage(
-        "Revision " +
-          after.revision +
-          " confirmed. Return to your planner tab and select Recheck.",
-      );
+      const matches =
+        after.revision === site.revision + 1 &&
+        after.links[1].lastEntry === minutes(cut) &&
+        Boolean(after.links[4].stepFree) === ramp;
+      if (matches && (!response || response.ok || response.status >= 500)) {
+        setMessage(
+          "Revision " +
+            after.revision +
+            " confirmed. Return to your planner tab and select Recheck.",
+        );
+      } else {
+        setMessage(
+          "Change not confirmed. Showing the latest venue settings. Review them before making another change.",
+        );
+      }
     } catch {
       setSite(undefined);
       setMessage(
-        "Outcome unknown. Reload to check before making another change.",
+        "Outcome unknown. Check the latest settings before making another change.",
       );
     } finally {
       setSaving(false);
@@ -137,6 +141,7 @@ function Editor({ session }: { session: string }) {
             New east entry cutoff
             <input
               type="time"
+              disabled={!site || saving}
               value={cut}
               onChange={(e) => setCut(e.target.value)}
             />
@@ -145,6 +150,7 @@ function Editor({ session }: { session: string }) {
             <input
               type="checkbox"
               checked={ramp}
+              disabled={!site || saving}
               onChange={(e) => setRamp(e.target.checked)}
             />
             West ramp confirmed
@@ -153,6 +159,26 @@ function Editor({ session }: { session: string }) {
             Review change
           </button>
           <p role="status">{message}</p>
+          {!site && message && (
+            <button
+              disabled={saving}
+              onClick={async () => {
+                setSaving(true);
+                try {
+                  await refresh();
+                  setMessage("Latest settings loaded. Review before changing.");
+                } catch {
+                  setMessage(
+                    "Session unavailable. Reopen the editor from the planner.",
+                  );
+                } finally {
+                  setSaving(false);
+                }
+              }}
+            >
+              Check latest settings
+            </button>
+          )}
           {message.startsWith("Revision ") && (
             <button onClick={() => window.close()}>
               Return to planner tab

@@ -134,21 +134,23 @@ export function Results({
       "?",
   );
   const best = kept ? undefined : (p?.best ?? p?.proposal);
-  const [saved, setSaved] = useState(false);
+  const current = summary(o);
+  const [snapshot, setSnapshot] = useState<string>();
+  const saved = snapshot === current;
   const save = () => {
     if (
       !confirm(
         "Save this summary and replace any previous one in this browser on " +
           location.origin +
           "?\n\n" +
-          summary(o),
+          current,
       )
     )
       return;
     try {
-      localStorage.setItem("dc-plan", summary(o));
-      setSaved(true);
-      status("Saved on this device. No reservation was made.");
+      localStorage.setItem("dc-plan", current);
+      setSnapshot(current);
+      status("");
     } catch {
       status("Storage unavailable.");
     }
@@ -226,12 +228,10 @@ export function Results({
           outcome={o}
           community={community}
           change={(change) => {
-            setSaved(false);
             status("");
             onAvoid(change);
           }}
           filter={(active) => {
-            setSaved(false);
             status("");
             onCurbFilter(active);
           }}
@@ -459,7 +459,7 @@ export function Results({
         </details>
       ) : null}
       {p && <Preview policy={p} trip={t} apply={testBuffer} />}
-      {location.protocol === "https:" && <Ask o={o} summary={summary(o)} />}
+      {location.protocol === "https:" && <Ask o={o} summary={current} />}
       <section className="followup">
         <h3>Ask about this check</h3>
         <p>
@@ -536,6 +536,11 @@ export function Results({
       </details>
       <div className="controls">
         {!needsRetry && <button onClick={again}>Recheck</button>}
+        {snapshot && !saved && (
+          <span role="status">
+            This result changed. Your saved copy still shows the earlier check.
+          </span>
+        )}
         <button className="secondary" disabled={saved || kept} onClick={save}>
           {saved ? "Saved on device" : "Save summary"}
         </button>

@@ -1,3 +1,4 @@
+import { Ask } from "./Ask.tsx";
 import { compareBuffer } from "./recovery.ts";
 import React, { useState } from "react";
 import { clock } from "../sdk/index.ts";
@@ -549,6 +550,7 @@ export function Results({
         </details>
       ) : null}
       {p && <Preview policy={p} trip={t} apply={testBuffer} />}
+      {location.protocol === "https:" && <Ask o={o} summary={summary(o)} />}
       <section className="followup">
         <h3>Ask about this check</h3>
         <p>

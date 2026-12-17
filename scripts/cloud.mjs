@@ -19,6 +19,16 @@ for (const role of roles) {
       html_handling: "none",
     },
   };
+  if (role === "planner") {
+    config.ai = { binding: "AI" };
+    config.ratelimits = [
+      {
+        name: "LIMIT",
+        namespace_id: "1912",
+        simple: { limit: 10, period: 60 },
+      },
+    ];
+  }
   if (role === "venue") {
     config.durable_objects = {
       bindings: [{ name: "POLICIES", class_name: "Policies" }],

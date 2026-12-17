@@ -921,3 +921,17 @@ header {
     transform: translateY(-2px);
   }
 }
+.hosted {
+  margin-top: 28px;
+}
+.hosted h3 {
+  margin: 8px 0;
+}
+.hosted .reply:not(:empty) {
+  white-space: pre-line;
+  margin-top: 20px;
+  padding: 16px;
+  background: var(--mint);
+  color: var(--pine);
+  border-radius: 12px;
+}

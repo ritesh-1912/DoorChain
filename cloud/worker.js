@@ -1,3 +1,4 @@
+import { interpret } from "./intent.js";
 import { handler } from "../server/api.ts";
 import { download, parseFeeds, url } from "../server/data.ts";
 
@@ -64,6 +65,8 @@ export default {
       headers.set("X-Content-Type-Options", "nosniff");
       return new Response(response.body, { status: response.status, headers });
     }
+    if (env.SITE === "planner" && path === "/api/intent")
+      return interpret(request, env);
     if (env.SITE === "venue")
       return env.POLICIES.getByName("juniper").fetch(request);
     return serve(request, env, new Map());

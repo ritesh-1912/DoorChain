@@ -18,14 +18,21 @@ try {
   await page.goto(origins.planner);
   await main.getByText("Your trip").waitFor();
   console.log("UTC", new Date().toISOString());
-  for (const [dir, id] of [
-    ["uptown", "EL237"],
-    ["downtown", "EL238"],
-  ]) {
-    for (const [space, door] of [
-      ["studio", "Broadway at the south side of W 65th Street"],
-      ["lobby", "Josie Robertson Plaza"],
+  for (const dir of ["uptown", "downtown"]) {
+    for (const [space, door, up, down] of [
+      [
+        "studio",
+        "Broadway at the south side of W 65th Street",
+        "EL237",
+        "EL238",
+      ],
+      ["lobby", "Josie Robertson Plaza", "EL237", "EL238"],
+      ["beacon", "2124 Broadway", "EL239", "EL240"],
+      ["sharp", "Broadway and W 95th Street", "EL146", "EL145"],
+      ["thalia", "250 W 95th Street", "EL146", "EL145"],
+      ["poster", "119 W 23rd Street", "EL298", "EL299"],
     ]) {
+      const id = dir === "uptown" ? up : down;
       const before = reads.length;
       await page.getByLabel("Train direction").selectOption(dir);
       await page.getByLabel("Destination").selectOption(space);

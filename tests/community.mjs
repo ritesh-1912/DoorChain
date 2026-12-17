@@ -61,8 +61,25 @@ async function publish(p, label) {
   await click(p, label);
   await click(p, "Share observation");
 }
+let refresh;
 try {
   const [a, b, c] = await Promise.all([visit(0), visit(1), visit(2)]);
+  const gps = c.locator(".gps");
+  const remaining = (meters) =>
+    gps.filter({ hasText: meters + " m remaining" }).waitFor();
+  if (process.env.GPS_TEST) {
+    await c.context().grantPermissions(["geolocation"]);
+    const locate = () =>
+      c.context().setGeolocation({
+        latitude: 40.7791929,
+        longitude: -73.9816922,
+        accuracy: 3,
+      });
+    await locate();
+    refresh = setInterval(() => locate().catch(() => {}), 5000);
+    await click(c, "Start GPS guidance");
+    await remaining(158);
+  }
   assert.equal(reads, 6);
   await a.locator(".streetBody summary").first().click();
   await click(a, "Report blocked crossing");
@@ -86,6 +103,7 @@ try {
   const start = performance.now();
   await publish(b, "I see a blockage");
   await route(c).filter({ hasText: "223 m" }).waitFor();
+  if (process.env.GPS_TEST) await remaining(208);
   const elapsed = Math.round(performance.now() - start);
   assert.match(await report(c).innerText(), /Corroborated/);
   await c.locator(".street").screenshot({ path: "/tmp/community-mobile.png" });
@@ -112,6 +130,13 @@ try {
   assert.match(await route(b).innerText(), /223 m/);
   await publish(a, "I see it clear");
   await route(c).filter({ hasText: "174 m" }).waitFor();
+  if (process.env.GPS_TEST) {
+    await remaining(158);
+    await click(c, "Stop navigation");
+    console.log(
+      "PASS active GPS route 158 → 208 → 158 m via isolated reports without moving the device",
+    );
+  }
   await report(b)
     .getByText(/No active reports/)
     .waitFor();
@@ -122,5 +147,6 @@ try {
     "PASS conflicting observation retained warning, two clear reports removed it, no new partner reads, isolated board empty",
   );
 } finally {
+  clearInterval(refresh);
   await browser.close();
 }

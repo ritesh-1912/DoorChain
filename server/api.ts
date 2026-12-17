@@ -19,7 +19,7 @@ const edit = z.strictObject({
   cutoff: minute,
   ramp: z.boolean(),
 });
-type Policy = z.infer<typeof edit> & { expires: number; owner: string };
+export type Policy = z.infer<typeof edit> & { expires: number; owner: string };
 export function api(role: string, origin: string) {
   const db = new Map<string, Policy>();
   const reports = role === "transit" ? feed() : undefined;
@@ -27,36 +27,52 @@ export function api(role: string, origin: string) {
     for (const [id, e] of db) if (e.expires < Date.now()) db.delete(id);
   };
   setInterval(purge, 60000).unref();
+  const handle = handler(role, origin, db, reports);
   return async (req: IncomingMessage, res: ServerResponse, url: URL) => {
-    res.setHeader("Content-Type", "application/json");
-    res.setHeader("Cache-Control", "no-store");
-    const send = (value: unknown, status = 200) => {
-      res.statusCode = status;
-      res.end(JSON.stringify(value));
-    };
+    const response = await handle(req.method || "GET", url, req.headers, req);
+    res.writeHead(response.status, Object.fromEntries(response.headers));
+    res.end(await response.text());
+  };
+}
+export function handler(
+  role: string,
+  origin: string,
+  db: Pick<Map<string, Policy>, "get" | "set" | "size">,
+  reports?: (d: string) => unknown,
+) {
+  return async (
+    method: string,
+    url: URL,
+    headers: IncomingMessage["headers"],
+    stream: AsyncIterable<string | Uint8Array>,
+  ) => {
+    const output = new Headers({ "Cache-Control": "no-store" });
+    const send = (value: unknown, status = 200) =>
+      Response.json(value, { status, headers: output });
     const fail = (reason: string, status = 400) =>
       send({ ok: false, reason }, status);
     try {
       const p = url.searchParams,
         mode = p.get("mode") || "nyc";
       if (
-        req.method === "POST" &&
+        method === "POST" &&
         url.pathname === "/api/policy" &&
         role === "venue"
       ) {
         if (
-          req.headers.origin !== origin ||
-          req.headers["content-type"] !== "application/json"
+          headers.origin !== origin ||
+          headers["content-type"] !== "application/json"
         )
           return fail("Open the venue editor directly.", 403);
         let body = "";
-        for await (const chunk of req) {
-          body += chunk;
+        for await (const chunk of stream) {
+          body +=
+            typeof chunk === "string" ? chunk : new TextDecoder().decode(chunk);
           if (body.length > 1024) return fail("Request too large", 413);
         }
         const change = edit.parse(JSON.parse(body));
         const prev = db.get(change.session);
-        const cookie = req.headers.cookie?.match(
+        const cookie = headers.cookie?.match(
           /(?:^|; )dcVenue=([a-f0-9-]{36})(?:;|$)/,
         )?.[1];
         if (
@@ -68,7 +84,7 @@ export function api(role: string, origin: string) {
           return fail("No session slots available", 503);
         const owner = cookie ?? crypto.randomUUID();
         if (!cookie)
-          res.setHeader(
+          output.set(
             "Set-Cookie",
             "dcVenue=" +
               owner +
@@ -83,7 +99,7 @@ export function api(role: string, origin: string) {
         });
         return send({ revision: change.revision + 1 });
       }
-      if (req.method !== "GET" || url.pathname !== "/api/evidence")
+      if (method !== "GET" || url.pathname !== "/api/evidence")
         return fail("Unknown action", 404);
       if (mode === "practice") {
         if (role === "transit")
@@ -107,7 +123,7 @@ export function api(role: string, origin: string) {
       }
       if (mode !== "nyc") return fail("Invalid mode");
       if (role === "transit")
-        return send(reports!(p.get("direction") || "uptown"));
+        return send(await reports!(p.get("direction") || "uptown"));
       if (role === "venue") {
         const id = space.parse(p.get("space") || "studio");
         return send({

@@ -36,9 +36,9 @@ export function parseFeeds(equipment: string, outages: string) {
     };
   };
 }
-const url =
+export const url =
   "https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/nyct%2Fnyct_ene";
-async function download(path: string) {
+export async function download(path: string) {
   const r = await fetch(path, {
     redirect: "error",
     signal: AbortSignal.timeout(12000),

@@ -1,0 +1,30 @@
+import { mkdirSync, writeFileSync } from "node:fs";
+mkdirSync("dist", { recursive: true });
+const roles = ["planner", "venue", "transit"];
+for (const role of roles) {
+  const name = "doorchain-" + role;
+  const origin = "https://" + name + ".doorchain-1912.workers.dev";
+  process.env[role.toUpperCase() + "_ORIGIN"] = origin;
+  const config = {
+    name,
+    main: "../cloud/" + (role === "venue" ? "venue" : "worker") + ".js",
+    compatibility_date: "2026-06-01",
+    workers_dev: true,
+    preview_urls: false,
+    vars: { SITE: role, ORIGIN: origin },
+    assets: {
+      directory: "./" + role,
+      binding: "ASSETS",
+      run_worker_first: true,
+      html_handling: "none",
+    },
+  };
+  if (role === "venue") {
+    config.durable_objects = {
+      bindings: [{ name: "POLICIES", class_name: "Policies" }],
+    };
+    config.migrations = [{ tag: "v1", new_sqlite_classes: ["Policies"] }];
+  }
+  writeFileSync("dist/" + role + ".json", JSON.stringify(config, null, 2));
+}
+await import("./build.mjs");

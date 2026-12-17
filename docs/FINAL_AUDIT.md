@@ -4,7 +4,7 @@
 
 ## Readiness decision
 
-**Ready for a public demonstration.** Internal review scores 15/20. The largest evidence gap is independent use. The [study rehearsal](checks/study-rehearsal.txt) verifies the workflow only. Keep time savings, confidence gains and claims of improved accuracy out of the project description until consented paired results exist. Keep individual responses private and report incomplete attempts alongside completed pairs.
+**Ready for a public demonstration.** Internal review scores 15/20. Demonstrate the twelve NYC cases, the limits of the street data and the reusable connection evaluator. The benchmark measures software response time only. Avoid claims about time saved or improved user accuracy.
 
 - Follow the [judge guide](JUDGE_GUIDE.md) for the key-free demo, current screenshots and project copy. Link the public planner and source repository. Identify the fictional disruption and the limits of the NYC data.
 - Before the 11 January 2027 deadline at 16:00 UTC, verify the entrant details, permissions, credits and final project fields against the rules. Confirm any Otari disclosures if applicable.
@@ -12,7 +12,7 @@
 
 ## Stage 1
 
-All three public origins passed the official file and browser checks after the public directory and study updates. Each serves its manifest, network JSON, reference runtime and interactive page. The planner requests approval before cross-origin evidence reads. Chrome exercised all eight production recovery reads across the two peers. The checker skipped its real Otari request because no key was supplied. That integration remains unverified.
+All three public origins passed the official file and browser checks after the planner and retry updates. Each serves its manifest, network JSON, reference runtime and interactive page. The planner requests approval before cross-origin evidence reads. Chrome exercised all eight production recovery reads across the two peers. The checker skipped its real Otari request because no key was supplied. That integration remains unverified.
 
 [Planner report](checks/public-planner.txt) · [Venue report](checks/public-venue.txt) · [Transit report](checks/public-transit.txt) · [Verification details](VERIFICATION.md)
 
@@ -24,7 +24,7 @@ Devpost lists four equally weighted criteria on a five-point scale. These are in
 | --- | --- | --- | --- |
 | Technological Implementation | 4/5 | Independently hosted peers, browser permission checks, conditional counteroffer, revision recheck and opt-in hosted interpretation. | The hosted conversation supports a bounded NYC catalog. The full network chat still requires visitor configuration. |
 | Design | 4/5 | A guided disruption, evidence trail, keyboard buffer control, two themes and a reversible offer. | Switching tabs to change venue policy adds work. Independent screen reader evaluation is outstanding. |
-| Potential Impact | 3/5 | Real elevator data for both directions, six destination mappings, explicit unknowns and a publicly shared [connection evaluator](../sdk/README.md) and [paired study scorer](../study/score.mjs). | Four stations and four real venues. No participant outcomes or external tool adoption measured. |
+| Potential Impact | 3/5 | Real elevator data for both directions, six destination mappings, explicit unknowns and a publicly shared [connection evaluator](../sdk/README.md). | Four stations and four real venues. Street crossings and door hours still require confirmation. |
 | Quality of the Idea | 4/5 | An independent entrance cutoff changes which train works. A one-minute buffer change reverses feasibility without weakening step-free constraints. | The negotiation uses fictional theatre policies and service slots. Live operator negotiation remains untested. |
 
 ## A short judge walkthrough

@@ -2,40 +2,40 @@
 
 [Planner](https://doorchain-planner.doorchain-1912.workers.dev/) · [Venue](https://doorchain-venue.doorchain-1912.workers.dev/) · [Transit](https://doorchain-transit.doorchain-1912.workers.dev/)
 
-After the participant study and privacy updates, the official [Cognizant checker](https://github.com/cognizant-ai-labs/agentic-web/tree/295c757a81b70408c2fc8dce4f69ebde1fa45461/conformance) returned **Stage 1 PASS** on all three public origins without the local flag. The conformance directory was unchanged between the local checkout at 329ed5c and upstream 295c757. The checker used its scripted model responses and skipped the live Otari request because no provider key was supplied.
+After the planner and retry updates, the official [Cognizant checker](https://github.com/cognizant-ai-labs/agentic-web/tree/295c757a81b70408c2fc8dce4f69ebde1fa45461/conformance) returned **Stage 1 PASS** on all three public origins without the local flag. The conformance directory was unchanged between the local checkout at 329ed5c and upstream 295c757. The checker used its scripted model responses and skipped the live Otari request because no provider key was supplied.
 
 | Site | Public file and page checks | Worker version |
 | --- | --- | --- |
-| Planner | [PASS](checks/public-planner.txt) | ee88f988-f5bb-4c10-a7dc-fd6dfa122387 |
-| Venue | [PASS](checks/public-venue.txt) | a688f3d2-5350-48a1-851c-494848296bd7 |
-| Transit | [PASS](checks/public-transit.txt) | 53fdcf83-6ef8-4167-893d-a06e43dcd9e0 |
+| Planner | [PASS](checks/public-planner.txt) | 5a816208-3392-4383-8d33-5666243bb981 |
+| Venue | [PASS](checks/public-venue.txt) | 8b81114f-64a3-4e02-b706-ecb77c777b8a |
+| Transit | [PASS](checks/public-transit.txt) | dcb4dc06-e8d0-4164-b68a-fbd43313e71f |
 
 ## Partner privacy
 
 The NYC planner checks restrict the fields sent to each partner. Trip dates and times stay local during evidence reads. The [six hosted prompts](checks/hosted.txt) exercise a separate opt-in service.
 
-## Live exchange, disruption and study checks
+## Live exchange, disruption and recovery
 
-[Production browser results](checks/recovery-and-study.txt) · [Agent activity screenshot](screens/exchange.png)
+[Production browser results](checks/recovery.txt) · [Agent activity screenshot](screens/exchange.png)
 
 - Chrome held a venue response while the real transit reply arrived. The map showed both states concurrently. Moving backward and forward in the completed history made zero new requests. A skipped venue generated no read. Automated axe checks passed on the map and it fit a 320 px viewport.
 - The practice test edited the public venue twice within a disposable session. While the planner was confirming the first offer, the second edit removed ramp confirmation. The planner discarded the offer, recalculated the cutoff, asked again and reconfirmed revision 3 in six reads for that recheck. A conflicting, older or repeatedly changing revision fails closed in unit tests.
 - The NYC test used a browser-only maintenance fixture on a production transit response. It covered the inclusive last day of the listing, cancellation without reads, and fresh consent for the later date. It did not change a public record or assert an actual outage.
-- A synthetic participant session completed both tasks, produced a valid pair and sent no study responses. The scorer runs locally. No human trial is included.
+- The [mobile shortcut check](checks/quick.txt) verified that the public study assets return 404. Cancel retained the selected direction and destination without evidence traffic. Chrome blocked the venue manifest, restored access and checked that an approved retry fetched both records. Practice also completed with session storage disabled.
 
-After `npm run cloud`, use `DOORCHAIN_CLOUD=1 node tests/activity.mjs`, `DOORCHAIN_CLOUD=1 node tests/disruption.mjs`. The disruption check creates isolated practice edits.
+After `npm run cloud`, run `DOORCHAIN_CLOUD=1 node tests/quick.mjs`, `DOORCHAIN_CLOUD=1 node tests/activity.mjs` and `DOORCHAIN_CLOUD=1 node tests/disruption.mjs`. The disruption check creates isolated practice edits.
 
 ## Four stations and conversational comparisons
 
 [Final public matrix](checks/coverage.txt) · [Mobile conversation checks](checks/conversation.txt) · [Source mapping](../README.md#nyc-coverage)
 
-All 12 direction and destination combinations returned the expected lift and entrance and disclosed the unknown street connection. Each received two evidence reads after approval. Median elapsed time from approval to result heading was 1.828 seconds across a single sequential Chrome run with a shared cache. These measurements exclude typing, model calls and reading.
+All 12 direction and destination combinations returned the expected lift and entrance and disclosed the unknown street connection. Each received two evidence reads after approval. Median elapsed time from approval to result heading was 2.827 seconds across a single sequential Chrome run with a shared cache. Other browser suites were running concurrently, so treat this as a point-in-time measurement. These measurements exclude typing, model calls and reading.
 
 The 390 px Chrome trial started at the studio. Declining Beacon generated no partner traffic. Approving it returned EL239 and the Broadway entrance. Asking about the opposite direction retained Beacon and switched to EL240. A follow-up door question reused checked information. Blocking the venue manifest on a Poster House comparison withheld the entrance instead of carrying over Beacon. Ending the conversation restored the original view. The hosted reviewer selected a permitted follow-up on both complete checks.
 
 After building with `npm run cloud`, run `node tests/impact.mjs` and `node tests/conversation.mjs` against production. Run `npm run verify:cloud` for the original flows and themes. Hosted tests share a per-IP limit of ten inference requests per minute. Allow a new window between suites if necessary.
 
-The [hosted assistant](FINAL_AUDIT.md) passed six live Workers AI questions. This uses a separate binding from the optional Otari router. The current suite has 47 passing tests. See the [NYC benchmark and study protocol](../study/README.md).
+The [hosted assistant](FINAL_AUDIT.md) passed six live Workers AI questions. This uses a separate binding from the optional Otari router. The current suite has 50 passing tests, including New York midnight and both daylight-saving transitions.
 
 Separate Chrome tests followed the real browser bridge across the three public sites. The mobile journey recorded zero evidence calls before approval, two initial reads, four recovery reads and two confirmation reads. Each peer received four reads. The desktop flow checked denial, editing, saving, simulated partner failure and cancellation. Both themes passed automated axe checks under the application root on all three landing pages. Width checks covered 320, 390, 768, 1024 and 1360 pixels. These checks exclude the embedded assistant and do not establish WCAG compliance.
 

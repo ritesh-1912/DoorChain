@@ -1,0 +1,3 @@
+PASS study assets absent, mobile shortcut, consent accessibility, cancel preserves fields without evidence reads
+PASS blocked venue recovery with explicit approval and fresh evidence
+PASS practice check with session storage blocked

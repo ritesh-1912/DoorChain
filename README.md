@@ -6,6 +6,12 @@ Check the connection between a subway platform and one of six destinations at fo
 
 ![Doorchain planner with the NYC form and practice shortcut](docs/screens/planner.png)
 
+## Check an entrance
+
+Choose **Try Uptown to Beacon Theatre** to preview an upcoming trip, or pick your own destination and direction. Doorchain suggests a New York arrival at least 30 minutes ahead, rounded up to the next quarter hour. Change it to match your plans. This is a planning time, not a train prediction.
+
+Review the station, entrance request and time before approving the sites. For Beacon Theatre heading uptown, look for EL239 and 2124 Broadway. If a source fails, use **Recheck** next to the message. Your selections stay in place and you choose which sites to contact again.
+
 ## Follow the live exchange
 
 Choose **Try a door closing early** on the [planner](https://doorchain-planner.doorchain-1912.workers.dev/) and approve the sources. The lines between transit, planner and venue follow actual browser requests. After a check, use the arrow buttons under **Agent exchange** to inspect each event without calling the sites again. The event count includes local decisions. The read count tracks attempted partner actions, including failed reads. A reply still has to pass validation.

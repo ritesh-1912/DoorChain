@@ -1,0 +1,3 @@
+PASS live parallel states, history without extra reads, axe, 320px, skipped venue
+PASS two real venue edits during one practice session, six reads and fresh offer on revision 3
+PASS browser-only outage fixture, inclusive dates, cancellation and approved recheck

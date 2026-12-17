@@ -192,7 +192,7 @@ export function StreetMap({
           <small>Street route · Planning estimate</small>
           <h2 aria-live="polite">
             {r
-              ? `About ${r.meters} m · ${r.crossings.length} crossings`
+              ? `About ${r.meters} m · ${r.crossings.length} crossing${r.crossings.length === 1 ? "" : "s"}`
               : "No matching path in this map"}
           </h2>
         </div>
@@ -207,9 +207,14 @@ export function StreetMap({
       </div>
       {!r ? (
         <p role="status">
-          A crossing on the original path lacks curb details. No qualifying
-          alternative was found in this area. Clear the filter to inspect the
-          original path.
+          The original path has incomplete curb evidence or an unmarked crossing
+          at{" "}
+          {base.crossings
+            .filter((c) => !paired(c) || c.type === "unmarked")
+            .map((c) => c.road)
+            .join(", ")}
+          . No qualifying alternative was found in this area. Clear the filter
+          to inspect the original path.
         </p>
       ) : (
         <>
@@ -228,7 +233,9 @@ export function StreetMap({
                 <strong>
                   A ·{" "}
                   {r.house
-                    ? "Shared station house"
+                    ? o.trip.space === "beacon"
+                      ? "Station house · North exit toward 73rd St"
+                      : "Station house · South exit toward 95th St"
                     : "Street elevator " + o.lift?.id}
                 </strong>
                 <br />

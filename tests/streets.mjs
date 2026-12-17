@@ -64,12 +64,14 @@ try {
     const afterText = await route.locator("h2").innerText();
     if (width === 320) {
       assert.match(afterText, /No matching path/);
+      assert.match(await route.innerText(), /6th Avenue/);
       assert.equal(await route.locator("svg").count(), 0);
     } else if (width === 390) {
       assert.match(afterText, /366 m/);
       assert.match(await route.innerText(), /incline/);
     } else {
       assert.match(beforeText, /174 m/);
+      assert.match(await route.innerText(), /North exit toward 73rd/);
       assert.match(await route.innerText(), /West 74th Street/);
     }
     await filter.uncheck();

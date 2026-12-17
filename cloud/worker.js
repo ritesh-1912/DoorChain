@@ -2,11 +2,14 @@ import { interpret } from "./intent.js";
 import { handler } from "../server/api.ts";
 import { download, parseFeeds, url } from "../server/data.ts";
 
-async function elevator(direction) {
+async function elevator(direction, station) {
   if (!["uptown", "downtown"].includes(direction))
     throw Error("Invalid direction");
   const key = new Request(
-    "https://doorchain-transit.doorchain-1912.workers.dev/cache/" + direction,
+    "https://doorchain-transit.doorchain-1912.workers.dev/cache/" +
+      station +
+      "/" +
+      direction,
   );
   const cached = await caches.default.match(key);
   if (cached) return cached.json();
@@ -18,7 +21,7 @@ async function elevator(direction) {
     ]);
     stage = "validation";
     const result = {
-      ...parseFeeds(equipment, outages)(direction),
+      ...parseFeeds(equipment, outages)(direction, station),
       revision: Date.now(),
       failed: false,
       timeVerified: false,

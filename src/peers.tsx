@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from "react";
 import { clock, minutes, pack, type Pack } from "../sdk/index.ts";
 import { role, scenario, origins } from "./bridge.ts";
-import { assets, transit, hall, entrances } from "./evidence.ts";
+import { transit } from "./evidence.ts";
+import { places, space, stop, stations, type Stop } from "./catalog.ts";
 export function Venue() {
   const editing = location.hash.startsWith("#edit=");
   const [session] = useState(() =>
@@ -144,10 +145,14 @@ export function Venue() {
             <>
               {" "}
               <small>NYC reference · Read only</small>
-              <h2>David Geffen Hall</h2>
-              <p>Studio · {entrances.studio}</p>
-              <p>Lobby · {entrances.lobby}</p>
-              <a href={hall}>Venue access guide ↗</a>
+              <h2>Venue entrances</h2>
+              {space.options.map((id) => (
+                <p key={id}>
+                  <a href={places[id].source}>{places[id].name} ↗</a>
+                  <br />
+                  {places[id].entrance}
+                </p>
+              ))}
             </>
           )}
         </section>
@@ -156,6 +161,26 @@ export function Venue() {
   );
 }
 export function Transit() {
+  const [id, set] = useState<Stop>("124");
+  return (
+    <>
+      <small>Transit agent · New York</small>
+      <h1>Platform elevators</h1>
+      <label>
+        Station
+        <select value={id} onChange={(e) => set(stop.parse(e.target.value))}>
+          {stop.options.map((key) => (
+            <option value={key} key={key}>
+              {stations[key].name}
+            </option>
+          ))}
+        </select>
+      </label>
+      <Lifts key={id} id={id} />
+    </>
+  );
+}
+function Lifts({ id }: { id: Stop }) {
   const [items, setItems] = useState<string[]>([]);
   async function refresh() {
     setItems(
@@ -163,8 +188,12 @@ export function Transit() {
         (["uptown", "downtown"] as const).map(async (d) => {
           try {
             const snap = transit.parse(
-              await (await fetch("/api/evidence?direction=" + d)).json(),
+              await (
+                await fetch("/api/evidence?station=" + id + "&direction=" + d)
+              ).json(),
             );
+            if (snap.id !== stations[id][d] || snap.direction !== d)
+              throw Error();
             return (
               snap.id +
               " · " +
@@ -176,7 +205,7 @@ export function Transit() {
               (snap.failed ? " · stale" : "")
             );
           } catch {
-            return assets[d].id + " · " + d + " · No current feed available";
+            return stations[id][d] + " · " + d + " · No current feed available";
           }
         }),
       ),
@@ -187,8 +216,6 @@ export function Transit() {
   }, []);
   return (
     <>
-      <small>Transit agent · New York</small>
-      <h1>66 St–Lincoln Center</h1>
       <div className="columns">
         <section className="panel">
           <h2>Platform lifts</h2>

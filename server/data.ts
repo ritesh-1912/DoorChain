@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { assets, report, direction } from "../src/evidence.ts";
+import { stations, stop } from "../src/catalog.ts";
+import { report, direction } from "../src/evidence.ts";
 const inventory = z
   .array(
     z.object({
@@ -16,13 +17,13 @@ export function parseFeeds(equipment: string, outages: string) {
   const records = z.array(report).parse(JSON.parse(outages));
   if (ids.size !== items.length || records.some((x) => !ids.has(x.equipment)))
     throw Error("Feed ID mismatch");
-  return (d: string) => {
+  return (d: string, station = "124") => {
     const travel = direction.parse(d),
-      id = assets[travel].id;
+      id = stations[stop.parse(station)][travel];
     const item = items.find((x) => x.equipmentno === id);
     if (
       !item ||
-      item.elevatorsgtfsstopid !== "124" ||
+      item.elevatorsgtfsstopid !== station ||
       !item.serving.toLowerCase().includes(travel) ||
       item.isactive !== "Y"
     )
@@ -85,10 +86,10 @@ export function feed() {
     setTimeout(update, delay).unref();
   }
   if (!process.env.OFFLINE) void update();
-  return (d: string) =>
+  return (d: string, station = "124") =>
     saved
       ? {
-          ...saved.read(d),
+          ...saved.read(d, station),
           revision: saved.revision,
           failed,
           timeVerified: process.env.MTA_ZONE_CONFIRMED === "yes",

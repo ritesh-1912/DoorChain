@@ -1,6 +1,13 @@
 import { config } from "./config.js";
 const enumeration = (...values) => ({ type: "string", enum: values });
-const space = enumeration("studio", "lobby"),
+const space = enumeration(
+    "studio",
+    "lobby",
+    "beacon",
+    "sharp",
+    "thalia",
+    "poster",
+  ),
   direction = enumeration("uptown", "downtown");
 const slot = {
   type: "string",
@@ -10,7 +17,12 @@ const mode = enumeration("nyc", "practice");
 function register(actions, bridge) {
   const properties =
     config.role === "transit"
-      ? { mode, direction, arrival: slot }
+      ? {
+          mode,
+          direction,
+          station: enumeration("124", "123", "120", "634"),
+          arrival: slot,
+        }
       : config.role === "venue"
         ? { mode, space, session: { type: "string" }, arrival: slot }
         : {};
@@ -58,7 +70,9 @@ function register(actions, bridge) {
     name: config.action,
     description:
       config.description +
-      (config.role === "venue" ? " Use space studio or lobby." : ""),
+      (config.role === "venue"
+        ? " Use space studio, lobby, beacon, sharp, thalia or poster."
+        : ""),
     effect: "read",
     ...(bridge
       ? { availability: "bridge", callerOrigins: [config.origins.planner] }

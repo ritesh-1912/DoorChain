@@ -1,23 +1,13 @@
+import { space, stations, type Stop } from "./catalog.ts";
 import { DateTime } from "luxon";
 import { z } from "zod";
 import { minute, pack, evaluate } from "../sdk/index.ts";
 export const zone = "America/New_York";
 export const direction = z.enum(["uptown", "downtown"]);
-export const space = z.enum(["studio", "lobby"]);
-export const entrances = {
-  studio: "Broadway at the south side of W 65th Street",
-  lobby: "Josie Robertson Plaza",
-};
-export const hall =
-  "https://www.lincolncenter.org/venue/david-geffen-hall/info/accessibility-david-geffen-hall";
 export const station =
   "https://data.ny.gov/Transportation/MTA-Subway-Stations/39hk-dx4f";
 export const ramps =
   "https://data.cityofnewyork.us/Transportation/Pedestrian-Ramp-Locations/ufzp-rrqu";
-export const assets = {
-  uptown: { id: "EL237", side: "east" },
-  downtown: { id: "EL238", side: "west" },
-};
 export const report = z.object({
   equipment: z.string(),
   outagedate: z.string(),
@@ -61,15 +51,16 @@ export function wall(iso: string) {
 }
 export function assess(
   raw: unknown,
-  dir: keyof typeof assets,
+  dir: z.infer<typeof direction>,
   iso: string,
   now = Date.now(),
+  stationId: Stop = "124",
 ) {
   const record = transit.parse(raw),
     time = wall(iso);
   if (
     record.direction !== dir ||
-    record.id !== assets[dir].id ||
+    record.id !== stations[stationId][dir] ||
     record.reports.some((r) => r.equipment !== record.id)
   )
     throw Error("Equipment mapping conflict");

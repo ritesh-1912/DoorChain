@@ -1,22 +1,14 @@
+import { places, stations, revision, type Space } from "./catalog.ts";
 import { Ask } from "./Ask.tsx";
 import { compareBuffer } from "./recovery.ts";
 import React, { useState } from "react";
 import { clock } from "../sdk/index.ts";
 import { origins } from "./bridge.ts";
-import {
-  assess,
-  assets,
-  entrances,
-  venue,
-  hall,
-  ramps,
-  station,
-  plan,
-} from "./evidence.ts";
+import { assess, venue, ramps, station, plan } from "./evidence.ts";
 export type Trip = {
   practice: boolean;
   dir: "uptown" | "downtown" | "";
-  space: "studio" | "lobby" | "";
+  space: Space | "";
   date: string;
   time: string;
   arrival: number;
@@ -58,16 +50,26 @@ export function decide(
       }
     return data;
   }
-  if (t && trip.dir)
+  if (t && trip.dir && trip.space)
     try {
-      data.lift = assess(t, trip.dir, trip.date + "T" + trip.time);
+      data.lift = assess(
+        t,
+        trip.dir,
+        trip.date + "T" + trip.time,
+        Date.now(),
+        places[trip.space].stop,
+      );
     } catch {
       notes.push("Inconsistent lift data.");
     }
   if (v)
     try {
       const result = venue.parse(v);
-      if (result.id !== trip.space || entrances[result.id] !== result.entrance)
+      if (
+        result.id !== trip.space ||
+        places[result.id].entrance !== result.entrance ||
+        result.revision !== revision(result.id)
+      )
         throw Error();
       data.door = result.entrance;
     } catch {
@@ -116,7 +118,12 @@ export function summary(o: Outcome) {
   return [
     t.practice
       ? "Practice scenario · Juniper Theatre · Studio A"
-      : "NYC · 66 St · " + t.dir + " · " + t.space,
+      : "NYC · " +
+        stations[places[t.space || "studio"].stop].name +
+        " · " +
+        t.dir +
+        " · " +
+        places[t.space || "studio"].name,
     t.practice
       ? clock(t.arrival) +
         " arrival · " +
@@ -227,19 +234,19 @@ export function Results({
   testBuffer: (buffer: number) => void;
 }) {
   const { trip: t, policy: p, lift, door } = o;
+  const place = places[t.space || "studio"],
+    stopName = stations[place.stop].name;
   const [msg, status] = useState("");
   const [opened, markOpened] = useState(false);
   const [kept, keep] = useState(false);
   const offer = p?.alternative !== undefined && p.proposal && !kept;
   const resolved = p?.best && t.arrival === 1110 && p.site.revision > 1;
   const [question, setQuestion] = useState(
-    (lift
-      ? "From the " +
-        assets[t.dir || "uptown"].side +
-        " side of Broadway at 66th"
-      : "From 66 St–Lincoln Center") +
+    "From " +
+      stopName +
+      (lift ? " elevator " + lift.id : "") +
       ", which step-free crossing reaches " +
-      (door ? door : "the " + t.space + " entrance") +
+      (door ? door : "the " + place.name + " entrance") +
       "? Will the door be staffed at " +
       t.time +
       " on " +
@@ -280,19 +287,13 @@ export function Results({
         <small>
           {t.practice
             ? "Practice scenario · Juniper Theatre"
-            : "New York · 66 St–Lincoln Center"}
+            : "New York · " + stopName}
         </small>
         <button className="quiet" onClick={edit}>
           Edit trip
         </button>
       </div>
-      <h1 className="resultTitle">
-        {t.practice
-          ? "Studio A"
-          : t.space === "studio"
-            ? "Griffin Sidewalk Studio"
-            : "David Geffen Hall lobby"}
-      </h1>
+      <h1 className="resultTitle">{t.practice ? "Studio A" : place.name}</h1>
       <p>
         {t.practice
           ? clock(t.arrival) +
@@ -311,11 +312,7 @@ export function Results({
                 ? "The printed dates include your trip day. Check the exact time with MTA. "
                 : ""}
             {lift && door
-              ? "The " +
-                assets[t.dir || "uptown"].side +
-                " exit and the " +
-                t.space +
-                " entrance are listed separately. "
+              ? "The elevator and venue entrance are listed separately. "
               : ""}
             Check the street crossing and door hours before leaving.
           </p>
@@ -352,9 +349,9 @@ export function Results({
                   "Elevator status unavailable"
                 )}
               </LinkRow>
-              <LinkRow tag="?" title="Broadway crossing">
-                Current curb and path conditions are unknown. Nearby ramp
-                surveys date to 2018.
+              <LinkRow tag="?" title="Street connection">
+                Current curb and path conditions are unknown. Confirm the
+                step-free approach with staff.
               </LinkRow>
               <LinkRow tag="3" title="Venue entrance">
                 {door || "Entrance unavailable"}
@@ -490,7 +487,7 @@ export function Results({
               />
               <button onClick={copy}>Copy question</button>
               <p>
-                <a href={hall} target="_blank" rel="noreferrer">
+                <a href={place.source} target="_blank" rel="noreferrer">
                   Venue access guide ↗
                 </a>
               </p>
@@ -535,7 +532,9 @@ export function Results({
           </a>{" "}
           · <a href={station}>Station data ↗</a> ·{" "}
           <a href={ramps}>Ramp surveys ↗</a> ·{" "}
-          <a href={hall}>Venue guide, reviewed Dec 16, 2026 ↗</a>
+          <a href={place.source}>
+            Venue guide · {revision(t.space || "studio")} ↗
+          </a>
         </section>
       )}
       {o.trace?.length ? (

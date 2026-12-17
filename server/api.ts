@@ -2,7 +2,7 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import { z } from "zod";
 import { minute } from "../sdk/index.ts";
 import { juniper } from "../sdk/venues.ts";
-import { entrances, space } from "../src/evidence.ts";
+import { places, space, revision, stop } from "../src/catalog.ts";
 import { feed } from "./data.ts";
 const sessionId = z.string().refine((value) => {
   const [stamp, id, ...extra] = value.split("_");
@@ -38,7 +38,7 @@ export function handler(
   role: string,
   origin: string,
   db: Pick<Map<string, Policy>, "get" | "set" | "size">,
-  reports?: (d: string) => unknown,
+  reports?: (d: string, station: string) => unknown,
 ) {
   return async (
     method: string,
@@ -123,21 +123,27 @@ export function handler(
       }
       if (mode !== "nyc") return fail("Invalid mode");
       if (role === "transit")
-        return send(await reports!(p.get("direction") || "uptown"));
+        return send(
+          await reports!(
+            p.get("direction") ?? "uptown",
+            stop.parse(p.get("station") ?? "124"),
+          ),
+        );
       if (role === "venue") {
-        const id = space.parse(p.get("space") || "studio");
+        const id = space.parse(p.get("space") ?? "studio");
         return send({
           mode,
           id,
-          revision: "2026-12-16",
-          entrance: entrances[id],
+          revision: revision(id),
+          entrance: places[id].entrance,
         });
       }
       return send({
         mode,
         id: "planner",
         revision: 1,
-        scope: "66 St to David Geffen Hall. No street continuity confirmed.",
+        scope:
+          "Four NYC stations and six destinations. No street continuity confirmed.",
       });
     } catch {
       return fail("Could not validate request or feed");

@@ -1,3 +1,4 @@
+import { places, space as destinations, stations } from "./catalog.ts";
 import { City } from "./City.tsx";
 import { clock } from "../sdk/index.ts";
 import { compareBuffer, negotiate } from "./recovery.ts";
@@ -220,7 +221,7 @@ function Planner() {
       set({
         ...first,
         dir: direction || "",
-        space: space || "",
+        space: destinations.safeParse(space).data ?? "",
         date: date[0] || "",
         time: date[1] || "",
       });
@@ -246,6 +247,7 @@ function Planner() {
         transit: {
           mode: "nyc",
           direction: trip.dir,
+          station: places[trip.space || "studio"].stop,
           arrival: trip.date + "T" + trip.time,
         },
       };
@@ -494,7 +496,9 @@ function Planner() {
               <small>
                 {trip.practice
                   ? "Practice scenario"
-                  : "New York City · 66 St–Lincoln Center"}
+                  : trip.space
+                    ? stations[places[trip.space].stop].name
+                    : "New York City · 4 stations · 6 destinations"}
               </small>
               <h1>
                 {trip.practice
@@ -504,7 +508,7 @@ function Planner() {
               <p>
                 {trip.practice
                   ? "Try a fictional trip to Juniper Theatre. Change a door policy and see how it affects your options."
-                  : "Check the elevator, street crossing and entrance for a step-free trip from 66 St to David Geffen Hall."}
+                  : "Match your platform elevator to a venue entrance. See which parts of the street connection still need checking."}
               </p>
               <City practice={trip.practice} />
               {!trip.practice ? (
@@ -606,10 +610,18 @@ function Planner() {
                       }
                     >
                       <option value="">Choose a space</option>
-                      <option value="studio">Griffin Sidewalk Studio</option>
-                      <option value="lobby">David Geffen Hall lobby</option>
+                      {destinations.options.map((id) => (
+                        <option key={id} value={id}>
+                          {places[id].name}
+                        </option>
+                      ))}
                     </select>
                   </label>
+                  {trip.space && (
+                    <div role="status" className="itinerary">
+                      Station · {stations[places[trip.space].stop].name}
+                    </div>
+                  )}
                   <div className="fields">
                     <label>
                       Arrival date

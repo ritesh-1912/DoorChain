@@ -245,13 +245,11 @@ function Planner() {
         venue: {
           mode: "nyc",
           space: trip.space,
-          arrival: trip.date + "T" + trip.time,
         },
         transit: {
           mode: "nyc",
           direction: trip.dir,
           station: places[trip.space || "studio"].stop,
-          arrival: trip.date + "T" + trip.time,
         },
       };
   function review() {
@@ -458,6 +456,12 @@ function Planner() {
                   <>
                     Platform {trip.arrival === 1110 ? "18:30" : "18:40"} ·{" "}
                     {trip.buffer} min buffer ·{" "}
+                  </>
+                )}
+                {!trip.practice && (
+                  <>
+                    Your date and time stay in this browser during the source
+                    check.{" "}
                   </>
                 )}
                 Choose which sites to contact. You can skip either one.

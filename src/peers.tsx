@@ -1,13 +1,49 @@
 import React, { useState, useEffect } from "react";
 import { clock, minutes, pack, type Pack } from "../sdk/index.ts";
-import { role, scenario, origins } from "./bridge.ts";
+import { role, origins } from "./bridge.ts";
 import { transit } from "./evidence.ts";
-import { places, space, stop, stations, type Stop } from "./catalog.ts";
+import {
+  places,
+  revision,
+  space,
+  stop,
+  stations,
+  type Stop,
+} from "./catalog.ts";
 export function Venue() {
-  const editing = location.hash.startsWith("#edit=");
-  const [session] = useState(() =>
-    location.hash.startsWith("#edit=") ? location.hash.slice(6) : scenario(),
+  if (location.hash.startsWith("#edit="))
+    return <Editor session={location.hash.slice(6)} />;
+  return (
+    <>
+      <small>Venue agent · New York</small>
+      <h1>Venue entrances</h1>
+      <p>
+        Choose your room or theatre. These addresses come from published venue
+        guides. Confirm opening hours and the street crossing separately.
+      </p>
+      <div className="directory">
+        {space.options.map((id) => {
+          const place = places[id];
+          return (
+            <section className="panel" key={id}>
+              <small>{stations[place.stop].name}</small>
+              <h2>{place.name}</h2>
+              <p>{place.entrance}</p>
+              <a href={place.source}>Venue guide ↗</a>
+              <p className="detail">Reviewed {revision(id)}</p>
+            </section>
+          );
+        })}
+      </div>
+      <p>
+        Testing a fictional policy change? Open{" "}
+        <a href={origins.planner}>the planner</a>, select “Try a door closing
+        early” and follow the venue link in the result.
+      </p>
+    </>
   );
+}
+function Editor({ session }: { session: string }) {
   const [site, setSite] = useState<Pack>();
   const [cut, setCut] = useState("18:45"),
     [ramp, setRamp] = useState(true);
@@ -117,44 +153,27 @@ export function Venue() {
             Review change
           </button>
           <p role="status">{message}</p>
-          {editing && message.includes("confirmed") && (
+          {message.startsWith("Revision ") && (
             <button onClick={() => window.close()}>
               Return to planner tab
             </button>
           )}
         </section>
         <section>
-          {editing ? (
-            <>
-              <small>How to test a change</small>
-              <h2>What if the door shuts early?</h2>
-              <p>
-                Set the cutoff to 18:45 and leave the west ramp confirmed.
-                Review your change, then return to Doorchain.
-              </p>
-              <p>
-                The east entrance is seven minutes from the platform. A visitor
-                arriving at 18:40 would reach it two minutes late.
-              </p>
-              <p>
-                Only this fictional theatre changes. The planner must read the
-                new revision to update its advice.
-              </p>
-            </>
-          ) : (
-            <>
-              {" "}
-              <small>NYC reference · Read only</small>
-              <h2>Venue entrances</h2>
-              {space.options.map((id) => (
-                <p key={id}>
-                  <a href={places[id].source}>{places[id].name} ↗</a>
-                  <br />
-                  {places[id].entrance}
-                </p>
-              ))}
-            </>
-          )}
+          <small>How to test a change</small>
+          <h2>What if the door shuts early?</h2>
+          <p>
+            Set the cutoff to 18:45 and leave the west ramp confirmed. Review
+            your change, then return to Doorchain.
+          </p>
+          <p>
+            The east entrance is seven minutes from the platform. A visitor
+            arriving at 18:40 would reach it two minutes late.
+          </p>
+          <p>
+            Only this fictional theatre changes. The planner must read the new
+            revision to update its advice.
+          </p>
         </section>
       </div>
     </>
@@ -182,7 +201,9 @@ export function Transit() {
 }
 function Lifts({ id }: { id: Stop }) {
   const [items, setItems] = useState<string[]>([]);
+  const [loading, setLoading] = useState(true);
   async function refresh() {
+    setLoading(true);
     setItems(
       await Promise.all(
         (["uptown", "downtown"] as const).map(async (d) => {
@@ -210,6 +231,7 @@ function Lifts({ id }: { id: Stop }) {
         }),
       ),
     );
+    setLoading(false);
   }
   useEffect(() => {
     void refresh();
@@ -219,10 +241,19 @@ function Lifts({ id }: { id: Stop }) {
       <div className="columns">
         <section className="panel">
           <h2>Platform lifts</h2>
-          {items.map((i) => (
-            <p key={i}>{i}</p>
-          ))}
-          <button onClick={refresh}>Refresh status</button>
+          <div role="status">
+            {loading
+              ? "Checking both platforms…"
+              : items.map((i, n) => (
+                  <div key={n}>
+                    <h3>{n ? "Downtown" : "Uptown"}</h3>
+                    <p>{i}</p>
+                  </div>
+                ))}
+          </div>
+          <button disabled={loading} onClick={refresh}>
+            Refresh status
+          </button>
           <p>
             Obtained from MTA and stored by Doorchain. Information may be
             delayed, incomplete or inaccurate. A missing report does not confirm

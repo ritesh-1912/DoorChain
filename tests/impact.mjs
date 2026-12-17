@@ -6,10 +6,15 @@ try {
   const page = await browser.newPage();
   page.setDefaultTimeout(25000);
   const { origins } = config;
+  const fields = [];
   const reads = [],
     ai = [];
   page.on("request", (r) => {
-    if (r.url().includes("/api/evidence")) reads.push(new URL(r.url()).origin);
+    if (r.url().includes("/api/evidence")) {
+      const url = new URL(r.url());
+      reads.push(url.origin);
+      fields.push([...url.searchParams.keys()].sort());
+    }
     if (r.url().endsWith("/api/intent")) ai.push(r.postDataJSON());
   });
   const button = (name) =>
@@ -49,6 +54,13 @@ try {
         reads.slice(before).sort(),
         [origins.transit, origins.venue].sort(),
       );
+      for (let i = before; i < reads.length; i++)
+        assert.deepEqual(
+          fields[i],
+          reads[i] === origins.transit
+            ? ["direction", "mode", "station"]
+            : ["mode", "space"],
+        );
       console.log(dir, space, id, door, "crossing unknown", elapsed, "ms");
       if (!ai.length) {
         await button("Use example");

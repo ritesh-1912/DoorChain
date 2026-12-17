@@ -1111,3 +1111,26 @@ header {
       0 0 22px var(--signal);
   }
 }
+.directory {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 16px;
+  margin: 24px 0;
+}
+.directory .panel {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  margin: 0;
+  padding: 24px;
+}
+.directory h2 {
+  margin: 12px 0;
+  font-size: 1.22rem;
+}
+.directory a {
+  margin-top: auto;
+}
+.directory .detail {
+  margin: 6px 0 0;
+}

@@ -60,7 +60,7 @@ export async function read(
     .parse(await response.json());
   if (!network.networks.some((n) => n.name === peer + "_access"))
     throw Error("Wrong peer network");
-  const path = "/runtime/action-transport.js";
+  const path = import.meta.env.VITE_RUNTIME_PATH + "/action-transport.js";
   const { ActionBridgeClient } = await import(/* @vite-ignore */ path);
   const client = new ActionBridgeClient(
     new URL(network.actions.bridge, base).href,

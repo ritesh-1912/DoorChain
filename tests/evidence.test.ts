@@ -99,3 +99,19 @@ it("separates a printed date match from a confirmed time conflict", () => {
   ).toHaveLength(0);
   expect(test({ failed: true }).listedDates).toHaveLength(0);
 });
+it("offers a review date only outside all printed intervals, within seven days", () => {
+  expect(test().compareDate).toBe("2027-01-08");
+  const extra = {
+    ...event,
+    outagedate: "01/08/2027 10:00:00 PM",
+    estimatedreturntoservice: "01/09/2027 10:00:00 PM",
+  };
+  expect(test({ reports: [event, extra] }).compareDate).toBe("2027-01-10");
+  for (const end of ["bad date", "01/01/2027", "01/14/2027"]) {
+    expect(
+      test({ reports: [event, { ...extra, estimatedreturntoservice: end }] })
+        .compareDate,
+    ).toBeUndefined();
+  }
+  expect(test({ failed: true }).compareDate).toBeUndefined();
+});

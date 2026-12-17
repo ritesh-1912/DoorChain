@@ -330,11 +330,18 @@ function Planner() {
               "Rechecking",
             ),
           next.trace,
+          (detail) => {
+            activity.review(detail);
+            next.notes.push(detail);
+          },
         );
-      } catch {
+      } catch (error) {
         next.policy = undefined;
         next.notes.push(
-          "Could not confirm a matching offer. Check both sources again.",
+          error instanceof Error &&
+            error.message === "Venue changed during check"
+            ? "The venue policy did not stabilize. No offer was kept. Recheck both sources."
+            : "Could not confirm a matching offer. Check both sources again.",
         );
       }
       if (stop.signal.aborted) return;
@@ -399,6 +406,10 @@ function Planner() {
               result(undefined);
               show("edit");
             }}
+            checkDate={(date) => {
+              set({ ...trip, date });
+              show("review");
+            }}
             testBuffer={(buffer) => {
               set({ ...trip, buffer });
               review();
@@ -454,7 +465,9 @@ function Planner() {
               {trip.practice && (
                 <p>
                   If you need an earlier trip, Doorchain will share the latest
-                  workable arrival time with transit and recheck the venue.
+                  workable arrival time with transit and recheck the venue. If
+                  the door policy changes during that check, it can repeat the
+                  search once.
                 </p>
               )}
               <div className="panel">

@@ -95,12 +95,14 @@ export function Results({
   edit,
   again,
   accept,
+  checkDate,
   testBuffer,
 }: {
   o: Outcome;
   edit: () => void;
   again: () => void;
   accept: (time: number) => void;
+  checkDate: (date: string) => void;
   testBuffer: (buffer: number) => void;
 }) {
   const { trip: t, policy: p, lift, door } = o;
@@ -186,6 +188,18 @@ export function Results({
               : ""}
             Check the street crossing and door hours before leaving.
           </p>
+        )}
+        {lift?.compareDate && (
+          <div>
+            <p>
+              Flexible date? The current report has no listing for{" "}
+              {lift.compareDate}. This does not confirm elevator service or
+              venue availability.
+            </p>
+            <button onClick={() => checkDate(lift.compareDate!)}>
+              Review {lift.compareDate} at {t.time}
+            </button>
+          </div>
         )}
         {o.change && <p>{o.change}</p>}
         {o.notes.map((n) => (

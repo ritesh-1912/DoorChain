@@ -59,3 +59,57 @@ it("compares a buffer on the existing policy and separates cutoff from service",
   expect(late.roomBy).toBe("18:55");
   expect(() => compareBuffer(changed, 1120, -1)).toThrow();
 });
+it("discards the offer on a revision change and requests a stricter cutoff once", async () => {
+  const ask = vi.fn(async () => offer);
+  const newer = juniper(3, 1125, false);
+  const review = vi.fn(async () => newer);
+  const restart = vi.fn();
+  const result = await negotiate(
+    changed,
+    trip,
+    1120,
+    5,
+    ask,
+    review,
+    [],
+    restart,
+  );
+  expect(ask.mock.calls).toEqual([[1119], [1118]]);
+  expect(review).toHaveBeenCalledTimes(2);
+  expect(restart).toHaveBeenCalledOnce();
+  expect(result.site.revision).toBe(3);
+  expect(result.proposal?.steps[0].edge.id).toBe("East lift");
+});
+it("keeps the original time when a revised policy allows it", async () => {
+  const result = await negotiate(
+    changed,
+    trip,
+    1120,
+    5,
+    async () => offer,
+    async () => juniper(3),
+    [],
+    vi.fn(),
+  );
+  expect(result.best?.arrival).toBe(1130);
+  expect(result.proposal).toBeUndefined();
+});
+it("fails closed after a second change, rollback or conflicting same revision", async () => {
+  for (const revision of [1, 2, 3]) {
+    let rev = revision;
+    const ask = vi.fn(async () => offer);
+    await expect(
+      negotiate(
+        changed,
+        trip,
+        1120,
+        5,
+        ask,
+        async () => juniper(rev++, 1125, false),
+        [],
+        vi.fn(),
+      ),
+    ).rejects.toThrow(/Venue changed/);
+    expect(ask).toHaveBeenCalledTimes(revision === 3 ? 2 : 1);
+  }
+});

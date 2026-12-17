@@ -30,7 +30,8 @@ export async function negotiate(
   request: (latest: number) => Promise<unknown>,
   recheck: () => Promise<unknown>,
   trace: Exchange[],
-) {
+  onRevision?: (event: string) => void,
+): Promise<ReturnType<typeof plan>> {
   const schedule = timetable.parse(initial);
   if (schedule.arrivals.length !== 1)
     throw Error("Unexpected initial schedule");
@@ -80,8 +81,31 @@ export async function negotiate(
   });
   if (option === undefined) return result;
   const confirmed = pack.parse(await recheck());
-  if (JSON.stringify(confirmed) !== JSON.stringify(result.site))
-    throw Error("Venue changed during check");
+  if (JSON.stringify(confirmed) !== JSON.stringify(result.site)) {
+    if (
+      !onRevision ||
+      confirmed.revision <= result.site.revision ||
+      confirmed.id !== result.site.id ||
+      confirmed.destination !== result.site.destination
+    )
+      throw Error("Venue changed during check");
+    const detail =
+      "Discarded the first offer. Recalculating with venue revision " +
+      confirmed.revision +
+      ".";
+    trace.push({ source: "Planner", detail });
+    onRevision(detail);
+    // A single restart inside the same approval and timeout. Never reuse the old offer.
+    return negotiate(
+      confirmed,
+      schedule,
+      arrival,
+      buffer,
+      request,
+      recheck,
+      trace,
+    );
+  }
   const revised = plan(
     confirmed,
     { ...schedule, arrivals: [arrival, option] },

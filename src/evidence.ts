@@ -88,19 +88,39 @@ export function assess(
   // Compare the printed calendar dates only. A date hit is not an outage
   // prediction, even if the selected time appears to overlap.
   const day = time.toISODate()!;
-  const listedDates = stale
-    ? []
-    : reports.filter((r) => {
-        const printed = (s: string) =>
-          DateTime.fromFormat(s.slice(0, 10), "MM/dd/yyyy", {
-            zone: "UTC",
-            locale: "en-US",
-          }).toISODate();
-        const start = printed(r.outagedate),
-          end = printed(r.estimatedreturntoservice);
-        return start !== null && end !== null && start <= day && day <= end;
-      });
-  return { ...record, stale, reports, matches, listedDates };
+  const printed = (s: string) =>
+    DateTime.fromFormat(s.slice(0, 10), "MM/dd/yyyy", {
+      zone: "UTC",
+      locale: "en-US",
+    }).toISODate();
+  const ranges = reports.map((r) => ({
+    r,
+    start: printed(r.outagedate),
+    end: printed(r.estimatedreturntoservice),
+  }));
+  const listed = (date: string) =>
+    ranges
+      .filter(({ start, end }) => start && end && start <= date && date <= end)
+      .map((x) => x.r);
+  const listedDates = stale ? [] : listed(day);
+  let compareDate: string | undefined;
+  if (
+    listedDates.length &&
+    ranges.every(({ start, end }) => start && end && start <= end)
+  ) {
+    for (let i = 1; i <= 7; i++) {
+      const candidate = time.plus({ days: i }).toISODate()!;
+      if (listed(candidate).length) continue;
+      try {
+        wall(candidate + "T" + iso.slice(11));
+      } catch {
+        continue;
+      }
+      compareDate = candidate;
+      break;
+    }
+  }
+  return { ...record, stale, reports, matches, listedDates, compareDate };
 }
 export function plan(
   raw: unknown,

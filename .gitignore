@@ -8,3 +8,9 @@ test-results/
 *.log
 playwright-report/
 .wrangler/
+
+# Keep Devpost form answers and account workflow state local.
+.devpost-hackathon-state.json
+devpost-submission.md
+Doorchain-Devpost/
+Doorchain-Devpost.zip

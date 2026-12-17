@@ -1,5 +1,5 @@
 import { build } from "vite";
-import { cpSync, readFileSync, writeFileSync } from "node:fs";
+import { cpSync, rmSync, readFileSync, writeFileSync } from "node:fs";
 import "./networks.mjs";
 await build({
   build: {
@@ -26,8 +26,12 @@ for (const role of ["planner", "transit", "venue"]) {
       '<body><div id="root"></div><script type="module">import {config} from "/config.js";window.doorchain=config;import("/app.js")</script>',
     );
   writeFileSync(dir + "/index.html", html);
-  if (role === "planner") {
+  if (role !== "planner") continue;
+  if (!process.env.DOORCHAIN_CLOUD && process.env.LOCAL_STUDY === "1") {
     cpSync("agents/study.html", dir + "/study.html");
     cpSync("study/tasks.mjs", dir + "/tasks.mjs");
+  } else {
+    for (const asset of ["study.html", "tasks.mjs"])
+      rmSync(dir + "/" + asset, { force: true });
   }
 }

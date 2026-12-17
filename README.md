@@ -14,7 +14,7 @@ Choose **Try a door closing early** on the [planner](https://doorchain-planner.d
 
 If the venue changes its policy mid-search, the planner discards the earlier offer and can repeat the search once under the original deadline and permissions. Conflicting revisions or another change stop the offer. In NYC mode, a dated outage listing can prompt a review of a different day within the next week. Check the proposed date and approve a fresh lookup. Absence of a listing does not establish service.
 
-[Try the optional two-task study](https://doorchain-planner.doorchain-1912.workers.dev/study.html) · [Impact measures](study/README.md) · [Production checks](docs/VERIFICATION.md)
+[Production checks](docs/VERIFICATION.md)
 
 ## Compare trips in conversation
 
@@ -41,7 +41,7 @@ On the [public planner](https://doorchain-planner.doorchain-1912.workers.dev/), 
 
 No account or key is needed for this feature. Cloudflare Workers AI classifies the submitted question. The browser uses checked evidence and the local evaluator to answer. Do not include personal information. If inference is unavailable, the original result remains usable. The separate **Ask Doorchain** network chat uses your own provider settings.
 
-[Judging audit](docs/FINAL_AUDIT.md) · [Live benchmark and study](study/README.md) · [Reusable connection evaluator](sdk/README.md)
+[Judging audit](docs/FINAL_AUDIT.md) · [Reusable connection evaluator](sdk/README.md)
 
 ## Try a disruption
 

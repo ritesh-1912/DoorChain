@@ -1,6 +1,6 @@
 # Does a joined check help visitors find the right door?
 
-[Open the voluntary study](https://doorchain-planner.doorchain-1912.workers.dev/study.html)
+Archived local tool only. Run `LOCAL_STUDY=1 npm run dev` and open http://127.0.0.1:4310/study.html. Production builds exclude this page.
 
 ## Evidence today
 

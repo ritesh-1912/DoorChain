@@ -1134,26 +1134,3 @@ header {
 .directory .detail {
   margin: 6px 0 0;
 }
-.pilot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 14px;
-  padding: 22px 0 0;
-  border-top: 1px solid var(--line);
-  margin: 44px 0 0;
-}
-.pilot h2 {
-  font-size: 1.15rem;
-  margin: 0 0 6px;
-}
-.pilot p {
-  font-size: 0.9rem;
-  margin: 0;
-  max-width: 63ch;
-}
-.pilot a {
-  display: inline-block;
-  padding: 12px 0;
-}

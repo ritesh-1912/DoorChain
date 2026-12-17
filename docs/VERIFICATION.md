@@ -10,9 +10,7 @@ After the participant study and privacy updates, the official [Cognizant checker
 | Venue | [PASS](checks/public-venue.txt) | a688f3d2-5350-48a1-851c-494848296bd7 |
 | Transit | [PASS](checks/public-transit.txt) | 53fdcf83-6ef8-4167-893d-a06e43dcd9e0 |
 
-## Public study rehearsal
-
-The [automated rehearsal](checks/study-rehearsal.txt) opened the linked public directories by keyboard, checked that each task had one matching lift and entrance, and completed the study without transmitting responses. Run `node tests/rehearsal.mjs` to repeat it. The rehearsal checks task feasibility. We have no independent participant measurements of completion, accuracy or time saved.
+## Partner privacy
 
 The NYC planner checks restrict the fields sent to each partner. Trip dates and times stay local during evidence reads. The [six hosted prompts](checks/hosted.txt) exercise a separate opt-in service.
 
@@ -25,7 +23,7 @@ The NYC planner checks restrict the fields sent to each partner. Trip dates and 
 - The NYC test used a browser-only maintenance fixture on a production transit response. It covered the inclusive last day of the listing, cancellation without reads, and fresh consent for the later date. It did not change a public record or assert an actual outage.
 - A synthetic participant session completed both tasks, produced a valid pair and sent no study responses. The scorer runs locally. No human trial is included.
 
-After `npm run cloud`, use `DOORCHAIN_CLOUD=1 node tests/activity.mjs`, `DOORCHAIN_CLOUD=1 node tests/disruption.mjs` and `DOORCHAIN_CLOUD=1 node tests/study.mjs`. The disruption check creates isolated practice edits.
+After `npm run cloud`, use `DOORCHAIN_CLOUD=1 node tests/activity.mjs`, `DOORCHAIN_CLOUD=1 node tests/disruption.mjs`. The disruption check creates isolated practice edits.
 
 ## Four stations and conversational comparisons
 
@@ -35,7 +33,7 @@ All 12 direction and destination combinations returned the expected lift and ent
 
 The 390 px Chrome trial started at the studio. Declining Beacon generated no partner traffic. Approving it returned EL239 and the Broadway entrance. Asking about the opposite direction retained Beacon and switched to EL240. A follow-up door question reused checked information. Blocking the venue manifest on a Poster House comparison withheld the entrance instead of carrying over Beacon. Ending the conversation restored the original view. The hosted reviewer selected a permitted follow-up on both complete checks.
 
-After building with `npm run cloud`, run `node tests/impact.mjs` and `node tests/conversation.mjs` against production. Run `npm run verify:cloud` for the original flows and themes and `DOORCHAIN_CLOUD=1 node tests/study.mjs` for the study. Hosted tests share a per-IP limit of ten inference requests per minute. Allow a new window between suites if necessary.
+After building with `npm run cloud`, run `node tests/impact.mjs` and `node tests/conversation.mjs` against production. Run `npm run verify:cloud` for the original flows and themes. Hosted tests share a per-IP limit of ten inference requests per minute. Allow a new window between suites if necessary.
 
 The [hosted assistant](FINAL_AUDIT.md) passed six live Workers AI questions. This uses a separate binding from the optional Otari router. The current suite has 47 passing tests. See the [NYC benchmark and study protocol](../study/README.md).
 

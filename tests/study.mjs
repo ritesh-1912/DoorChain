@@ -2,11 +2,7 @@ import { tasks } from "../study/tasks.mjs";
 import { score } from "../study/score.mjs";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
-const { config } = await import(
-  process.env.DOORCHAIN_CLOUD
-    ? "../dist/public/planner/config.js"
-    : "../dist/planner/config.js"
-);
+import { config } from "../dist/planner/config.js";
 const browser = await chromium.launch({ channel: "chrome" });
 try {
   const page = await browser.newPage({ viewport: { width: 360, height: 800 } });

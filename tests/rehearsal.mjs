@@ -3,7 +3,7 @@ import { chromium } from "playwright";
 import { AxeBuilder } from "@axe-core/playwright";
 import assert from "node:assert/strict";
 import { score } from "../study/score.mjs";
-import { config } from "../dist/public/planner/config.js";
+import { config } from "../dist/planner/config.js";
 const browser = await chromium.launch({ channel: "chrome" });
 try {
   const context = await browser.newContext({
@@ -12,14 +12,11 @@ try {
   });
   context.setDefaultTimeout(24000);
   const page = await context.newPage();
-  await page.goto(config.origins.planner);
+  await page.goto(config.origins.planner + "/study.html");
   async function enter(el) {
     await el.focus();
     await el.press("Enter");
   }
-  await enter(page.getByRole("link", { name: /Optional study/ }));
-  await page.waitForURL("**/study.html");
-  await page.waitForLoadState("load");
   const traffic = [];
   page.on("request", (req) => traffic.push(req.url()));
   const audit = async () => {
@@ -121,7 +118,7 @@ try {
   await audit();
   assert.deepEqual(traffic, []);
   console.log(
-    "PASS keyboard activation, public study and partner tabs, unique entrance and lift matches, optional ratings omitted, axe, zero study response requests. Automated rehearsal excluded.",
+    "PASS keyboard activation, local study and partner tabs, unique entrance and lift matches, optional ratings omitted, axe, zero study response requests. Automated rehearsal excluded.",
   );
 } finally {
   await browser.close();

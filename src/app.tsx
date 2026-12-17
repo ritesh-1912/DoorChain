@@ -692,18 +692,6 @@ function Planner() {
             </form>
           </div>
         )}
-        {step === "edit" && !trip.practice && (
-          <section className="pilot">
-            <div>
-              <h2>Can you find the right entrance?</h2>
-              <p>
-                Try two short lookup tasks. Your answers stay on this device
-                unless you choose to share them.
-              </p>
-            </div>
-            <a href="/study.html">Optional study · 5 min ↗</a>
-          </section>
-        )}
       </main>
     </>
   );

@@ -24,7 +24,7 @@ Doorchain runs three independently hosted websites using Cognizant’s browser r
 
 The NYC prototype covers eight direction-specific elevator records at four stations and six destinations across four venues. Doorchain operates the partner sites, using MTA data and reviewed venue guides. The project cannot establish current street conditions, exact elevator availability or staffed door hours.
 
-[Check the production tests](VERIFICATION.md) · [Reuse the connection evaluator](../sdk/README.md) · [Run a paired usability study](../study/README.md)
+[Check the production tests](VERIFICATION.md) · [Reuse the connection evaluator](../sdk/README.md)
 
 ## Screens from the public deployment
 

@@ -29,3 +29,5 @@ The planner fetches [a shared notice list](https://doorchain-planner.doorchain-1
 - The optional advisory filter also excludes matching work and other reports. Local avoidance removes a selected crossing or mapped sidewalk way for this trip only. It does not report a closure to other users. A disconnected route stays hidden. Doorchain never relaxes a selected curb constraint to create a detour.
 
 The planner marks incomplete coverage if sources fail or timestamps are old. Subsequent failed refreshes preserve earlier exclusions during the open trip. An initial failure can leave only a static map. A lack of matching notices cannot establish safe passage. Coverage excludes unreported incidents, unmapped blocks and other permit types. Follow signs and verify conditions before travel.
+
+The separate [community board](../docs/COMMUNITY.md) accepts short-lived observations from visitors. Clearing a community report never overrides an independent city exclusion.

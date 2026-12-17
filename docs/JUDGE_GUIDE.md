@@ -10,6 +10,8 @@ Someone heading to a show needs to know where the elevator leaves them, which en
 
 ## Try it without an account
 
+**See a route change across browsers.** [Review the three-browser results](VERIFICATION.md#community-reporting) or [run the isolated test](COMMUNITY.md#reproduce-without-posting-a-false-public-warning). Only share actual observations on the public map.
+
 **Compare the platforms.** Enter “I need step-free access to Beacon Theatre tomorrow at 7 pm” and choose **Plan trip**. Choose **Check both**, review the time and approve the sites. Switch between EL239 and EL240. Both use the same venue response. The exchange shows the three reads. No hosted model receives the original request.
 
 **Start with a real NYC lookup.** Choose **Try Uptown to Beacon Theatre**. Check the proposed time and select **Check selected sources**. The station record identifies elevator EL239 and the venue lists 2124 Broadway. The crossing remains unverified. Choose **Check access** to return to the planner.

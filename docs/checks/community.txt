@@ -1,0 +1,3 @@
+PASS explicit confirmation, cancel, single warning, duplicate rejected
+PASS third browser rerouted 174 to 223 m in 349 ms including confirmation UI, axe and mobile
+PASS conflicting observation retained warning, two clear reports removed it, no new partner reads, isolated board empty

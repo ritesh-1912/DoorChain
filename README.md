@@ -10,6 +10,8 @@ Check the connection between a subway platform and one of six destinations at fo
 
 Try **Uptown to Beacon Theatre in 40 minutes**. After approving both sources, expand **NYC updates** to see nearby permits, reports and publication times. Selected closure permissions and reported blockages automatically exclude affected links. Other work is advisory. To skip an obstruction you see, open a crossing and choose **Avoid this crossing**. Use the path segments list for sidewalk work. You can undo your local choices.
 
+**Community reports** let you share a blockage separately. One observation warns other visitors. Two active observations from different browsers and networks can reroute open trips automatically. [How reports expire, how to withdraw and how to test privately](docs/COMMUNITY.md).
+
 ![Beacon approach after excluding the original crossing](docs/screens/detour.png)
 
 The planner refreshes public notices every five minutes while the result is open. NYC feeds can lag a day or more. Check the [coverage and exclusion rules](data/README.md#street-disruptions). A detour may introduce new curb evidence gaps. If no path qualifies, Doorchain withholds the line and explains why.

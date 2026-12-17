@@ -10,12 +10,33 @@ declare global {
   }
 }
 export const { origins, role } = window.doorchain;
+let temporary = "";
+export function resetScenario() {
+  temporary = "";
+  try {
+    sessionStorage.removeItem("dc-session");
+  } catch {
+    /* Storage is optional. */
+  }
+}
 export function scenario() {
-  let key = sessionStorage.getItem("dc-session");
+  let key = temporary;
+  if (!key) {
+    try {
+      key = sessionStorage.getItem("dc-session") || "";
+    } catch {
+      /* Use memory for this tab. */
+    }
+  }
   if (!key || Number(key.split("_")[0]) < Date.now() - 3600000) {
     key = Date.now() + "_" + crypto.randomUUID();
-    sessionStorage.setItem("dc-session", key);
+    try {
+      sessionStorage.setItem("dc-session", key);
+    } catch {
+      /* Keep the same session through rechecks. */
+    }
   }
+  temporary = key;
   return key;
 }
 // Only obtain a manifest after the user has approved this origin and exact fields.

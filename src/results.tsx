@@ -106,6 +106,7 @@ export function Results({
   testBuffer: (buffer: number) => void;
 }) {
   const { trip: t, policy: p, lift, door } = o;
+  const needsRetry = t.practice ? !p : !lift || lift.stale || !door;
   const place = places[t.space || "studio"],
     stopName = stations[place.stop].name;
   const [msg, status] = useState("");
@@ -205,6 +206,7 @@ export function Results({
         {o.notes.map((n) => (
           <p key={n}>{n}</p>
         ))}
+        {needsRetry && <button onClick={again}>Recheck</button>}
         {p?.paths.map((path) => (
           <p key={path.steps[0].edge.id}>
             {path.steps[0].edge.id} ·{" "}
@@ -510,7 +512,7 @@ export function Results({
           ))}
       </details>
       <div className="controls">
-        <button onClick={again}>Recheck</button>
+        {!needsRetry && <button onClick={again}>Recheck</button>}
         <button className="secondary" disabled={saved || kept} onClick={save}>
           {saved ? "Saved on device" : "Save summary"}
         </button>

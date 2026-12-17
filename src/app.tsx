@@ -12,6 +12,7 @@ import {
   origins,
   role,
   scenario,
+  resetScenario,
   type Peer,
   type Fields,
 } from "./bridge.ts";
@@ -293,7 +294,11 @@ function Planner() {
             () => read(peer, args[peer], signal),
           );
         } catch {
-          messages.push("Could not verify " + peer + " data. Recheck later.");
+          messages.push(
+            "Could not verify " +
+              peer +
+              " data. Check your connection and try again.",
+          );
         }
       }),
     );
@@ -354,7 +359,7 @@ function Planner() {
       next.notes.push(
         "The venue lost this session. Start a new practice session.",
       );
-      sessionStorage.removeItem("dc-session");
+      resetScenario();
     }
     if (
       out?.policy &&
@@ -571,7 +576,7 @@ function Planner() {
                 <button
                   className="challenge"
                   onClick={() => {
-                    sessionStorage.removeItem("dc-session");
+                    resetScenario();
                     set({ ...first, practice: true, buffer: 5 });
                     result(undefined);
                     warn("");

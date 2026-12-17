@@ -24,7 +24,7 @@ export function paired(c: Crossing) {
 }
 type Edge = { to: number; meters: number; cost: number; id: number | string };
 type Avoid = Set<string | number>;
-function edgeKey(a: number, b: number) {
+export function edgeKey(a: number, b: number) {
   return Math.min(a, b) + ":" + Math.max(a, b);
 }
 export function route(
@@ -32,13 +32,27 @@ export function route(
   lift: string,
   strict = false,
   avoid: Avoid = new Set(),
+  origin?: { index: number; fraction: number; point: number[] },
 ) {
   const stop = places[space].stop;
   const station = stations[stop];
   if (lift !== station.uptown && lift !== station.downtown) return;
-  const g = graphs[stop];
-  const start = g.anchors[lift] ?? g.anchors.house;
+  let g = graphs[stop];
+  let start = g.anchors[lift] ?? g.anchors.house;
   const end = g.anchors[space];
+  if (origin) {
+    const { index, fraction, point } = origin;
+    const [a, b, id] = g.edges[index];
+    const node =
+      fraction === 0 ? a : fraction === 1 ? b : Number.MIN_SAFE_INTEGER;
+    if (node !== a && node !== b) {
+      if (avoid.has(edgeKey(a, b))) return;
+      const edges = g.edges.slice();
+      edges.splice(index, 1, [a, node, id], [node, b, id]);
+      g = { ...g, edges, points: { ...g.points, [node]: point } };
+    }
+    start = { node, point, gap: 0 };
+  }
   const links = new Map<number, Edge[]>();
   for (const [a, b, id] of g.edges) {
     if (avoid.has(id) || avoid.has(edgeKey(a, b))) continue;
@@ -81,7 +95,7 @@ export function route(
       queue.add(edge.to);
     }
   }
-  if (!prev.has(end.node)) return;
+  if (start.node !== end.node && !prev.has(end.node)) return;
   const edges: Edge[] = [];
   for (let v = end.node; v !== start.node;) {
     const entry = prev.get(v)!;

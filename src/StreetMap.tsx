@@ -1,3 +1,4 @@
+import { planLegs } from "./navigation.ts";
 import { CommunityPanel, type Choice } from "./CommunityPanel.tsx";
 import React from "react";
 import {
@@ -10,52 +11,6 @@ import {
 import type { Outcome } from "./outcome.ts";
 import { ramps } from "./evidence.ts";
 
-function planLegs(route: StreetRoute) {
-  const { g, nodes, edges } = route;
-  const legs: {
-    start: number;
-    end: number;
-    id: string | number;
-    meters: number;
-    direction: string;
-  }[] = [];
-  for (const [i, e] of edges.entries()) {
-    const [x, y] = project(g.points[nodes[i]]),
-      [u, v] = project(g.points[e.to]);
-    const heading = Math.round((Math.atan2(u - x, v - y) * 4) / Math.PI);
-    const direction = [
-      "north",
-      "northeast",
-      "east",
-      "southeast",
-      "south",
-      "southwest",
-      "west",
-      "northwest",
-    ][(heading + 8) % 8];
-    const last = legs.at(-1);
-    if (
-      last &&
-      ((typeof e.id === "string" && last.id === e.id) ||
-        (typeof last.id === "number" &&
-          typeof e.id === "number" &&
-          last.id === e.id &&
-          g.paths[last.id][0] === g.paths[e.id][0] &&
-          last.direction === direction))
-    ) {
-      last.end = i + 1;
-      last.meters += e.meters;
-    } else
-      legs.push({
-        start: i,
-        end: i + 1,
-        id: e.id,
-        meters: e.meters,
-        direction,
-      });
-  }
-  return legs;
-}
 function Diagram({ route: r }: { route: StreetRoute }) {
   const { g, nodes, edges } = r;
   const coords = nodes.map((id) => project(g.points[id]));

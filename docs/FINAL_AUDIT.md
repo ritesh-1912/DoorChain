@@ -14,9 +14,9 @@ Devpost lists four equally weighted criteria on a five-point scale. These are in
 
 | Criterion | Self-assessment | Demonstrated strength | Main risk |
 | --- | --- | --- | --- |
-| Technological Implementation | 4/5 | Independently hosted peers, browser permission checks, conditional counteroffer, revision recheck and opt-in hosted interpretation. | The hosted classifier covers six intents. The full network chat still requires visitor configuration. |
+| Technological Implementation | 4/5 | Independently hosted peers, browser permission checks, conditional counteroffer, revision recheck and opt-in hosted interpretation. | The hosted conversation supports a bounded NYC catalog. The full network chat still requires visitor configuration. |
 | Design | 4/5 | A guided disruption, evidence trail, keyboard buffer control, two themes and a reversible offer. | Switching tabs to change venue policy adds work. Independent screen reader evaluation is outstanding. |
-| Potential Impact | 3/5 | Real elevator data for both directions, two room mappings, explicit unknowns and a publicly shared [connection evaluator](../sdk/README.md) and [paired study scorer](../study/score.mjs). | One station and one real venue. No participant outcomes or external tool adoption measured. |
+| Potential Impact | 3/5 | Real elevator data for both directions, six destination mappings, explicit unknowns and a publicly shared [connection evaluator](../sdk/README.md) and [paired study scorer](../study/score.mjs). | Four stations and four real venues. No participant outcomes or external tool adoption measured. |
 | Quality of the Idea | 4/5 | An independent entrance cutoff changes which train works. A one-minute buffer change reverses feasibility without weakening step-free constraints. | The negotiation uses fictional theatre policies and service slots. Live operator negotiation remains untested. |
 
 ## A short judge walkthrough
@@ -35,4 +35,4 @@ Chrome independently checked the question-only request, the Broadway entrance re
 
 ## Evidence limits and handoff
 
-The [live benchmark](../study/README.md) measures response times and correctness for four supported inputs. The [participant study](https://doorchain-planner.doorchain-1912.workers.dev/study.html) is ready for voluntary trials. Report human outcomes only after consented observations. The screenshots and project description are in the [README](../README.md). Include links to the reusable SDK and study tools in the project description. Check Devpost’s conditional Otari disclosures if claiming usage. Verify participant eligibility, data reuse permissions and third-party attribution separately. No award, compliance certification or submission is implied by this audit.
+The [expanded benchmark](checks/coverage.txt) covers twelve direction and destination combinations. The [conversation test](checks/conversation.txt) checks context, consent and unavailable data. The [participant study](https://doorchain-planner.doorchain-1912.workers.dev/study.html) is ready for voluntary trials. Report human outcomes only after consented observations. The screenshots and project description are in the [README](../README.md). Include links to the reusable SDK and study tools in the project description. Check Devpost’s conditional Otari disclosures if claiming usage. Verify participant eligibility, data reuse permissions and third-party attribution separately. No award, compliance certification or submission is implied by this audit.

@@ -2,9 +2,28 @@
 
 [Planner](https://doorchain-planner.doorchain-1912.workers.dev/) · [Venue](https://doorchain-venue.doorchain-1912.workers.dev/) · [Transit](https://doorchain-transit.doorchain-1912.workers.dev/)
 
-Check the last connection from 66 St–Lincoln Center to the right David Geffen Hall entrance. Doorchain pairs direction-specific elevator reports with venue guidance, highlights missing street evidence and drafts a question for staff. It is an independent planning prototype. No NYC route is certified as step-free.
+Check the connection between a subway platform and one of six destinations at four New York cultural venues. Doorchain pairs direction-specific elevator reports with venue guidance, highlights missing street evidence and drafts a question for staff. It is an independent planning prototype. No NYC route is certified as step-free.
 
 ![Doorchain planner with the NYC form and practice shortcut](docs/screens/planner.png)
+
+## Compare trips in conversation
+
+1. On the [planner](https://doorchain-planner.doorchain-1912.workers.dev/), check Uptown to Griffin Sidewalk Studio. Approve the evidence reads. Under **Ask about this result**, choose **Compare trips**.
+2. Select **Compare Beacon Theatre** and press **Ask**. Review the two sites and lookup fields before choosing **Check both sites**. For this direction, look for EL239 and 2124 Broadway.
+3. Ask “What about the other direction?” and approve the new check. The elevator changes to EL240. Ask “Which door there?” to reuse the checked entrance. End the comparison to return to the original trip.
+
+Workers AI interprets each comparison question using the current destination and direction and up to three prior structured choices. The browser checks the proposed action against an allowlist. On approval the Cognizant browser bridge requests the venue code from the venue site and station and direction from transit. Neither receives the chat transcript. The planner checks the replies against the catalog and uses the original trip date locally. Llama reviews the previous and current targets and evidence flags to select a permitted next check. If review fails, the interface labels its fallback. Only the browser supplies the displayed elevator and entrance facts. No bookings, date changes or automatic edits occur. Six recent turns remain visible until the comparison ends.
+
+## NYC coverage
+
+| Station | Uptown / downtown | Destination and venue source |
+| --- | --- | --- |
+| 66 St–Lincoln Center · 1 | EL237 / EL238 | [David Geffen Hall](https://www.lincolncenter.org/venue/david-geffen-hall/info/accessibility-david-geffen-hall) · Griffin Sidewalk Studio or lobby |
+| 72 St · 1/2/3 | EL239 / EL240 | [Beacon Theatre](https://www.msg.com/beacon-theatre/accessibility-services) |
+| 96 St · 1/2/3 | EL146 / EL145 | [Symphony Space](https://www.symphonyspace.org/your-visit/accessibility) · main or Thalia entrance |
+| 23 St · 6 | EL298 / EL299 | [Poster House](https://posterhouse.org/accessibility/) · [location](https://www.posterhouse.org/hours-admission-location/) |
+
+The [MTA equipment feed](https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/nyct%2Fnyct_ene_equipments.json) is matched by active equipment ID, GTFS stop and direction. Reviewed venue records are static. The transit and venue agents are operated by Doorchain. The selected station is a supported lookup, with no claim that it is the closest or best accessible route. Check crossing conditions, opening hours and elevator operation independently.
 
 ## Try the hosted assistant
 

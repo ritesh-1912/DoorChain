@@ -2,15 +2,25 @@
 
 [Planner](https://doorchain-planner.doorchain-1912.workers.dev/) · [Venue](https://doorchain-venue.doorchain-1912.workers.dev/) · [Transit](https://doorchain-transit.doorchain-1912.workers.dev/)
 
-After the Workers AI release, the official [Cognizant checker](https://github.com/cognizant-ai-labs/agentic-web/tree/295c757a81b70408c2fc8dce4f69ebde1fa45461/conformance) returned **Stage 1 PASS** on all three public origins without the local flag. The conformance directory was unchanged between the local checkout at 329ed5c and upstream 295c757. The checker used its scripted model responses and skipped the live Otari request because no provider key was supplied.
+After the expanded NYC release, the official [Cognizant checker](https://github.com/cognizant-ai-labs/agentic-web/tree/295c757a81b70408c2fc8dce4f69ebde1fa45461/conformance) returned **Stage 1 PASS** on all three public origins without the local flag. The conformance directory was unchanged between the local checkout at 329ed5c and upstream 295c757. The checker used its scripted model responses and skipped the live Otari request because no provider key was supplied.
 
 | Site | Public file and page checks | Worker version |
 | --- | --- | --- |
-| Planner | [PASS](checks/public-planner.txt) | 73b0e3db-7b4e-4efc-ba91-94725fedb97e |
-| Venue | [PASS](checks/public-venue.txt) | 47a51e52-744d-46a5-9d62-409bec9fa08d |
-| Transit | [PASS](checks/public-transit.txt) | 21a974cf-2efe-4e96-8f58-cc7d37def63c |
+| Planner | [PASS](checks/public-planner.txt) | d361a918-f767-4be8-b7d7-72c705f75100 |
+| Venue | [PASS](checks/public-venue.txt) | b2b31bc3-79ab-4944-b653-67ef5a7bf2fc |
+| Transit | [PASS](checks/public-transit.txt) | a71ca25e-ea85-4298-9437-f1b7aaa91876 |
 
-The [hosted assistant](FINAL_AUDIT.md) passed six live Workers AI questions. This uses a separate binding from the optional Otari router. The current suite has 36 passing tests. See the [NYC benchmark and study protocol](../study/README.md).
+## Four stations and conversational comparisons
+
+[Final public matrix](checks/coverage.txt) · [Mobile conversation checks](checks/conversation.txt) · [Source mapping](../README.md#nyc-coverage)
+
+All 12 direction and destination combinations returned the expected lift and entrance and disclosed the unknown street connection. Each received two evidence reads after approval. Median elapsed time from approval to result heading was 2.329 seconds across a single sequential Chrome run with a shared cache. These measurements exclude typing, model calls and reading.
+
+The 390 px Chrome trial started at the studio. Declining Beacon generated no partner traffic. Approving it returned EL239 and the Broadway entrance. Asking about the opposite direction retained Beacon and switched to EL240. A follow-up door question reused checked information. Blocking the venue manifest on a Poster House comparison withheld the entrance instead of carrying over Beacon. Ending the conversation restored the original view. The hosted reviewer selected a permitted follow-up on both complete checks.
+
+After building with `npm run cloud`, run `node tests/impact.mjs` and `node tests/conversation.mjs` against production. Run `npm run verify:cloud` for the original flows and themes and `DOORCHAIN_CLOUD=1 node tests/study.mjs` for the study. Hosted tests share a per-IP limit of ten inference requests per minute. Allow a new window between suites if necessary.
+
+The [hosted assistant](FINAL_AUDIT.md) passed six live Workers AI questions. This uses a separate binding from the optional Otari router. The current suite has 41 passing tests. See the [NYC benchmark and study protocol](../study/README.md).
 
 Separate Chrome tests followed the real browser bridge across the three public sites. The mobile journey recorded zero evidence calls before approval, two initial reads, four recovery reads and two confirmation reads. Each peer received four reads. The desktop flow checked denial, editing, saving, simulated partner failure and cancellation. Both themes passed automated axe checks under the application root on all three landing pages. Width checks covered 320, 390, 768, 1024 and 1360 pixels. These checks exclude the embedded assistant and do not establish WCAG compliance.
 

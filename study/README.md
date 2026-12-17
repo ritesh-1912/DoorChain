@@ -4,7 +4,7 @@
 
 ## Evidence today
 
-No human observations have been collected. A [production Chrome benchmark](../docs/checks/live-impact.txt) exercised every supported direction and room combination on 17 December 2026. Each used one approved read per partner. All four results identified the expected lift and listed entrance and disclosed the unresolved crossing. The elevator IDs came from the live MTA feed. The entrances came from Doorchain’s reviewed venue records. This tests the integration against known mappings and cannot establish physical accessibility.
+No human observations have been collected. A [production Chrome benchmark](../docs/checks/live-impact.txt) exercised the original four Lincoln Center combinations on 17 December 2026. Each used one approved read per partner. All four results identified the expected lift and listed entrance and disclosed the unresolved crossing. The elevator IDs came from the live MTA feed. The entrances came from Doorchain’s reviewed venue records. This tests the integration against known mappings and cannot establish physical accessibility.
 
 | Direction | Room | Lift | Entrance | Seconds |
 | --- | --- | --- | --- | ---: |
@@ -13,7 +13,7 @@ No human observations have been collected. A [production Chrome benchmark](../do
 | Downtown | Studio | EL238 | Broadway at W 65th | 2.831 |
 | Downtown | Lobby | EL238 | Josie Robertson Plaza | 2.332 |
 
-The median was 2.833 seconds from approval click to result heading. One browser ran the four cases in sequence with a shared cache, one observation each. Typing, initial load, reading and AI requests were excluded. Repeat with `npm run cloud && node tests/impact.mjs`. Results vary by network, time and upstream availability. No percentage time saving has been established.
+The median was 2.833 seconds from approval click to result heading. One browser ran the four cases in sequence with a shared cache, one observation each. Typing, initial load, reading and AI requests were excluded. The [expanded benchmark](../docs/checks/coverage.txt) now covers twelve combinations. Repeat with `npm run cloud && node tests/impact.mjs`. Results vary by network, time and upstream availability. No percentage time saving has been established.
 
 ## Protocol for a first pilot
 

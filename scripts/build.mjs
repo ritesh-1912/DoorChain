@@ -26,4 +26,5 @@ for (const role of ["planner", "transit", "venue"]) {
       '<body><div id="root"></div><script type="module">import {config} from "/config.js";window.doorchain=config;import("/app.js")</script>',
     );
   writeFileSync(dir + "/index.html", html);
+  if (role === "planner") cpSync("agents/study.html", dir + "/study.html");
 }

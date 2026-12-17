@@ -41,7 +41,8 @@ try {
   await plan("Symphony Space tomorrow at 7 pm");
   await main.getByRole("alert").waitFor();
   assert.match(await main.innerText(), /Specify Peter Jay Sharp/);
-  await plan("Need step-free access to Beacon Theatre tomorrow at 7 pm");
+  await plan("Need step-free access to Beacon Theatre tomorrow");
+  await page.getByLabel(/Platform arrival on/).fill("19:00");
   await click("Check both");
   const review = page.locator(".consent");
   assert.match(await review.innerText(), /Uptown and downtown/);

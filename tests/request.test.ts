@@ -64,3 +64,15 @@ test.each([
 ])("asks for clarification on %s", (s) =>
   expect(parse(s)).toHaveProperty("issue"),
 );
+test("checks train and station against the destination", () => {
+  expect(
+    parse("Uptown on the 2 train from 72nd Street to Beacon at noon"),
+  ).toMatchObject({ draft: { space: "beacon", dir: "uptown", time: "12:00" } });
+  expect(parse("3 train to Poster House")).toHaveProperty("issue");
+  expect(parse("From 96 St to Beacon Theatre")).toHaveProperty("issue");
+});
+test("keeps a date without guessing a missing time", () => {
+  expect(parse("Avoid stairs to Thalia tomorrow")).toMatchObject({
+    draft: { space: "thalia", date: "2026-12-18", time: "" },
+  });
+});

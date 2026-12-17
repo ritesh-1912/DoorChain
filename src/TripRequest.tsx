@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { parseRequest, type RequestDraft } from "./request.ts";
+import { wall } from "./evidence.ts";
 import { places } from "./catalog.ts";
 
 export function TripRequest({
@@ -18,16 +19,46 @@ export function TripRequest({
       className="request"
       onSubmit={(event) => {
         event.preventDefault();
-        const parsed = parseRequest(text);
+        report("");
+        const parsed = pending ? { draft: pending } : parseRequest(text);
         if ("issue" in parsed) {
           report(parsed.issue);
           return;
         }
-        if (!parsed.draft.dir) {
-          ask(parsed.draft);
+        const direction = (
+          event.nativeEvent as SubmitEvent
+        ).submitter?.getAttribute("value");
+        const draft = { ...parsed.draft };
+        if (
+          direction === "both" ||
+          direction === "uptown" ||
+          direction === "downtown"
+        )
+          draft.dir = direction;
+        if (!draft.time)
+          draft.time = String(
+            new FormData(event.currentTarget).get("arrival") ?? "",
+          );
+        if (!draft.dir || !draft.time) {
+          ask(draft);
           return;
         }
-        submit(parsed.draft);
+        try {
+          if (
+            wall(draft.date + "T" + draft.time).toMillis() + 60000 <=
+            Date.now()
+          ) {
+            ask(undefined);
+            report(
+              "That time has passed. Update your request with a future arrival.",
+            );
+            return;
+          }
+        } catch {
+          report("Choose a time outside the New York clock change.");
+          return;
+        }
+        submit(draft);
       }}
     >
       <label htmlFor="trip-request">Describe your trip</label>
@@ -59,24 +90,37 @@ export function TripRequest({
         <span className="detail" id="request-help">
           New York platform time. Your words stay on this device.
         </span>
-        <button type="submit">Plan trip →</button>
+        {!pending && <button type="submit">Plan trip →</button>}
       </div>
       {issue && <p role="alert">{issue}</p>}
       {pending && (
         <div role="status">
-          <p>Which train direction for {places[pending.space].name}?</p>
-          <div className="controls">
-            {(["uptown", "downtown", "both"] as const).map((dir, i) => (
-              <button
-                type="button"
-                className="secondary"
-                key={dir}
-                onClick={() => submit({ ...pending, dir })}
-              >
-                {["Uptown", "Downtown", "Check both"][i]}
-              </button>
-            ))}
-          </div>
+          {!pending.time && (
+            <label>
+              Platform arrival on {pending.date} (New York)
+              <input required type="time" name="arrival" />
+            </label>
+          )}
+          {pending.dir ? (
+            <button type="submit">Review trip →</button>
+          ) : (
+            <>
+              <p>Which train direction for {places[pending.space].name}?</p>
+              <div className="controls">
+                {(["uptown", "downtown", "both"] as const).map((dir, i) => (
+                  <button
+                    type="submit"
+                    className="secondary"
+                    key={dir}
+                    name="direction"
+                    value={dir}
+                  >
+                    {["Uptown", "Downtown", "Check both"][i]}
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
         </div>
       )}
     </form>

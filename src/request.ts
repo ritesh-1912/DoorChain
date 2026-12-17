@@ -1,5 +1,5 @@
 import { DateTime } from "luxon";
-import { type Space } from "./catalog.ts";
+import { places, stations, type Space } from "./catalog.ts";
 import { nextArrival, wall, zone } from "./evidence.ts";
 
 const names: Record<Space, RegExp> = {
@@ -42,7 +42,7 @@ export function parseRequest(input: string, now = Date.now()): Parsed {
   if (
     !text ||
     text.length > 240 ||
-    /\b(?:not|except|instead|avoid|don['’]t|book|reserve|buy|cancel|from (?:the )?(?:beacon|poster house|griffin|symphony space|geffen))\b/.test(
+    /\b(?:not|except|instead|avoid (?:uptown|downtown)|don['’]t|book|reserve|buy|cancel|from (?:the )?(?:beacon|poster house|griffin|symphony space|geffen|thalia|peter jay sharp|david geffen))\b/.test(
       text,
     )
   )
@@ -64,6 +64,26 @@ export function parseRequest(input: string, now = Date.now()): Parsed {
       issue: /\bsymphony space\b/.test(text)
         ? "Which Symphony Space entrance? Specify Peter Jay Sharp or Thalia."
         : "Choose one of the six destinations below, or name one in your request. For Lincoln Center, specify Griffin Sidewalk Studio or the Geffen Hall lobby.",
+    };
+  const stop = stations[places[hits[0]].stop];
+  const [street, lines] = stop.name.split(" · ");
+  const route = text
+    .replace(/\b(\d{1,3})(?:st|nd|rd|th)? (?:street|st)\b/g, (match, n) =>
+      street.startsWith(n + " ") ? "station" : match,
+    )
+    .replace(
+      /\b(?:train|line) ([1-7])\b|\b([1-7]) (?:train|line)\b/g,
+      (match, before, after) =>
+        lines.split("/").includes(before ?? after) ? "train" : match,
+    );
+  if (
+    /\b(?:\d+(?:st|nd|rd|th)? (?:st|street)|(?:train|line) \d+|\d+ (?:train|line))\b/.test(
+      route,
+    )
+  )
+    return {
+      issue:
+        "That station or train does not match the supported approach. Choose a destination below to see the station and lines Doorchain can check.",
     };
   const up = /\b(?:up ?town|north[ -]?bound)\b/.test(text);
   const down = /\b(?:down ?town|south[ -]?bound)\b/.test(text);
@@ -89,7 +109,7 @@ export function parseRequest(input: string, now = Date.now()): Parsed {
       /\b(noon|midnight|now|in \d{1,3} (?:minutes?|mins?|hours?|hrs?)|(\d{1,2})(?::(\d\d))?\s*([ap]m)|(\d{1,2}):(\d\d))\b/g,
     ),
   ];
-  const residue = text
+  const residue = route
     .replace(dates[0]?.[0] ?? "", " ")
     .replace(times[0]?.[0] ?? "", " ");
   if (
@@ -102,7 +122,26 @@ export function parseRequest(input: string, now = Date.now()): Parsed {
     return unclear;
   const day = dates[0]?.[0],
     time = times[0];
-  if (!time) return day ? unclear : { draft };
+  if (!time) {
+    if (!day) return { draft };
+    let date = local;
+    if (day === "tomorrow") date = local.plus({ days: 1 });
+    if (day.startsWith("20")) date = DateTime.fromISO(day, { zone });
+    if (weekdays.includes(day))
+      date = local.plus({
+        days: (weekdays.indexOf(day) + 1 - local.weekday + 7) % 7,
+      });
+    if (!date.isValid || date.startOf("day") < local.startOf("day"))
+      return unclear;
+    return {
+      draft: {
+        ...draft,
+        date: date.toISODate()!,
+        time: "",
+        timing: "Requested platform arrival",
+      },
+    };
+  }
   let arrival = local;
   if (time[0] === "now" || time[0].startsWith("in ")) {
     if (day) return unclear;

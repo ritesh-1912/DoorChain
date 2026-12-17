@@ -2,13 +2,42 @@
 
 [Planner](https://doorchain-planner.doorchain-1912.workers.dev/) · [Venue](https://doorchain-venue.doorchain-1912.workers.dev/) · [Transit](https://doorchain-transit.doorchain-1912.workers.dev/)
 
-After the GPS guidance release, the official [Cognizant checker](https://github.com/cognizant-ai-labs/agentic-web/tree/295c757a81b70408c2fc8dce4f69ebde1fa45461/conformance) returned **Stage 1 PASS** on all three public origins without the local flag. The conformance directory was unchanged between the local checkout at 329ed5c and upstream 295c757. The checker used its scripted model responses and skipped the live Otari request because no provider key was supplied.
+For the [release build](https://github.com/ritesh-1912/DoorChain/tree/62451f3), the official [Cognizant checker](https://github.com/cognizant-ai-labs/agentic-web/tree/5c4ca2b2295d9edef817e68b077b84189480ce5b/conformance) returned **Stage 1 PASS** on all three public origins without the local flag. The checker and vendored runtime come from the same upstream revision, 5c4ca2b. The checker used its scripted model responses and skipped the live Otari request because no provider key was supplied.
 
 | Site | Public file and page checks | Worker version |
 | --- | --- | --- |
-| Planner | [PASS](checks/public-planner.txt) | 76a62ee6-4fc4-42b1-9756-ff9f4f0115cb |
-| Venue | [PASS](checks/public-venue.txt) | 75366559-85eb-46a8-89f6-78be4b26b310 |
-| Transit | [PASS](checks/public-transit.txt) | ec6b8ec5-ed4b-4668-a98f-9c1e45207db9 |
+| Planner | [PASS](checks/public-planner.txt) | 74672dcf-50d9-4b34-82e4-0225340e8bcc |
+| Venue | [PASS](checks/public-venue.txt) | 241986d6-4c78-4cfe-8478-e36321b979a8 |
+| Transit | [PASS](checks/public-transit.txt) | 65542207-9c99-471f-a7d1-b0f0a0eda484 |
+
+## Release checks
+
+[Release results](checks/release.txt) · [Judging review](FINAL_AUDIT.md) · [Source](https://github.com/ritesh-1912/DoorChain/tree/62451f3)
+
+All 281 deployed files matched the production build byte for byte. The obsolete bundle returned HTTP 404 on each origin. A clean checkout installed locked dependencies with no reported npm advisories. TypeScript, 106 project tests and 18 upstream deadline and consent-limit tests passed. The three sites load one content-versioned runtime directory. The builder retains the original discovery paths and applies the documented per-turn limits. The local scripted router returned an expected 404 on its optional agent manifest probe. Declining the cross-site action kept the venue untouched and two approved actions returned distinct revisions.
+
+The first rollout exposed mixed module versions in Chrome. Subsequent builds version the import paths and start with empty public output folders. During a highly parallel run, the planner missed the checker's model-request deadline and some partner requests failed. The planner withheld missing evidence. With fewer simultaneous suites, the final three official checks and all twelve route combinations passed. This does not establish behavior under sustained load.
+
+To reproduce, run the following with Chrome, Node 24 and a checkout of the linked Cognizant revision. Browser checks use isolated profiles. The community rehearsal creates its own temporary board. Practice edits affect disposable sessions only.
+
+~~~sh
+npm ci
+npm run check
+npm test
+npm run cloud
+node tests/published.mjs
+AGENTIC_WEB=/path/to/agentic-web npm run conformance:cloud
+npm run verify:cloud
+export DOORCHAIN_CLOUD=1
+for test in quick natural activity disruption works streets navigation keyboard; do
+  node "tests/$test.mjs" || exit 1
+done
+GPS_TEST=1 node tests/community.mjs
+~~~
+
+The 320 px keyboard walkthrough covered consent cancellation, the report dialog, Escape, a private detour and a confirmed save with reduced motion enabled. One dropped practice response led to a successful read-back with exactly one write. A simulated closure updated the on-screen route and left the previously saved copy intact until the visitor confirmed replacement.
+
+In the final isolated rehearsal, the third browser changed its GPS route from 158 m to 208 m in 285 ms including the second confirmation interaction. Two later clear reports restored 158 m. This single timing is not a latency guarantee.
 
 ## GPS guidance
 
@@ -16,7 +45,7 @@ After the GPS guidance release, the official [Cognizant checker](https://github.
 
 Chrome used simulated GPS positions on the production Beacon trip. The planner waited for opt-in, previewed right and left turns and rerouted from a point partway along the route. The test moved to an alternate sidewalk, observed pauses for poor accuracy and an out-of-area fix, then recovered to a 75 m remaining path with a West 74th Street crossing preview. The approach warning, permission denial, watch cleanup, both themes, 320 px layout and selected axe checks passed. Two partner reads occurred. The sampled coordinate strings were absent from the monitored page requests.
 
-In a separate three-browser rehearsal, a stationary simulated user had 158 m remaining. Two blockage observations changed that to 208 m. The station overview changed from 174 m to 223 m. Both updates appeared within **392 ms** of starting the second confirmation interaction in one run. Two clear observations restored both routes without new partner reads. No test reports went to the public board. Network independence was simulated. This was a software test with no physical walk or door inspection.
+In the earlier GPS release rehearsal, a stationary simulated user had 158 m remaining. Two blockage observations changed that to 208 m. The station overview changed from 174 m to 223 m. Both updates appeared within **392 ms** of starting the second confirmation interaction in one run. Two clear observations restored both routes without new partner reads. No test reports went to the public board. Network independence was simulated. This was a software test with no physical walk or door inspection.
 
 On the first combined production attempt one browser could not find the GPS button. Two fresh runs passed, with the second measuring 344 ms. The local polling rehearsal also passed after refreshing the stationary location regularly to avoid expiry during the slower polling cycle.
 
@@ -81,7 +110,7 @@ After `npm run cloud`, run `DOORCHAIN_CLOUD=1 node tests/quick.mjs`, `DOORCHAIN_
 
 [Final public matrix](checks/coverage.txt) · [Mobile conversation checks](checks/conversation.txt) · [Source mapping](../README.md#nyc-coverage)
 
-All 12 direction and destination combinations returned the expected lift and entrance and disclosed the unknown street connection. Each received two evidence reads after approval. Median elapsed time from approval to result heading was 2.333 seconds across a single sequential Chrome run with a shared cache. Other browser suites were running concurrently, so treat this as a point-in-time measurement. These measurements exclude typing, model calls and reading.
+All 12 direction and destination combinations returned the expected lift and entrance and disclosed the unknown street connection. Each received two evidence reads after approval. Median elapsed time from approval to result heading was 2.832 seconds across a single sequential Chrome run with a shared cache. Other browser suites were running concurrently, so treat this as a point-in-time measurement. These measurements exclude typing, model calls and reading.
 
 The 390 px Chrome trial started at the studio. Declining Beacon generated no partner traffic. Approving it returned EL239 and the Broadway entrance. Asking about the opposite direction retained Beacon and switched to EL240. A follow-up door question reused checked information. Blocking the venue manifest on a Poster House comparison withheld the entrance instead of carrying over Beacon. Ending the conversation restored the original view. The hosted reviewer selected a permitted follow-up on both complete checks.
 
@@ -93,7 +122,7 @@ Separate Chrome tests followed the real browser bridge across the three public s
 
 The public transit API returned EL237 and EL238 from the MTA feed. Chrome confirmed EL237 alongside the Broadway studio entrance. These are independent observations. Street continuity and exact outage times remain unverified.
 
-# Doorchain • local test report, 17 Dec 2026 IST
+## Historical local test report, 17 Dec 2026 IST
 
 Tested on Node 24.16 and headless Google Chrome. Reference repository revision 329ed5c840fdba845880401ff4c1fe3394a7a8c9. The builder copies the reference engine, labels its changes and tightens the per-turn invocation and elapsed-time budgets. The runtime already caps peer calls at four and calls per peer at one. The two peers cannot delegate further.
 
@@ -111,7 +140,7 @@ Tested on Node 24.16 and headless Google Chrome. Reference repository revision 3
 
 Cases 01–02, 06–08, 10–18 and 24 have evaluator or contract tests. The time-conflict fixture explicitly enables a confirmed zone. Cases 03–05, 09, 19–20 and 22 have browser checks. Case 21 has a malformed-record rejection test and key isolation checks, without a comprehensive adversarial model trial. Case 23 tests concurrent edits, owner checks and stale revisions, without an interrupted-network write trial.
 
-Still required for release — independent human review of fixtures, representative user comparisons, full keyboard and screen reader review, production data permissions and time semantics, Otari router smoke test. These local results are not submission approval.
+That earlier run excluded real Otari inference, field review and assistive technology testing. See the release checks above for current coverage.
 
 A separate clean copy installed its locked dependencies, passed type checking and 21 tests, built three distinct example HTTPS origins and served each manifest from a separate single-role startup. The container image was not run because the local Docker daemon was unavailable. No public endpoints were created.
 

@@ -1,15 +1,15 @@
-UTC 2026-12-17T19:42:01.810Z
-uptown studio EL237 Broadway at the south side of W 65th Street About 105 m · 2 crossings crossing unknown 3975 ms
+UTC 2026-12-17T19:58:12.949Z
+uptown studio EL237 Broadway at the south side of W 65th Street About 105 m · 2 crossings crossing unknown 2840 ms
 PASS question-only payload and checked entrance
-uptown lobby EL237 Josie Robertson Plaza About 210 m · 2 crossings crossing unknown 2837 ms
-uptown beacon EL239 2124 Broadway About 174 m · 2 crossings crossing unknown 2321 ms
-uptown sharp EL146 Broadway and W 95th Street About 61 m · 2 crossings crossing unknown 3321 ms
-uptown thalia EL146 250 W 95th Street About 79 m · 2 crossings crossing unknown 2332 ms
-uptown poster EL298 119 W 23rd Street About 718 m · 5 crossings crossing unknown 2329 ms
-downtown studio EL238 Broadway at the south side of W 65th Street About 84 m · 1 crossing crossing unknown 2815 ms
-downtown lobby EL238 Josie Robertson Plaza About 237 m · 3 crossings crossing unknown 2334 ms
-downtown beacon EL240 2124 Broadway About 174 m · 2 crossings crossing unknown 2368 ms
-downtown sharp EL145 Broadway and W 95th Street About 61 m · 2 crossings crossing unknown 2316 ms
-downtown thalia EL145 250 W 95th Street About 79 m · 2 crossings crossing unknown 2328 ms
-downtown poster EL299 119 W 23rd Street About 674 m · 4 crossings crossing unknown 2317 ms
+uptown lobby EL237 Josie Robertson Plaza About 210 m · 2 crossings crossing unknown 2320 ms
+uptown beacon EL239 2124 Broadway About 174 m · 2 crossings crossing unknown 2828 ms
+uptown sharp EL146 Broadway and W 95th Street About 61 m · 2 crossings crossing unknown 2835 ms
+uptown thalia EL146 250 W 95th Street About 79 m · 2 crossings crossing unknown 2832 ms
+uptown poster EL298 119 W 23rd Street About 718 m · 5 crossings crossing unknown 2831 ms
+downtown studio EL238 Broadway at the south side of W 65th Street About 84 m · 1 crossing crossing unknown 3327 ms
+downtown lobby EL238 Josie Robertson Plaza About 237 m · 3 crossings crossing unknown 2315 ms
+downtown beacon EL240 2124 Broadway About 174 m · 2 crossings crossing unknown 2832 ms
+downtown sharp EL145 Broadway and W 95th Street About 61 m · 2 crossings crossing unknown 2844 ms
+downtown thalia EL145 250 W 95th Street About 79 m · 2 crossings crossing unknown 2315 ms
+downtown poster EL299 119 W 23rd Street About 674 m · 4 crossings crossing unknown 2820 ms
 PASS hosted practice buffer, no further partner reads

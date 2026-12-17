@@ -1,5 +1,7 @@
 # Doorchain
 
+[Judge walkthrough](docs/JUDGE_GUIDE.md) · [Release evidence](docs/VERIFICATION.md) · [Reusable connection evaluator](sdk/README.md)
+
 [Planner](https://doorchain-planner.doorchain-1912.workers.dev/) · [Venue](https://doorchain-venue.doorchain-1912.workers.dev/) · [Transit](https://doorchain-transit.doorchain-1912.workers.dev/)
 
 Check the connection between a subway platform and one of six destinations at four New York cultural venues. Doorchain pairs direction-specific elevator reports with venue guidance, highlights missing street evidence and drafts a question for staff. It is an independent planning prototype. No NYC route is certified as step-free.
@@ -93,6 +95,10 @@ The east entrance is now two minutes out of reach. The west path leaves four min
 [See the mobile offer](docs/screens/offer.png) · [Judge walkthrough](docs/JUDGE_GUIDE.md) · [Verification and limitations](docs/VERIFICATION.md)
 
 Open the coordination details to inspect the steps. Change the buffer from five to four minutes to see why West becomes possible. This preview runs locally on the last checked evidence. Applying a different buffer requires a new check. The optional model can call the same calculation through website_compare_buffer. Form actions and route decisions remain deterministic.
+
+## Recover without guessing
+
+The practice venue reads back the policy revision and settings even if the edit response is lost. It never resends the edit automatically. If the read also fails, **Check latest settings** is a read-only recovery action. On the planner, a changed summary flags a saved copy as outdated. Replacing that copy requires a fresh confirmation.
 
 ## Run locally
 

@@ -1,10 +1,10 @@
-# Doorchain judging audit · 17 December 2026
+# Doorchain judging audit · 18 December 2026
 
 [Official event](https://cognizant-agenticweb.devpost.com/) · [Rules](https://cognizant-agenticweb.devpost.com/rules) · [Open the planner](https://doorchain-planner.doorchain-1912.workers.dev/)
 
 ## Readiness decision
 
-**Ready for a public demonstration.** Internal review scores 15/20. Demonstrate the twelve NYC cases, the limits of the street data and the reusable connection evaluator. The benchmark measures software response time only. Avoid claims about time saved or improved user accuracy.
+**Ready for a public demonstration.** Demonstrate the twelve NYC cases, the limits of the street data and the reusable connection evaluator. The benchmark measures software response time only. Avoid claims about time saved or improved user accuracy.
 
 - Follow the [judge guide](JUDGE_GUIDE.md) for the key-free demo, current screenshots and project copy. Link the public planner and source repository. Identify the fictional disruption and the limits of the NYC data.
 - Before the 11 January 2027 deadline at 16:00 UTC, verify the entrant details, permissions, credits and final project fields against the rules. Confirm any Otari disclosures if applicable.
@@ -12,20 +12,20 @@
 
 ## Stage 1
 
-All three public origins passed the official file and browser checks after the street-routing release. Each serves its manifest, network JSON, reference runtime and interactive page. The planner requests approval before cross-origin evidence reads. Chrome exercised all eight production recovery reads across the two peers. The checker skipped its real Otari request because no key was supplied. That integration remains unverified.
+All three public origins passed the official file and browser checks with the versioned Cognizant runtime. Each serves its manifest, network JSON, reference runtime and interactive page. The planner requests approval before cross-origin evidence reads. Chrome exercised all eight production recovery reads across the two peers. The checker skipped its real Otari request because no key was supplied. That integration remains unverified.
 
 [Planner report](checks/public-planner.txt) · [Venue report](checks/public-venue.txt) · [Transit report](checks/public-transit.txt) · [Verification details](VERIFICATION.md)
 
 ## Stage 2
 
-Devpost lists four equally weighted criteria on a five-point scale. These are internal assessments of current evidence. Judges determine the actual scores.
+The [official criteria](https://cognizant-agenticweb.devpost.com/) guide the following evidence review. No judging score is assumed.
 
-| Criterion | Self-assessment | Demonstrated strength | Main risk |
-| --- | --- | --- | --- |
-| Technological Implementation | 4/5 | Independently hosted peers, browser permission checks, conditional counteroffer, revision recheck and opt-in hosted interpretation. | The hosted conversation supports a bounded NYC catalog. The full network chat still requires visitor configuration. |
-| Design | 4/5 | Local English requests, direction clarification, side-by-side platform checks, an evidence trail and a reversible offer. | Switching tabs to change venue policy adds work. Independent screen reader evaluation is outstanding. |
-| Potential Impact | 3/5 | Real elevator data for both directions, six destination mappings, [pedestrian paths with curb evidence](../data/README.md) and a publicly shared [connection evaluator](../sdk/README.md). | Four stations and four real venues. Street crossings and door hours still require confirmation. |
-| Quality of the Idea | 4/5 | An independent entrance cutoff changes which train works. A one-minute buffer change reverses feasibility without weakening step-free constraints. | The negotiation uses fictional theatre policies and service slots. Live operator negotiation remains untested. |
+| Criterion | Demonstrated strength | Main risk |
+| --- | --- | --- |
+| Technological Implementation | Independently hosted peers, browser permission checks, conditional counteroffer, revision recheck, recovery from a lost edit response and opt-in hosted interpretation. | The hosted conversation supports a bounded NYC catalog. The full network chat still requires visitor configuration. |
+| Design | Local English requests, direction clarification, side-by-side platform checks, keyboard navigation, mobile GPS cues, an evidence trail and a reversible offer. | Switching tabs to change venue policy adds work. A keyboard walkthrough and automated accessibility checks cannot establish screen reader usability. |
+| Potential Impact | Real elevator data for both directions, six destination mappings, [pedestrian paths with curb evidence](../data/README.md) and a publicly shared [connection evaluator](../sdk/README.md). | Four stations and four real venues. Street crossings and door hours still require confirmation. GPS and cross-browser disruption checks used simulated positions and separate rehearsal rooms. |
+| Quality of the Idea | An independent entrance cutoff changes which train works. A one-minute buffer change reverses feasibility without weakening step-free constraints. Later sidewalk observations can redirect trips already underway. | The negotiation uses fictional theatre policies and service slots. Live operator negotiation remains untested. |
 
 ## A short judge walkthrough
 

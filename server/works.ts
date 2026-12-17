@@ -7,7 +7,7 @@ const dot = "tqtj-sjs8",
   reports = "erm2-nwe9",
   terms = "gsgx-6efw";
 const rows = z.array(z.record(z.string(), z.string())).max(999);
-async function request(path: string) {
+async function request(path: string, retry = true): Promise<unknown> {
   const res = await fetch(root + path, {
     signal: AbortSignal.timeout(8000),
     headers: {
@@ -16,6 +16,15 @@ async function request(path: string) {
     },
     redirect: "manual",
   });
+  if (
+    retry &&
+    [502, 503, 504].includes(res.status) &&
+    !res.headers.has("retry-after")
+  ) {
+    await res.body?.cancel();
+    await new Promise((resolve) => setTimeout(resolve, 350));
+    return request(path, false);
+  }
   if (!res.ok)
     throw new Error(
       (path.startsWith("api") ? "metadata " : "query ") + res.status,

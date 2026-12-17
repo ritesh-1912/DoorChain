@@ -1,5 +1,6 @@
 import { reason } from "./reason.js";
 import { interpret } from "./intent.js";
+import { currentWorks } from "../server/works.ts";
 import { handler } from "../server/api.ts";
 import { download, parseFeeds, url } from "../server/data.ts";
 
@@ -57,6 +58,28 @@ export function serve(request, env, store) {
 export default {
   async fetch(request, env) {
     const path = new URL(request.url).pathname;
+    if (
+      env.SITE === "planner" &&
+      path === "/api/works" &&
+      request.method === "GET"
+    ) {
+      // One fixed cache key per edge. Neither location nor trip time is sent.
+      const key = new Request(env.ORIGIN + "/cache/nyc-notices-v1");
+      const hit = await caches.default.match(key).catch(() => undefined);
+      if (hit) return hit;
+      const data = await currentWorks();
+      const response = Response.json(data, {
+        headers: {
+          "Cache-Control":
+            "public, max-age=0, s-maxage=" +
+            (data.dot && data.terms && data.reports
+              ? Math.max(1, 300 - Math.ceil((Date.now() - data.checked) / 1000))
+              : 25),
+        },
+      });
+      await caches.default.put(key, response.clone()).catch(() => {});
+      return response;
+    }
     if (env.SITE === "planner" && path === "/api/reason")
       return reason(request, env);
     if (!path.startsWith("/api/")) {

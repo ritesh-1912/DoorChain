@@ -14,7 +14,7 @@ async function request(path: string) {
       Accept: "application/json",
       "User-Agent": "Doorchain/1.0 (https://github.com/ritesh-1912/DoorChain)",
     },
-    redirect: "error",
+    redirect: "manual",
   });
   if (!res.ok)
     throw new Error(

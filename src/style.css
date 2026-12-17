@@ -1134,3 +1134,41 @@ header {
 .directory .detail {
   margin: 6px 0 0;
 }
+#root .tripForm .example,
+#root .tripForm .upcoming {
+  color: var(--brand);
+  font-size: 0.92rem;
+  padding: 8px 0;
+  text-align: left;
+}
+#root .tripForm .example {
+  margin-top: 8px;
+}
+#root .tripForm .upcoming {
+  margin: -10px 0 6px;
+}
+.tripForm .itinerary {
+  font-size: 0.95rem;
+}
+@media (max-width: 960px) {
+  .start .intro {
+    display: contents;
+  }
+  .start .intro > h1,
+  .start .intro > p {
+    margin: 0;
+  }
+  .start .intro .city {
+    display: none;
+  }
+  .start .intro .challenge {
+    order: 2;
+    margin: 0;
+  }
+  .start .tripForm {
+    margin: 0;
+  }
+  .start {
+    gap: 12px;
+  }
+}

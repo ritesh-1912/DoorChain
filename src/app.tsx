@@ -6,8 +6,7 @@ import { clock } from "../sdk/index.ts";
 import { compareBuffer, negotiate } from "./recovery.ts";
 import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { DateTime } from "luxon";
-import { wall, zone } from "./evidence.ts";
+import { wall, nextArrival } from "./evidence.ts";
 import {
   read,
   origins,
@@ -129,8 +128,7 @@ const first: Trip = {
   practice: false,
   dir: "",
   space: "",
-  date: DateTime.now().setZone(zone).toISODate()!,
-  time: "18:40",
+  ...nextArrival(),
   arrival: 1120,
   buffer: 0,
 };
@@ -194,6 +192,8 @@ function Planner() {
   };
   useEffect(() => {
     if (step !== "edit" || out) main.current?.focus();
+    if (main.current && main.current.getBoundingClientRect().top < 0)
+      main.current.scrollIntoView({ block: "start" });
   }, [step]);
   useEffect(() => {
     const policy = out?.policy;
@@ -445,6 +445,16 @@ function Planner() {
                 Permissions
               </small>
               <h1>Check these sources?</h1>
+              {!trip.practice && trip.space && (
+                <p className="brief">
+                  <strong>{places[trip.space].name}</strong>
+                  <br />
+                  {trip.dir === "uptown" ? "Uptown" : "Downtown"} ·{" "}
+                  {stations[places[trip.space].stop].name}
+                  <br />
+                  {trip.date} at {trip.time} New York time
+                </p>
+              )}
               {trip.practice && (
                 <p className="brief">
                   Reach Studio A at Juniper Theatre by 19:00 without stairs. The
@@ -497,9 +507,13 @@ function Planner() {
                           ? peer === "transit"
                             ? "Juniper platform · " + clock(trip.arrival)
                             : "Studio A · Temporary practice ID"
-                          : Object.entries(args[peer])
-                              .map(([k, v]) => k + " = " + v)
-                              .join(" · ")}
+                          : trip.space &&
+                            (peer === "venue"
+                              ? "Destination · " + places[trip.space].name
+                              : "Station · " +
+                                stations[places[trip.space].stop].name +
+                                " · " +
+                                trip.dir)}
                       </span>
                     </span>
                   </label>
@@ -510,6 +524,11 @@ function Planner() {
                   <summary>View temporary ID</summary>
                   {session}
                 </details>
+              )}
+              {!allow.venue && !allow.transit && (
+                <p role="status">
+                  Select at least one source or cancel to go back.
+                </p>
               )}
               <div className="controls">
                 <button onClick={run} disabled={!allow.venue && !allow.transit}>
@@ -529,7 +548,7 @@ function Planner() {
           </>
         ) : (
           <div className="start">
-            <section>
+            <section className="intro">
               <small>
                 {trip.practice
                   ? "Practice scenario"
@@ -589,6 +608,25 @@ function Planner() {
                 <h2>{trip.practice ? "Practice details" : "Your trip"}</h2>
                 <span className="stepfree">Step-free</span>
               </div>
+              {!trip.practice && !trip.space && !trip.dir && (
+                <button
+                  className="quiet example"
+                  type="button"
+                  onClick={() => {
+                    set({
+                      ...trip,
+                      space: "beacon",
+                      dir: "uptown",
+                      ...nextArrival(),
+                    });
+                    warn("");
+                    sessionSet("");
+                    show("review");
+                  }}
+                >
+                  Try Uptown to Beacon Theatre →
+                </button>
+              )}
               {trip.practice ? (
                 <>
                   <label>
@@ -624,20 +662,6 @@ function Planner() {
               ) : (
                 <>
                   <label>
-                    Train direction
-                    <select
-                      required
-                      value={trip.dir}
-                      onChange={(e) =>
-                        set({ ...trip, dir: e.target.value as Trip["dir"] })
-                      }
-                    >
-                      <option value="">Select direction</option>
-                      <option value="uptown">Uptown</option>
-                      <option value="downtown">Downtown</option>
-                    </select>
-                  </label>
-                  <label>
                     Destination
                     <select
                       required
@@ -659,6 +683,30 @@ function Planner() {
                       Station · {stations[places[trip.space].stop].name}
                     </div>
                   )}
+                  <label>
+                    Train direction
+                    <select
+                      required
+                      value={trip.dir}
+                      onChange={(e) =>
+                        set({ ...trip, dir: e.target.value as Trip["dir"] })
+                      }
+                    >
+                      <option value="">Select direction</option>
+                      <option value="uptown">Uptown</option>
+                      <option value="downtown">Downtown</option>
+                    </select>
+                  </label>
+                  <button
+                    type="button"
+                    className="quiet upcoming"
+                    onClick={() => {
+                      set({ ...trip, ...nextArrival() });
+                      warn("");
+                    }}
+                  >
+                    Set time to about 30 min from now
+                  </button>
                   <div className="fields">
                     <label>
                       Arrival date

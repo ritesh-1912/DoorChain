@@ -37,6 +37,16 @@ export const timetable = z.strictObject({
   revision: z.number(),
   arrivals: z.array(minute).max(20),
 });
+// Skip ambiguous fall-back times even when the device uses a different zone.
+export function nextArrival(now = Date.now()) {
+  let arrival = DateTime.fromMillis(
+    Math.ceil((now + 30 * 60000) / 900000) * 900000,
+    { zone },
+  );
+  while (arrival.getPossibleOffsets().length > 1)
+    arrival = arrival.plus({ minutes: 15 });
+  return { date: arrival.toISODate()!, time: arrival.toFormat("HH:mm") };
+}
 export function wall(iso: string) {
   const time = DateTime.fromISO(iso, { zone });
   if (

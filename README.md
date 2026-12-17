@@ -6,6 +6,14 @@ Check the connection between a subway platform and one of six destinations at fo
 
 ![Doorchain planner with the NYC form and practice shortcut](docs/screens/planner.png)
 
+## Reroute around a disruption
+
+Try **Uptown to Beacon Theatre in 40 minutes**. After approving both sources, expand **NYC updates** to see nearby permits, reports and publication times. Selected closure permissions and reported blockages automatically exclude affected links. Other work is advisory. To skip an obstruction you see, open a crossing and choose **Avoid this crossing**. Use the path segments list for sidewalk work. You can undo your local choices.
+
+![Beacon approach after excluding the original crossing](docs/screens/detour.png)
+
+The planner refreshes public notices every five minutes while the result is open. NYC feeds can lag a day or more. Check the [coverage and exclusion rules](data/README.md#street-disruptions). A detour may introduce new curb evidence gaps. If no path qualifies, Doorchain withholds the line and explains why.
+
 ## Inspect the street route
 
 Try **Uptown to Beacon Theatre in 40 minutes** and approve both agents. If the elevator and entrance checks return usable records, the planner traces a candidate path from the street exit to the venue approach. Expand each crossing for curb tags, nearby survey dates and links to the mapped geometry.

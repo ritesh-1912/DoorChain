@@ -14,6 +14,8 @@ Someone heading to a show needs to know where the elevator leaves them, which en
 
 **Start with a real NYC lookup.** Choose **Try Uptown to Beacon Theatre**. Check the proposed time and select **Check selected sources**. The station record identifies elevator EL239 and the venue lists 2124 Broadway. The crossing remains unverified. Choose **Check access** to return to the planner.
 
+**Try a blocked crossing.** On the Beacon result, expand NYC updates and inspect the dates. Open the first crossing and choose **Avoid this crossing**. Compare the new distance and curb evidence. Clear your exclusion to restore the previous search. This action changes only your trip. Real permit counts will vary.
+
 **Test the street evidence.** Enter “Uptown to David Geffen Hall lobby in 40 minutes”. After approval, inspect the Broadway crossing and switch on the lowered or flush curb requirement. The path changes from about 210 m to 366 m. Try the same filter at Poster House to see how missing evidence prevents a match. These examples require usable elevator and entrance records.
 
 **Change a door policy.** Start with **Try a door closing early**. Approve both sources. The initial 18:40 platform arrival reaches Studio A at 18:50. Select **Edit venue policy**. In the new venue tab, review and confirm the 18:45 closing time. Return to the planner, select **Recheck updated policy** and approve the check.

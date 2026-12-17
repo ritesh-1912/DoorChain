@@ -2,13 +2,23 @@
 
 [Planner](https://doorchain-planner.doorchain-1912.workers.dev/) · [Venue](https://doorchain-venue.doorchain-1912.workers.dev/) · [Transit](https://doorchain-transit.doorchain-1912.workers.dev/)
 
-After the pedestrian routing release, the official [Cognizant checker](https://github.com/cognizant-ai-labs/agentic-web/tree/295c757a81b70408c2fc8dce4f69ebde1fa45461/conformance) returned **Stage 1 PASS** on all three public origins without the local flag. The conformance directory was unchanged between the local checkout at 329ed5c and upstream 295c757. The checker used its scripted model responses and skipped the live Otari request because no provider key was supplied.
+After the street disruption release, the official [Cognizant checker](https://github.com/cognizant-ai-labs/agentic-web/tree/295c757a81b70408c2fc8dce4f69ebde1fa45461/conformance) returned **Stage 1 PASS** on all three public origins without the local flag. The conformance directory was unchanged between the local checkout at 329ed5c and upstream 295c757. The checker used its scripted model responses and skipped the live Otari request because no provider key was supplied.
 
 | Site | Public file and page checks | Worker version |
 | --- | --- | --- |
-| Planner | [PASS](checks/public-planner.txt) | d8440cda-9297-4954-8a6a-dca19ba6d23e |
-| Venue | [PASS](checks/public-venue.txt) | d272c33f-3ad9-403c-ab21-48b4efa3999e |
-| Transit | [PASS](checks/public-transit.txt) | 6703115c-e7ce-4927-bbff-e80ee51e75cc |
+| Planner | [PASS](checks/public-planner.txt) | b91b22d1-4b07-4ea3-964f-dcc03b1253f9 |
+| Venue | [PASS](checks/public-venue.txt) | b064c610-deaa-430a-9faf-141b4c0cff1d |
+| Transit | [PASS](checks/public-transit.txt) | 71091bfe-41a5-4442-956d-9009ac96be71 |
+
+## Sidewalk notices and detours
+
+[Production checks](checks/works.txt) · [Live permit list](screens/notices.png) · [Detour](screens/detour.png) · [Coverage and freshness](../data/README.md#street-disruptions)
+
+**Live records.** The planner returned five matched permits and 17 open 311 records in the broader query area. Three advisory permits matched Beacon and two matched Poster House. No report or conditional permission triggered an automatic exclusion on the twelve checks. Chrome displayed all three Beacon permit IDs. Avoiding the entire affected final block left no mapped path. Clearing that preference and excluding the first crossing changed the Beacon approach from 174 m to 223 m, with one curb evidence gap.
+
+**Browser-only scenario.** The city response was replaced in one Chrome session, while both partner sites remained live. Simulating the five-minute timer applied a conditional closure on Broadway between 73rd and 74th streets and changed the path to 244 m. A failed refresh retained that detour. A final-block closure withheld the line. A later fresh response restored the 174 m path. Only two partner evidence reads occurred. This exercises the reaction to new records without asserting an actual closure.
+
+Run `npm run cloud` then `DOORCHAIN_CLOUD=1 node tests/works.mjs` to reproduce the simulated changes. The live records vary. The parallel run timed out waiting for the transit reply in the delayed-venue activity check. The isolated rerun passed.
 
 ## Street routing
 
@@ -53,13 +63,13 @@ After `npm run cloud`, run `DOORCHAIN_CLOUD=1 node tests/quick.mjs`, `DOORCHAIN_
 
 [Final public matrix](checks/coverage.txt) · [Mobile conversation checks](checks/conversation.txt) · [Source mapping](../README.md#nyc-coverage)
 
-All 12 direction and destination combinations returned the expected lift and entrance and disclosed the unknown street connection. Each received two evidence reads after approval. Median elapsed time from approval to result heading was 2.825 seconds across a single sequential Chrome run with a shared cache. Other browser suites were running concurrently, so treat this as a point-in-time measurement. These measurements exclude typing, model calls and reading.
+All 12 direction and destination combinations returned the expected lift and entrance and disclosed the unknown street connection. Each received two evidence reads after approval. Median elapsed time from approval to result heading was 2.327 seconds across a single sequential Chrome run with a shared cache. Other browser suites were running concurrently, so treat this as a point-in-time measurement. These measurements exclude typing, model calls and reading.
 
 The 390 px Chrome trial started at the studio. Declining Beacon generated no partner traffic. Approving it returned EL239 and the Broadway entrance. Asking about the opposite direction retained Beacon and switched to EL240. A follow-up door question reused checked information. Blocking the venue manifest on a Poster House comparison withheld the entrance instead of carrying over Beacon. Ending the conversation restored the original view. The hosted reviewer selected a permitted follow-up on both complete checks.
 
 After building with `npm run cloud`, run `node tests/impact.mjs` and `node tests/conversation.mjs` against production. Run `npm run verify:cloud` for the original flows and themes. Hosted tests share a per-IP limit of ten inference requests per minute. Allow a new window between suites if necessary.
 
-The [hosted assistant](FINAL_AUDIT.md) passed six live Workers AI questions. This uses a separate binding from the optional Otari router. The current suite has 91 passing tests, including New York midnight and both daylight-saving transitions.
+The [hosted assistant](FINAL_AUDIT.md) passed six live Workers AI questions. This uses a separate binding from the optional Otari router. The current suite has 96 passing tests, including New York midnight and both daylight-saving transitions.
 
 Separate Chrome tests followed the real browser bridge across the three public sites. The mobile journey recorded zero evidence calls before approval, two initial reads, four recovery reads and two confirmation reads. Each peer received four reads. The desktop flow checked denial, editing, saving, simulated partner failure and cancellation. Both themes passed automated axe checks under the application root on all three landing pages. Width checks covered 320, 390, 768, 1024 and 1360 pixels. These checks exclude the embedded assistant and do not establish WCAG compliance.
 

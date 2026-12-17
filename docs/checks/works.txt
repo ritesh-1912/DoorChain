@@ -1,0 +1,16 @@
+PASS advisory permit, local crossing avoidance, undo and opt-in construction detour
+PASS browser-only five-minute refresh, automatic closure detour, failed feed retains exclusions, disconnected approach withheld, reopening, two partner reads
+PASS 1300 Beacon Theatre About 174 m · 2 crossings → About 174 m · 2 crossings axe, local reroute
+PASS 390 David Geffen Hall lobby About 210 m · 2 crossings → About 366 m · 5 crossings axe, local reroute
+PASS 320 Poster House About 718 m · 5 crossings → No matching path in this map axe, local reroute
+checked 2026-12-17T14:34:00.936000 UTC
+dot 2026-12-16T20:01:16 UTC
+terms 2026-12-17T11:11:34 UTC
+reports 2026-12-17T02:32:12 UTC
+17 open reports in bounding area
+M022026266D26 OCCUPANCY OF SIDEWALK AS STIPULATED 2026-09-28 2026-12-26 conditional closure False
+M012026308B93 D.D.C. CONTRACTOR MAJOR RECONSTRUCTION 2026-11-04 2026-12-31 conditional closure False
+M012026313A65 D.D.C. CONTRACTOR MAJOR RECONSTRUCTION 2026-11-09 2027-02-03 conditional closure False
+M022026315A70 CROSSING SIDEWALK 2026-11-28 2026-12-31 conditional closure False
+M022026315A72 OCCUPANCY OF SIDEWALK AS STIPULATED 2026-11-28 2026-12-31 conditional closure False
+PASS live Beacon notices, no qualifying path when excluding final block, manual crossing detour 174 to 223 m

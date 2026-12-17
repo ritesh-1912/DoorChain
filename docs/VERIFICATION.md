@@ -2,13 +2,29 @@
 
 [Planner](https://doorchain-planner.doorchain-1912.workers.dev/) · [Venue](https://doorchain-venue.doorchain-1912.workers.dev/) · [Transit](https://doorchain-transit.doorchain-1912.workers.dev/)
 
-After the natural-language planning release, the official [Cognizant checker](https://github.com/cognizant-ai-labs/agentic-web/tree/295c757a81b70408c2fc8dce4f69ebde1fa45461/conformance) returned **Stage 1 PASS** on all three public origins without the local flag. The conformance directory was unchanged between the local checkout at 329ed5c and upstream 295c757. The checker used its scripted model responses and skipped the live Otari request because no provider key was supplied.
+After the pedestrian routing release, the official [Cognizant checker](https://github.com/cognizant-ai-labs/agentic-web/tree/295c757a81b70408c2fc8dce4f69ebde1fa45461/conformance) returned **Stage 1 PASS** on all three public origins without the local flag. The conformance directory was unchanged between the local checkout at 329ed5c and upstream 295c757. The checker used its scripted model responses and skipped the live Otari request because no provider key was supplied.
 
 | Site | Public file and page checks | Worker version |
 | --- | --- | --- |
-| Planner | [PASS](checks/public-planner.txt) | d1c9bbea-79d5-4e7a-961b-6b42cf5eb2e9 |
-| Venue | [PASS](checks/public-venue.txt) | 239d7058-9aec-43d5-8db1-4d44df93b854 |
-| Transit | [PASS](checks/public-transit.txt) | 32f1bd92-d089-4879-a5b2-259c0c034bc0 |
+| Planner | [PASS](checks/public-planner.txt) | d8440cda-9297-4954-8a6a-dca19ba6d23e |
+| Venue | [PASS](checks/public-venue.txt) | d272c33f-3ad9-403c-ab21-48b4efa3999e |
+| Transit | [PASS](checks/public-transit.txt) | 6703115c-e7ce-4927-bbff-e80ee51e75cc |
+
+## Street routing
+
+[Production route checks](checks/streets.txt) · [Graph sources and attribution](../data/README.md) · [Desktop](screens/street.png) · [Mobile](screens/street-mobile.png)
+
+The browser runs Dijkstra’s algorithm across 830 pedestrian edges in four local graphs. Distance is measured along the selected edges. The cost favours mapped curb pairs and signals, penalises unmarked crossings and takes nearby ramp observations into account. The optional filter excludes crossings with missing curb tags or unmarked crossings. It cannot certify a path. A failure to find a path applies only to the bounded graph.
+
+| Uptown trip | Default mapped approach | With curb filter |
+| --- | --- | --- |
+| Beacon Theatre | 174 m across 73rd and 74th streets | Same path |
+| Geffen Hall lobby | 210 m with a curb evidence gap | 366 m with five crossings |
+| Poster House | 718 m with missing curb tags at Sixth Avenue | No qualifying path |
+
+The path requires both approved records and disappears for stale or conflicting evidence, an outage on the selected date, or a declined or missing source. Chrome checked the map at 320, 390 and 1300 pixels, including dark mode, axe and changes without new reads. Saving the filtered lobby detour preserved its distance and uncertainty. The disruption suite withheld the path during a browser-only outage. The conversation suite checked the Beacon distance in the agent response.
+
+Run `npm run cloud` followed by `DOORCHAIN_CLOUD=1 node tests/streets.mjs`. Elevator feeds can change. The numerical cases assume usable records. No field inspection was performed.
 
 ## Natural-language planning
 
@@ -37,13 +53,13 @@ After `npm run cloud`, run `DOORCHAIN_CLOUD=1 node tests/quick.mjs`, `DOORCHAIN_
 
 [Final public matrix](checks/coverage.txt) · [Mobile conversation checks](checks/conversation.txt) · [Source mapping](../README.md#nyc-coverage)
 
-All 12 direction and destination combinations returned the expected lift and entrance and disclosed the unknown street connection. Each received two evidence reads after approval. Median elapsed time from approval to result heading was 2.327 seconds across a single sequential Chrome run with a shared cache. Other browser suites were running concurrently, so treat this as a point-in-time measurement. These measurements exclude typing, model calls and reading.
+All 12 direction and destination combinations returned the expected lift and entrance and disclosed the unknown street connection. Each received two evidence reads after approval. Median elapsed time from approval to result heading was 2.825 seconds across a single sequential Chrome run with a shared cache. Other browser suites were running concurrently, so treat this as a point-in-time measurement. These measurements exclude typing, model calls and reading.
 
 The 390 px Chrome trial started at the studio. Declining Beacon generated no partner traffic. Approving it returned EL239 and the Broadway entrance. Asking about the opposite direction retained Beacon and switched to EL240. A follow-up door question reused checked information. Blocking the venue manifest on a Poster House comparison withheld the entrance instead of carrying over Beacon. Ending the conversation restored the original view. The hosted reviewer selected a permitted follow-up on both complete checks.
 
 After building with `npm run cloud`, run `node tests/impact.mjs` and `node tests/conversation.mjs` against production. Run `npm run verify:cloud` for the original flows and themes. Hosted tests share a per-IP limit of ten inference requests per minute. Allow a new window between suites if necessary.
 
-The [hosted assistant](FINAL_AUDIT.md) passed six live Workers AI questions. This uses a separate binding from the optional Otari router. The current suite has 76 passing tests, including New York midnight and both daylight-saving transitions.
+The [hosted assistant](FINAL_AUDIT.md) passed six live Workers AI questions. This uses a separate binding from the optional Otari router. The current suite has 91 passing tests, including New York midnight and both daylight-saving transitions.
 
 Separate Chrome tests followed the real browser bridge across the three public sites. The mobile journey recorded zero evidence calls before approval, two initial reads, four recovery reads and two confirmation reads. Each peer received four reads. The desktop flow checked denial, editing, saving, simulated partner failure and cancellation. Both themes passed automated axe checks under the application root on all three landing pages. Width checks covered 320, 390, 768, 1024 and 1360 pixels. These checks exclude the embedded assistant and do not establish WCAG compliance.
 

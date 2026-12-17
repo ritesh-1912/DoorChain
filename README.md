@@ -6,6 +6,16 @@ Check the connection between a subway platform and one of six destinations at fo
 
 ![Doorchain planner with the NYC form and practice shortcut](docs/screens/planner.png)
 
+## Inspect the street route
+
+Try **Uptown to Beacon Theatre in 40 minutes** and approve both agents. If the elevator and entrance checks return usable records, the planner traces a candidate path from the street exit to the venue approach. Expand each crossing for curb tags, nearby survey dates and links to the mapped geometry.
+
+![A mapped approach to the Beacon with two numbered crossings](docs/screens/street.png)
+
+For **Uptown to David Geffen Hall lobby**, require mapped lowered or flush curbs at both ends. The detour adds distance. For **Poster House**, missing curb details at Sixth Avenue prevent a matching route with this filter. Clearing the filter shows the original path and its evidence gaps. Neither action contacts another site.
+
+The [routing engine](src/street.ts) uses a [local pedestrian graph](data/README.md) derived from © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), MTA exits and NYC DOT surveys. It can identify mapped paths and flag unknowns. Verify the station-house connection, slopes, curb conditions, construction and the final entrance approach before travelling. Map distances exclude endpoint gaps.
+
 ## Describe your trip
 
 Type **I need a step-free entrance at Beacon Theatre tomorrow at 7 pm** and choose **Plan trip**. If you know your arriving train direction, include it. Otherwise choose **Check both**. Confirm the New York platform arrival, then approve the sites. Doorchain asks for the entrance once and checks each selected platform through the browser bridge. Switch between Uptown and Downtown without repeating the requests.

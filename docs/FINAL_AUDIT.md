@@ -12,7 +12,7 @@
 
 ## Stage 1
 
-All three public origins passed the official file and browser checks after the natural-language planner release. Each serves its manifest, network JSON, reference runtime and interactive page. The planner requests approval before cross-origin evidence reads. Chrome exercised all eight production recovery reads across the two peers. The checker skipped its real Otari request because no key was supplied. That integration remains unverified.
+All three public origins passed the official file and browser checks after the street-routing release. Each serves its manifest, network JSON, reference runtime and interactive page. The planner requests approval before cross-origin evidence reads. Chrome exercised all eight production recovery reads across the two peers. The checker skipped its real Otari request because no key was supplied. That integration remains unverified.
 
 [Planner report](checks/public-planner.txt) · [Venue report](checks/public-venue.txt) · [Transit report](checks/public-transit.txt) · [Verification details](VERIFICATION.md)
 
@@ -24,7 +24,7 @@ Devpost lists four equally weighted criteria on a five-point scale. These are in
 | --- | --- | --- | --- |
 | Technological Implementation | 4/5 | Independently hosted peers, browser permission checks, conditional counteroffer, revision recheck and opt-in hosted interpretation. | The hosted conversation supports a bounded NYC catalog. The full network chat still requires visitor configuration. |
 | Design | 4/5 | Local English requests, direction clarification, side-by-side platform checks, an evidence trail and a reversible offer. | Switching tabs to change venue policy adds work. Independent screen reader evaluation is outstanding. |
-| Potential Impact | 3/5 | Real elevator data for both directions, six destination mappings, explicit unknowns and a publicly shared [connection evaluator](../sdk/README.md). | Four stations and four real venues. Street crossings and door hours still require confirmation. |
+| Potential Impact | 3/5 | Real elevator data for both directions, six destination mappings, [pedestrian paths with curb evidence](../data/README.md) and a publicly shared [connection evaluator](../sdk/README.md). | Four stations and four real venues. Street crossings and door hours still require confirmation. |
 | Quality of the Idea | 4/5 | An independent entrance cutoff changes which train works. A one-minute buffer change reverses feasibility without weakening step-free constraints. | The negotiation uses fictional theatre policies and service slots. Live operator negotiation remains untested. |
 
 ## A short judge walkthrough

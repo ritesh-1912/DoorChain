@@ -14,6 +14,8 @@ Someone heading to a show needs to know where the elevator leaves them, which en
 
 **Start with a real NYC lookup.** Choose **Try Uptown to Beacon Theatre**. Check the proposed time and select **Check selected sources**. The station record identifies elevator EL239 and the venue lists 2124 Broadway. The crossing remains unverified. Choose **Check access** to return to the planner.
 
+**Test the street evidence.** Enter “Uptown to David Geffen Hall lobby in 40 minutes”. After approval, inspect the Broadway crossing and switch on the lowered or flush curb requirement. The path changes from about 210 m to 366 m. Try the same filter at Poster House to see how missing evidence prevents a match. These examples require usable elevator and entrance records.
+
 **Change a door policy.** Start with **Try a door closing early**. Approve both sources. The initial 18:40 platform arrival reaches Studio A at 18:50. Select **Edit venue policy**. In the new venue tab, review and confirm the 18:45 closing time. Return to the planner, select **Recheck updated policy** and approve the check.
 
 The east entrance is two minutes out of reach. West gets you to the room at 18:56, one minute short of the requested buffer. The planner works backward to an 18:39 platform deadline, asks transit for an earlier service and checks the venue again before showing the 18:30 offer. Move the buffer down to four minutes to see why West now works. Inspect **Agent exchange** to review the reads. This fictional scenario never books a ticket.
@@ -32,4 +34,4 @@ The NYC prototype covers eight direction-specific elevator records at four stati
 
 ## Screens from the public deployment
 
-[NYC planner](screens/planner.png) · [Unverified connection](screens/nyc.png) · [Live exchange](screens/exchange.png) · [Revised offer](screens/offer.png)
+[NYC planner](screens/planner.png) · [Street evidence](screens/street.png) · [Mobile route](screens/street-mobile.png) · [Live exchange](screens/exchange.png) · [Revised offer](screens/offer.png)

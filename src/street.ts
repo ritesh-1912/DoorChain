@@ -114,3 +114,28 @@ export function streetFor(o: Outcome, strict = false) {
     return;
   return route(trip.space, lift.id, strict);
 }
+
+export function streetSummary(o: Outcome) {
+  if (o.trip.practice) return "";
+  const r = streetFor(o, o.curbFilter);
+  if (!r)
+    return o.curbFilter && streetFor(o)
+      ? "No mapped path meets the curb filter."
+      : "Street route withheld until the entrance and elevator checks are clear.";
+  const gaps = r.crossings.filter((c) => !paired(c)).map((c) => c.road);
+  return [
+    "Mapped street estimate · " +
+      r.meters +
+      " m from the " +
+      (r.house ? "station house" : "elevator area") +
+      " to the venue approach.",
+    "Crossings in order · " + r.crossings.map((c) => c.road).join(" → ") + ".",
+    gaps.length
+      ? "Check missing curb details at " + gaps.join(", ") + "."
+      : "Lowered or flush curbs mapped at both ends of each crossing.",
+    r.inclines ? "Verify the incline." : "",
+    "Endpoint gaps excluded. Street conditions unconfirmed.",
+  ]
+    .filter(Boolean)
+    .join(" ");
+}

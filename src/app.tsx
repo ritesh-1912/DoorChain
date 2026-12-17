@@ -345,6 +345,8 @@ function Planner() {
         allow.venue,
       );
     }
+    next.curbFilter = out?.curbFilter;
+    if (second) second.curbFilter = next.curbFilter;
     other(second);
     if (trip.practice && next.policy) {
       next.trace = [];
@@ -486,6 +488,10 @@ function Planner() {
             <Results
               key={out.trip.dir}
               o={out}
+              onCurbFilter={(curbFilter) => {
+                result({ ...out, curbFilter });
+                if (alternate) other({ ...alternate, curbFilter });
+              }}
               again={review}
               edit={() => {
                 clearRequest();

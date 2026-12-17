@@ -1,3 +1,4 @@
+import { streetSummary } from "./street.ts";
 import { clock } from "../sdk/index.ts";
 import { places, stations, revision, type Space } from "./catalog.ts";
 import { assess, venue, plan } from "./evidence.ts";
@@ -11,6 +12,7 @@ export type Trip = {
   buffer: number;
 };
 export type Outcome = {
+  curbFilter?: boolean;
   trip: Trip;
   session: string;
   checked: string;
@@ -119,6 +121,7 @@ export function summary(o: Outcome) {
     ...(t.practice
       ? []
       : [
+          streetSummary(o),
           "Street access and door hours unconfirmed.",
           ...(lift?.listedDates ?? []).map(
             (r) =>

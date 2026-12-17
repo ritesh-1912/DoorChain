@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React from "react";
 import { paired, project, streetFor, type StreetRoute } from "./street.ts";
 import type { Outcome } from "./outcome.ts";
 import { ramps } from "./evidence.ts";
@@ -29,9 +29,10 @@ function planLegs(route: StreetRoute) {
     const last = legs.at(-1);
     if (
       last &&
-      (last.id === e.id ||
+      ((typeof e.id === "string" && last.id === e.id) ||
         (typeof last.id === "number" &&
           typeof e.id === "number" &&
+          g.paths[last.id][0] === g.paths[e.id][0] &&
           last.direction === direction))
     ) {
       last.end = i + 1;
@@ -172,8 +173,14 @@ function Diagram({ route: r }: { route: StreetRoute }) {
     </svg>
   );
 }
-export function StreetMap({ outcome: o }: { outcome: Outcome }) {
-  const [strict, filter] = useState(false);
+export function StreetMap({
+  outcome: o,
+  filter,
+}: {
+  outcome: Outcome;
+  filter: (active: boolean) => void;
+}) {
+  const strict = !!o.curbFilter;
   const base = streetFor(o);
   if (!base) return null;
   const r = strict ? streetFor(o, true) : base;

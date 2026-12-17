@@ -1,3 +1,4 @@
+import { streetSummary } from "./street.ts";
 import { startActivity, type Frame } from "./activity.ts";
 import { AgentMap } from "./AgentMap.tsx";
 import { read } from "./bridge.ts";
@@ -133,6 +134,7 @@ export function Conversation({
         [],
         true,
       );
+      result.curbFilter = initial.curbFilter;
       const { lift, door } = result;
       const facts: Facts = {
         door: !!door,
@@ -187,6 +189,7 @@ export function Conversation({
           : facts.lift === "listed"
             ? "Outage listed for the selected date."
             : "",
+        streetSummary(result),
         "Street access, elevator operation and door hours remain unconfirmed.",
         advice,
       ];

@@ -61,7 +61,24 @@ try {
             ? ["direction", "mode", "station"]
             : ["mode", "space"],
         );
-      console.log(dir, space, id, door, "crossing unknown", elapsed, "ms");
+      const path = main.locator(".street h2");
+      const withheld =
+        /outage listing|elevator conflict|needs refreshing/i.test(
+          await main.locator(".notice").innerText(),
+        );
+      assert.equal(await path.count(), withheld ? 0 : 1);
+      const estimate = withheld ? "withheld" : await path.innerText();
+      if (!withheld) assert.match(estimate, /About [0-9]+ m/);
+      console.log(
+        dir,
+        space,
+        id,
+        door,
+        estimate,
+        "crossing unknown",
+        elapsed,
+        "ms",
+      );
       if (!ai.length) {
         await button("Use example");
         assert.equal(ai.length, 0);

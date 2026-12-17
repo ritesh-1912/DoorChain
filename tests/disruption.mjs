@@ -85,6 +85,7 @@ try {
   });
   await click("Check my trip");
   await check();
+  assert.equal(await page.locator(".street").count(), 0);
   await page.getByRole("button", { name: /Review 2027-01-08/ }).click();
   assert.equal(reads, 1);
   await click("Cancel");

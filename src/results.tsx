@@ -92,6 +92,7 @@ function Preview({
   );
 }
 export function Results({
+  onCurbFilter,
   o,
   edit,
   again,
@@ -99,6 +100,7 @@ export function Results({
   checkDate,
   testBuffer,
 }: {
+  onCurbFilter: (active: boolean) => void;
   o: Outcome;
   edit: () => void;
   again: () => void;
@@ -215,7 +217,16 @@ export function Results({
           </p>
         ))}
       </section>
-      {!t.practice && <StreetMap outcome={o} />}
+      {!t.practice && (
+        <StreetMap
+          outcome={o}
+          filter={(active) => {
+            setSaved(false);
+            status("");
+            onCurbFilter(active);
+          }}
+        />
+      )}
       <div className="columns">
         <section>
           <h2>{offer ? "Proposed connections" : "Your connections"}</h2>

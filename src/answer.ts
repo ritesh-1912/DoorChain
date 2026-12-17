@@ -1,3 +1,4 @@
+import { streetSummary } from "./street.ts";
 import { compareBuffer } from "./recovery.ts";
 import type { Outcome } from "./outcome.ts";
 export function answer(tool: string, q: string, o: Outcome, summary: string) {
@@ -50,7 +51,10 @@ export function answer(tool: string, q: string, o: Outcome, summary: string) {
             " Verify operation with MTA before travel."
         : "No validated elevator record. Check directly with MTA.";
     if (tool === "uncertainty")
-      return "The street crossing and door hours are unconfirmed. Verify the elevator with MTA and ask venue staff about the step-free approach.";
+      return (
+        streetSummary(o) +
+        " The street crossing and door hours are unconfirmed. Verify the elevator with MTA and ask venue staff about the step-free approach."
+      );
   }
   return "I can explain the checked trip, look up NYC entrances or elevators, or compare a practice buffer. I can’t make bookings or change your trip.";
 }

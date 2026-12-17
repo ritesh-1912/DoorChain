@@ -54,6 +54,7 @@ try {
     await log.locator(".reply").last().innerText(),
     /AI suggested check/,
   );
+  assert.match(await log.innerText(), /174 m/);
   console.log("PASS Beacon, EL239, verified entrance and hosted review");
   await ask("What about the other direction?");
   await card.waitFor();

@@ -124,6 +124,27 @@ try {
   console.log(
     "PASS single-direction replacement, declined transit suppresses both checks, no stale lifts",
   );
+  // Simulate one failed direction in this browser only.
+  await page.route(origins.transit + "/api/evidence**", (route) =>
+    new URL(route.request().url()).searchParams.get("direction") === "downtown"
+      ? route.abort()
+      : route.continue(),
+  );
+  await click("Recheck");
+  await page.getByLabel(/Transit · Platform/).check();
+  await click("Check selected sources");
+  await main.locator(".resultTitle").waitFor();
+  assert.match(await choices.innerText(), /EL239/);
+  assert.match(await choices.innerText(), /No elevator data/);
+  await choices.getByRole("button", { name: /Downtown/ }).click();
+  assert.match(await main.innerText(), /Elevator status unavailable/);
+  assert.match(await main.innerText(), /Access check incomplete/);
+  assert.match(await main.innerText(), /2124 Broadway/);
+  assert.equal(reads.length, 9);
+  assert.deepEqual(errors, []);
+  console.log(
+    "PASS browser-only downtown failure keeps uptown and entrance evidence without borrowing an elevator",
+  );
 } finally {
   await browser.close();
 }

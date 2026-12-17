@@ -21,7 +21,7 @@ try {
     page.getByRole("button", { name, exact: true }).click();
   const main = page.locator("main");
   await page.goto(origins.planner);
-  await main.getByText("Your trip").waitFor();
+  await main.getByRole("heading", { name: "Your trip", exact: true }).waitFor();
   console.log("UTC", new Date().toISOString());
   for (const dir of ["uptown", "downtown"]) {
     for (const [space, door, up, down] of [

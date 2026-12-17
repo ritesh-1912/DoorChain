@@ -1,3 +1,4 @@
+import { fetchWorks, refreshed } from "./works.ts";
 import { TripRequest } from "./TripRequest.tsx";
 import { startActivity, type Frame } from "./activity.ts";
 import { AgentMap } from "./AgentMap.tsx";
@@ -193,6 +194,24 @@ function Planner() {
   const pending = useRef<AbortController | null>(null);
   const [frames, update] = useState<Frame[]>([]);
   const main = useRef<HTMLElement>(null);
+  const watch =
+    step === "result" && !trip.practice && !!out?.lift && !!out?.door;
+  useEffect(() => {
+    if (!watch) return;
+    const controller = new AbortController();
+    const timer = setInterval(async () => {
+      const data = await fetchWorks(controller.signal);
+      if (controller.signal.aborted) return;
+      const refresh = (value: Outcome | undefined) =>
+        value && { ...value, ...refreshed(value.works, data) };
+      result(refresh);
+      other(refresh);
+    }, 300000);
+    return () => {
+      controller.abort();
+      clearInterval(timer);
+    };
+  }, [watch]);
   const mode = step === "saved" ? "saved" : trip.practice ? "practice" : "nyc";
   const edit = (m: string) => {
     pending.current?.abort();
@@ -288,6 +307,10 @@ function Planner() {
     const activity = startActivity(update, stop.signal);
     const messages: string[] = [];
     const signal = AbortSignal.any([stop.signal, AbortSignal.timeout(30000)]);
+    const city =
+      !trip.practice && allow.venue && allow.transit
+        ? fetchWorks(signal)
+        : undefined;
     const pair = await Promise.all(
       (["venue", "transit"] as const).map(async (peer) => {
         if (!allow[peer]) {
@@ -345,8 +368,15 @@ function Planner() {
         allow.venue,
       );
     }
-    next.curbFilter = out?.curbFilter;
-    if (second) second.curbFilter = next.curbFilter;
+    const snapshot = city ? refreshed(out?.works, await city) : {};
+    if (stop.signal.aborted) return;
+    for (const item of [next, second])
+      if (item)
+        Object.assign(item, snapshot, {
+          curbFilter: out?.curbFilter,
+          avoidWork: out?.avoidWork,
+          blocked: out?.blocked,
+        });
     other(second);
     if (trip.practice && next.policy) {
       next.trace = [];
@@ -488,6 +518,10 @@ function Planner() {
             <Results
               key={out.trip.dir}
               o={out}
+              onAvoid={(changes) => {
+                result({ ...out, ...changes });
+                if (alternate) other({ ...alternate, ...changes });
+              }}
               onCurbFilter={(curbFilter) => {
                 result({ ...out, curbFilter });
                 if (alternate) other({ ...alternate, curbFilter });
@@ -571,8 +605,9 @@ function Planner() {
                 )}
                 {!trip.practice && (
                   <>
-                    Your date and time stay in this browser during the source
-                    check.{" "}
+                    With both sites selected, Doorchain also checks public NYC
+                    street notices every five minutes while results are open.
+                    Your trip time stays here.{" "}
                   </>
                 )}
                 Choose which sites to contact. You can skip either one.

@@ -42,8 +42,8 @@ try {
       await page.locator(".notice").innerText(),
     );
     assert.ok(await route.locator("svg").isVisible());
-    const filter = route.getByRole("checkbox");
-    await route.locator("summary").first().click();
+    const filter = route.getByRole("checkbox", { name: /Require mapped/ });
+    await route.locator(".streetBody summary").first().click();
     assert.match(await route.innerText(), /DOT survey/);
     await route.screenshot({ path: "/tmp/street-" + width + ".png" });
     const audit = await new AxeBuilder({ page })

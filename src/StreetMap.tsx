@@ -1,5 +1,11 @@
 import React from "react";
-import { paired, project, streetFor, type StreetRoute } from "./street.ts";
+import {
+  restrictions,
+  paired,
+  project,
+  streetFor,
+  type StreetRoute,
+} from "./street.ts";
 import type { Outcome } from "./outcome.ts";
 import { ramps } from "./evidence.ts";
 
@@ -32,6 +38,7 @@ function planLegs(route: StreetRoute) {
       ((typeof e.id === "string" && last.id === e.id) ||
         (typeof last.id === "number" &&
           typeof e.id === "number" &&
+          last.id === e.id &&
           g.paths[last.id][0] === g.paths[e.id][0] &&
           last.direction === direction))
     ) {
@@ -176,14 +183,33 @@ function Diagram({ route: r }: { route: StreetRoute }) {
 export function StreetMap({
   outcome: o,
   filter,
+  change,
 }: {
+  change: (value: Pick<Outcome, "avoidWork" | "blocked">) => void;
   outcome: Outcome;
   filter: (active: boolean) => void;
 }) {
   const strict = !!o.curbFilter;
-  const base = streetFor(o);
+  const base = streetFor(o, false, true);
   if (!base) return null;
-  const r = strict ? streetFor(o, true) : base;
+  const normal = strict ? streetFor(o, true, true) : base;
+  const r = streetFor(o, strict);
+  const { alerts, partial } = restrictions(o);
+  const changed = normal && r && normal.nodes.join() !== r.nodes.join();
+  const stamp = (t?: number | null) =>
+    t
+      ? new Date(t).toLocaleString("en-US", {
+          timeZone: "America/New_York",
+          month: "short",
+          day: "numeric",
+          hour: "numeric",
+          minute: "2-digit",
+        })
+      : "Unavailable";
+  function block(id: string | number) {
+    change({ blocked: [...new Set([...(o.blocked ?? []), id])] });
+    document.querySelector<HTMLElement>(".street .works")?.focus();
+  }
   const missing = r?.crossings.filter((c) => !paired(c)).length;
   return (
     <section className="street panel" aria-label="Street route">
@@ -205,7 +231,86 @@ export function StreetMap({
           Require mapped lowered or flush curbs at both ends
         </label>
       </div>
-      {!r ? (
+      <div className="works" tabIndex={-1}>
+        <div aria-live="polite">
+          <strong>
+            {!r && normal
+              ? "No detour in this map"
+              : changed
+                ? "Detour · " + normal!.meters + " m → " + r!.meters + " m"
+                : alerts.length
+                  ? alerts.length +
+                    " nearby street notice" +
+                    (alerts.length === 1 ? "" : "s")
+                  : "Street notices"}
+          </strong>
+          <p>
+            {!r && normal
+              ? "The remaining paths do not connect both ends. Check another approach with the venue."
+              : changed
+                ? "The new path avoids the affected segments."
+                : alerts.some((a) => a.excluded)
+                  ? "Affected sections are excluded."
+                  : alerts.length
+                    ? "Nearby work may affect access. A permit alone does not establish a closure."
+                    : "No matching blockages in the available records."}
+          </p>
+          {partial && (
+            <p>
+              <strong>City updates incomplete or delayed.</strong> Verify
+              conditions before travelling. Earlier warnings may still apply.
+            </p>
+          )}
+        </div>
+        {alerts.length > 0 && (
+          <label className="check">
+            <input
+              type="checkbox"
+              checked={!!o.avoidWork}
+              onChange={(e) => change({ avoidWork: e.target.checked })}
+            />
+            Also avoid advisory work and reports
+          </label>
+        )}
+        {!!o.blocked?.length && (
+          <button className="secondary" onClick={() => change({ blocked: [] })}>
+            Clear my blocked sections ({o.blocked.length})
+          </button>
+        )}
+        <details className="workSources">
+          <summary>NYC updates · {stamp(o.works?.checked)} ET</summary>
+          <p>
+            Checked every five minutes. City reports can lag by a day or more.
+            Selected blocks only. Permit dates cover whole days and may affect
+            just one side. A 311 report excludes nearby paths within 12 m when
+            treated as a blockage.
+          </p>
+          <p>
+            <a href="https://data.cityofnewyork.us/d/tqtj-sjs8">DOT permits</a>{" "}
+            · {stamp(o.works?.dot)}
+            <br />
+            <a href="https://data.cityofnewyork.us/d/gsgx-6efw">
+              Permit terms
+            </a>{" "}
+            · {stamp(o.works?.terms)}
+            <br />
+            <a href="https://data.cityofnewyork.us/d/erm2-nwe9">
+              311 requests
+            </a>{" "}
+            · {stamp(o.works?.reports)}
+          </p>
+          {alerts.map((a) => (
+            <p key={a.id}>
+              <strong>
+                {a.excluded ? "Excluded" : "Advisory"} · {a.id}
+              </strong>
+              <br />
+              {a.label}
+            </p>
+          ))}
+        </details>
+      </div>
+      {!normal ? (
         <p role="status">
           The original path has incomplete curb evidence or an unmarked crossing
           at{" "}
@@ -216,7 +321,7 @@ export function StreetMap({
           . No qualifying alternative was found in this area. Clear the filter
           to inspect the original path.
         </p>
-      ) : (
+      ) : !r ? null : (
         <>
           <div className="streetBody">
             <div>
@@ -264,6 +369,10 @@ export function StreetMap({
                 width, construction and the final door approach.
               </p>
               <h3>Crossings from A to B</h3>
+              <p className="detail">
+                See a blockage? Open a crossing or path segment to avoid it on
+                this trip. Your changes stay on this device.
+              </p>
               {r.crossings.map((c, i) => (
                 <details key={c.index}>
                   <summary>
@@ -285,6 +394,12 @@ export function StreetMap({
                         : "No DOT survey within 5 m."}
                     </p>
                   ))}
+                  <button
+                    className="secondary avoid"
+                    onClick={() => block(r.edges[c.index].id)}
+                  >
+                    Avoid this crossing
+                  </button>
                   <a href={"https://www.openstreetmap.org/way/" + c.way}>
                     View crossing geometry ↗
                   </a>
@@ -298,6 +413,14 @@ export function StreetMap({
                     {typeof l.id === "string"
                       ? "Cross " + r.g.crossings[l.id].road
                       : r.g.paths[l.id][0]}
+                    {typeof l.id === "number" && (
+                      <button
+                        className="secondary avoid"
+                        onClick={() => block(l.id)}
+                      >
+                        Avoid this mapped way
+                      </button>
+                    )}
                   </p>
                 ))}
               </details>

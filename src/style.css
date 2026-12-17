@@ -1309,3 +1309,34 @@ header {
     gap: 12px;
   }
 }
+.street .works {
+  margin: 18px 0;
+  padding: 16px 20px;
+  border-radius: 14px;
+  background: var(--mint);
+  color: var(--pine);
+}
+.street .works p {
+  color: inherit;
+  margin: 5px 0;
+  font-size: 0.94rem;
+}
+#root .works .check {
+  margin: 8px 0;
+}
+.street .workSources {
+  border: 0;
+  padding: 8px 0 0;
+}
+.street .workSources summary {
+  color: var(--pine);
+  font-size: 0.9rem;
+}
+#root .works button,
+#root .avoid {
+  display: block;
+  font-size: 0.9rem;
+  min-height: 44px;
+  margin: 10px 0;
+  border: 1px solid var(--brand);
+}

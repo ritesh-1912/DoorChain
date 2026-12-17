@@ -135,6 +135,10 @@ export function Conversation({
         true,
       );
       result.curbFilter = initial.curbFilter;
+      result.works = initial.works;
+      result.worksFailed = initial.worksFailed;
+      result.blocked = initial.blocked;
+      result.avoidWork = initial.avoidWork;
       const { lift, door } = result;
       const facts: Facts = {
         door: !!door,

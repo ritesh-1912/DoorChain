@@ -69,3 +69,44 @@ export const feed = z.object({
   incidents: z.array(incident).max(1000),
 });
 export type Works = z.infer<typeof feed>;
+
+export async function fetchWorks(signal: AbortSignal) {
+  try {
+    const response = await fetch("/api/works", {
+      signal: AbortSignal.any([signal, AbortSignal.timeout(12000)]),
+      credentials: "omit",
+      cache: "no-store",
+      redirect: "error",
+    });
+    if (!response.ok) return;
+    return feed.parse(await response.json());
+  } catch {
+    return;
+  }
+}
+// A failed refresh must not silently reopen a path.
+export function refreshed(old: Works | undefined, next: Works | undefined) {
+  if (!next || (old && old.checked > next.checked))
+    return { works: old, worksFailed: true };
+  const reportsLost =
+    !next.reports || !!(old?.reports && old.reports > next.reports);
+  const permitsLost =
+    !next.dot ||
+    !next.terms ||
+    !!(old?.dot && old.dot > next.dot) ||
+    !!(old?.terms && old.terms > next.terms);
+  const works = { ...next };
+  if (old && reportsLost) {
+    works.reports = old.reports;
+    works.incidents = old.incidents;
+  }
+  if (old && permitsLost) {
+    works.terms = old.terms;
+    works.dot = old.dot;
+    works.permits = [
+      ...old.permits,
+      ...next.permits.filter((p) => !old.permits.some((q) => q.id === p.id)),
+    ];
+  }
+  return { works, worksFailed: reportsLost || permitsLost };
+}

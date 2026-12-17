@@ -92,6 +92,7 @@ function Preview({
   );
 }
 export function Results({
+  onAvoid,
   onCurbFilter,
   o,
   edit,
@@ -100,6 +101,7 @@ export function Results({
   checkDate,
   testBuffer,
 }: {
+  onAvoid: (change: Pick<Outcome, "avoidWork" | "blocked">) => void;
   onCurbFilter: (active: boolean) => void;
   o: Outcome;
   edit: () => void;
@@ -220,6 +222,11 @@ export function Results({
       {!t.practice && (
         <StreetMap
           outcome={o}
+          change={(change) => {
+            setSaved(false);
+            status("");
+            onAvoid(change);
+          }}
           filter={(active) => {
             setSaved(false);
             status("");

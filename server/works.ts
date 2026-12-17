@@ -10,9 +10,16 @@ const rows = z.array(z.record(z.string(), z.string())).max(999);
 async function request(path: string) {
   const res = await fetch(root + path, {
     signal: AbortSignal.timeout(8000),
+    headers: {
+      Accept: "application/json",
+      "User-Agent": "Doorchain/1.0 (https://github.com/ritesh-1912/DoorChain)",
+    },
     redirect: "error",
   });
-  if (!res.ok) throw Error("NYC data unavailable");
+  if (!res.ok)
+    throw new Error(
+      (path.startsWith("api") ? "metadata " : "query ") + res.status,
+    );
   return res.json();
 }
 async function updated(id: string) {
@@ -123,8 +130,24 @@ export async function collect(now = Date.now()): Promise<Works> {
     );
     result.reports = stamp;
   }
-  await Promise.allSettled([permits(), issues()]);
-  return feed.parse(result);
+  const checks = await Promise.allSettled([permits(), issues()]);
+  const failures = checks.flatMap((check, i) => {
+    if (check.status === "fulfilled") return [];
+    const e = check.reason;
+    const status = /^(metadata|query) [0-9]{3}$/.test(e?.message)
+      ? e.message
+      : e instanceof z.ZodError
+        ? "schema"
+        : e instanceof SyntaxError
+          ? "invalid JSON"
+          : e instanceof TypeError
+            ? "network"
+            : e?.name === "TimeoutError"
+              ? "timeout"
+              : "unavailable";
+    return [(i === 0 ? "DOT" : "311") + " " + status];
+  });
+  return { ...feed.parse(result), ...(failures.length ? { failures } : {}) };
 }
 let cached: Works | undefined;
 export async function currentWorks() {

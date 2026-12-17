@@ -10,6 +10,8 @@ Check the connection between a subway platform and one of six destinations at fo
 
 Try **Uptown to Beacon Theatre in 40 minutes**. After approving both sources, expand **NYC updates** to see nearby permits, reports and publication times. Selected closure permissions and reported blockages automatically exclude affected links. Other work is advisory. To skip an obstruction you see, open a crossing and choose **Avoid this crossing**. Use the path segments list for sidewalk work. You can undo your local choices.
 
+**GPS guidance** is available for today’s New York trips. Start outdoors near a mapped path to see the next turn, crossing evidence and remaining distance. The route updates from your position as disruptions arrive. Guidance ends at the mapped venue approach. [Usage, privacy and limits](docs/NAVIGATION.md).
+
 **Community reports** let you share a blockage separately. One observation warns other visitors. Two active observations from different browsers and networks can reroute open trips automatically. [How reports expire, how to withdraw and how to test privately](docs/COMMUNITY.md).
 
 ![Beacon approach after excluding the original crossing](docs/screens/detour.png)

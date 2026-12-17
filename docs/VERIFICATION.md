@@ -2,19 +2,29 @@
 
 [Planner](https://doorchain-planner.doorchain-1912.workers.dev/) · [Venue](https://doorchain-venue.doorchain-1912.workers.dev/) · [Transit](https://doorchain-transit.doorchain-1912.workers.dev/)
 
-After the community reporting release, the official [Cognizant checker](https://github.com/cognizant-ai-labs/agentic-web/tree/295c757a81b70408c2fc8dce4f69ebde1fa45461/conformance) returned **Stage 1 PASS** on all three public origins without the local flag. The conformance directory was unchanged between the local checkout at 329ed5c and upstream 295c757. The checker used its scripted model responses and skipped the live Otari request because no provider key was supplied.
+After the GPS guidance release, the official [Cognizant checker](https://github.com/cognizant-ai-labs/agentic-web/tree/295c757a81b70408c2fc8dce4f69ebde1fa45461/conformance) returned **Stage 1 PASS** on all three public origins without the local flag. The conformance directory was unchanged between the local checkout at 329ed5c and upstream 295c757. The checker used its scripted model responses and skipped the live Otari request because no provider key was supplied.
 
 | Site | Public file and page checks | Worker version |
 | --- | --- | --- |
-| Planner | [PASS](checks/public-planner.txt) | 89583991-d3f6-469a-9cc6-a9e894f38ae2 |
-| Venue | [PASS](checks/public-venue.txt) | 68abacd7-ec94-4e7c-994e-11ff619c858c |
-| Transit | [PASS](checks/public-transit.txt) | d98654b6-4b88-47bb-93fa-b7c7540cdbc1 |
+| Planner | [PASS](checks/public-planner.txt) | 76a62ee6-4fc4-42b1-9756-ff9f4f0115cb |
+| Venue | [PASS](checks/public-venue.txt) | 75366559-85eb-46a8-89f6-78be4b26b310 |
+| Transit | [PASS](checks/public-transit.txt) | ec6b8ec5-ed4b-4668-a98f-9c1e45207db9 |
+
+## GPS guidance
+
+[Mobile screenshot](screens/navigation.png) · [Browser results](checks/navigation.txt) · [Cross-browser rerouting](checks/navigation-community.txt) · [Method and limitations](NAVIGATION.md)
+
+Chrome used simulated GPS positions on the production Beacon trip. The planner waited for opt-in, previewed right and left turns and rerouted from a point partway along the route. The test moved to an alternate sidewalk, observed pauses for poor accuracy and an out-of-area fix, then recovered to a 75 m remaining path with a West 74th Street crossing preview. The approach warning, permission denial, watch cleanup, both themes, 320 px layout and selected axe checks passed. Two partner reads occurred. The sampled coordinate strings were absent from the monitored page requests.
+
+In a separate three-browser rehearsal, a stationary simulated user had 158 m remaining. Two blockage observations changed that to 208 m. The station overview changed from 174 m to 223 m. Both updates appeared within **392 ms** of starting the second confirmation interaction in one run. Two clear observations restored both routes without new partner reads. No test reports went to the public board. Network independence was simulated. This was a software test with no physical walk or door inspection.
+
+On the first combined production attempt one browser could not find the GPS button. Two fresh runs passed, with the second measuring 344 ms. The local polling rehearsal also passed after refreshing the stationary location regularly to avoid expiry during the slower polling cycle.
 
 ## Community reporting
 
 [Browser results](checks/community.txt) · [Street regression checks](checks/community-streets.txt) · [390 px rehearsal](screens/community.png) · [Rules and reproduction](COMMUNITY.md)
 
-Three independent Chrome contexts connected over live WebSockets on the production planner. A unique rehearsal object used browser tokens to simulate separate networks. No test observation reached the public board. The public feed was read separately. Physical network independence and actual sidewalk conditions were untested.
+In the previous release, three independent Chrome contexts connected over live WebSockets on the production planner. A unique rehearsal object used browser tokens to simulate separate networks. No test observation reached the public board. The public feed was read separately. Physical network independence and actual sidewalk conditions were untested.
 
 Cancel sent no observation. One report warned, a duplicate was rejected and the next source triggered a detour. The third browser changed the Beacon approach from 174 m to 223 m in **349 ms** from the start of the second confirmation interaction in one run. The panel passed the selected axe checks and the mobile page fit. One conflicting observation left the detour in place. A second clear observation restored 174 m and emptied the room. All three trips together used six initial partner reads and zero further reads.
 
@@ -71,13 +81,13 @@ After `npm run cloud`, run `DOORCHAIN_CLOUD=1 node tests/quick.mjs`, `DOORCHAIN_
 
 [Final public matrix](checks/coverage.txt) · [Mobile conversation checks](checks/conversation.txt) · [Source mapping](../README.md#nyc-coverage)
 
-All 12 direction and destination combinations returned the expected lift and entrance and disclosed the unknown street connection. Each received two evidence reads after approval. Median elapsed time from approval to result heading was 2.322 seconds across a single sequential Chrome run with a shared cache. Other browser suites were running concurrently, so treat this as a point-in-time measurement. These measurements exclude typing, model calls and reading.
+All 12 direction and destination combinations returned the expected lift and entrance and disclosed the unknown street connection. Each received two evidence reads after approval. Median elapsed time from approval to result heading was 2.333 seconds across a single sequential Chrome run with a shared cache. Other browser suites were running concurrently, so treat this as a point-in-time measurement. These measurements exclude typing, model calls and reading.
 
 The 390 px Chrome trial started at the studio. Declining Beacon generated no partner traffic. Approving it returned EL239 and the Broadway entrance. Asking about the opposite direction retained Beacon and switched to EL240. A follow-up door question reused checked information. Blocking the venue manifest on a Poster House comparison withheld the entrance instead of carrying over Beacon. Ending the conversation restored the original view. The hosted reviewer selected a permitted follow-up on both complete checks.
 
 After building with `npm run cloud`, run `node tests/impact.mjs` and `node tests/conversation.mjs` against production. Run `npm run verify:cloud` for the original flows and themes. Hosted tests share a per-IP limit of ten inference requests per minute. Allow a new window between suites if necessary.
 
-The [hosted assistant](FINAL_AUDIT.md) passed six live Workers AI questions. This uses a separate binding from the optional Otari router. The current suite has 101 passing tests, including New York midnight and both daylight-saving transitions.
+The [hosted assistant](FINAL_AUDIT.md) passed six live Workers AI questions. This uses a separate binding from the optional Otari router. The current suite has 106 passing tests, including New York midnight and both daylight-saving transitions.
 
 Separate Chrome tests followed the real browser bridge across the three public sites. The mobile journey recorded zero evidence calls before approval, two initial reads, four recovery reads and two confirmation reads. Each peer received four reads. The desktop flow checked denial, editing, saving, simulated partner failure and cancellation. Both themes passed automated axe checks under the application root on all three landing pages. Width checks covered 320, 390, 768, 1024 and 1360 pixels. These checks exclude the embedded assistant and do not establish WCAG compliance.
 

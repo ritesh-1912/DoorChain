@@ -1,0 +1,3 @@
+PASS opt-in, turns and mid-trip exclusion 158 → 208 m
+PASS alternate sidewalk, weak and out-of-area fixes, automatic recovery, crossing preview, 320px and axe in both themes
+PASS endpoint warning, stop, permission denial, no sampled coordinates in page requests and only two partner reads

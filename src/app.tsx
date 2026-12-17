@@ -195,6 +195,7 @@ function Planner() {
   const pending = useRef<AbortController | null>(null);
   const [frames, update] = useState<Frame[]>([]);
   const main = useRef<HTMLElement>(null);
+  const previousStep = useRef(step);
   const watch =
     step === "result" && !trip.practice && !!out?.lift && !!out?.door;
   const community = useCommunity(watch);
@@ -224,7 +225,10 @@ function Planner() {
     show(m === "saved" ? "saved" : "edit");
   };
   useEffect(() => {
-    if (step !== "edit" || out) main.current?.focus();
+    if (step === "edit" && previousStep.current === "review") {
+      main.current?.querySelector<HTMLElement>(".tripForm select")?.focus();
+    } else if (step !== "edit" || out) main.current?.focus();
+    previousStep.current = step;
     if (main.current && main.current.getBoundingClientRect().top < 0)
       main.current.scrollIntoView({ block: "start" });
   }, [step]);

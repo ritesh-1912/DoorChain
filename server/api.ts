@@ -1,3 +1,5 @@
+import { active, applyVote, summarize, type Vote } from "./community.ts";
+import { observation, rehearsal } from "../src/community.ts";
 import { currentWorks } from "./works.ts";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { z } from "zod";
@@ -23,13 +25,61 @@ const edit = z.strictObject({
 export type Policy = z.infer<typeof edit> & { expires: number; owner: string };
 export function api(role: string, origin: string) {
   const db = new Map<string, Policy>();
+  const boards = new Map<string, Vote[]>();
   const reports = role === "transit" ? feed() : undefined;
   const purge = () => {
+    for (const [k, v] of boards) {
+      const live = active(v, Date.now());
+      if (live.length) boards.set(k, live);
+      else boards.delete(k);
+    }
     for (const [id, e] of db) if (e.expires < Date.now()) db.delete(id);
   };
   setInterval(purge, 60000).unref();
   const handle = handler(role, origin, db, reports);
   return async (req: IncomingMessage, res: ServerResponse, url: URL) => {
+    // Local dev uses polling and in-memory rooms. Shared public writes require the Worker.
+    if (role === "planner" && url.pathname === "/api/community") {
+      res.setHeader("Cache-Control", "no-store");
+      res.setHeader("Content-Type", "application/json");
+      const room = rehearsal(url.searchParams.get("room"));
+      const votes = boards.get(room ?? "") ?? [];
+      if (req.method === "GET") {
+        res.end(JSON.stringify(summarize(votes, Date.now())));
+        return;
+      }
+      if (
+        !room ||
+        req.method !== "POST" ||
+        req.headers.origin !== origin ||
+        req.headers["content-type"] !== "application/json" ||
+        !(Number(req.headers["content-length"]) <= 384)
+      ) {
+        res.writeHead(403);
+        res.end();
+        return;
+      }
+      let body = "";
+      for await (const chunk of req) body += chunk;
+      const parsed = observation.safeParse(
+        await new Response(body).json().catch(() => null),
+      );
+      if (!parsed.success) {
+        res.writeHead(400);
+        res.end();
+        return;
+      }
+      const { way, action, client } = parsed.data;
+      const next = applyVote(votes, way, action, client, client, Date.now());
+      if (!next) {
+        res.writeHead(409);
+        res.end();
+        return;
+      }
+      boards.set(room, next);
+      res.end(JSON.stringify(summarize(next, Date.now())));
+      return;
+    }
     const response = await handle(req.method || "GET", url, req.headers, req);
     res.writeHead(response.status, Object.fromEntries(response.headers));
     res.end(await response.text());

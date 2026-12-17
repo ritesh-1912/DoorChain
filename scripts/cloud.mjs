@@ -20,8 +20,20 @@ for (const role of roles) {
     },
   };
   if (role === "planner") {
+    config.main = "../cloud/planner.js";
+    config.durable_objects = {
+      bindings: [{ name: "BOARDS", class_name: "Boards" }],
+    };
+    config.migrations = [
+      { tag: "community-v1", new_sqlite_classes: ["Boards"] },
+    ];
     config.ai = { binding: "AI" };
     config.ratelimits = [
+      {
+        name: "REPORT_LIMIT",
+        namespace_id: "1913",
+        simple: { limit: 10, period: 60 },
+      },
       {
         name: "LIMIT",
         namespace_id: "1912",

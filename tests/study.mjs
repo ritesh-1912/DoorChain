@@ -1,3 +1,5 @@
+import { tasks } from "../study/tasks.mjs";
+import { score } from "../study/score.mjs";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 const { config } = await import(
@@ -17,13 +19,29 @@ try {
     const up = (await page.locator("strong").first().innerText()).includes(
       "uptown",
     );
-    await page.locator("[name=q0]").selectOption(up ? "EL237" : "EL238");
-    await page.locator("[name=q1]").selectOption({ index: up ? 2 : 1 });
+    const text = await page.locator("#content").innerText();
+    const task = tasks.find((t) => text.includes(t.place));
+    assert.ok(task);
+    for (const link of await page.locator("#content a").all()) {
+      await link.evaluate((el) =>
+        el.addEventListener("click", (e) => e.preventDefault()),
+      );
+      await link.click();
+    }
+    await page.locator("[name=q0]").selectOption(up ? task.up : task.down);
+    await page.locator("[name=q1]").selectOption(task.door);
     await page.locator("[name=q2]").selectOption("No");
     await page.locator("[name=issue]").selectOption("No");
     await page.locator("form button").click();
+    await page.locator("[name=ease]").selectOption("4");
+    if (i) await page.locator("[name=confidence]").selectOption("5");
+    await page.locator("form button").click();
   }
   const results = await page.locator("pre").innerText();
+  const report = score(results);
+  assert.equal(report.usable, 1);
+  assert.equal(report.perfectPairs.both, 1);
+  assert.equal(report.pairedEaseCount, 1);
   assert.match(results, /planner/);
   assert.match(results, /separate/);
   assert.equal(results.match(/correct/g).length, 6);

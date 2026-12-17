@@ -1,3 +1,4 @@
+import { currentWorks } from "./works.ts";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { z } from "zod";
 import { minute } from "../sdk/index.ts";
@@ -99,6 +100,12 @@ export function handler(
         });
         return send({ revision: change.revision + 1 });
       }
+      if (
+        method === "GET" &&
+        role === "planner" &&
+        url.pathname === "/api/works"
+      )
+        return send(await currentWorks());
       if (method !== "GET" || url.pathname !== "/api/evidence")
         return fail("Unknown action", 404);
       if (mode === "practice") {

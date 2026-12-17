@@ -1,3 +1,4 @@
+import { StreetMap } from "./StreetMap.tsx";
 import { AgentMap } from "./AgentMap.tsx";
 import { places, stations, revision } from "./catalog.ts";
 import { Ask } from "./Ask.tsx";
@@ -185,7 +186,7 @@ export function Results({
                 ? "The printed dates include your trip day. Check the exact time with MTA. "
                 : ""}
             {lift && door
-              ? "The elevator and venue entrance are listed separately. "
+              ? "The elevator and entrance come from separate records. "
               : ""}
             Check the street crossing and door hours before leaving.
           </p>
@@ -214,6 +215,7 @@ export function Results({
           </p>
         ))}
       </section>
+      {!t.practice && <StreetMap outcome={o} />}
       <div className="columns">
         <section>
           <h2>{offer ? "Proposed connections" : "Your connections"}</h2>

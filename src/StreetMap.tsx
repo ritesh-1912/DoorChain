@@ -1,0 +1,308 @@
+import React, { useState } from "react";
+import { paired, project, streetFor, type StreetRoute } from "./street.ts";
+import type { Outcome } from "./outcome.ts";
+import { ramps } from "./evidence.ts";
+
+function planLegs(route: StreetRoute) {
+  const { g, nodes, edges } = route;
+  const legs: {
+    start: number;
+    end: number;
+    id: string | number;
+    meters: number;
+    direction: string;
+  }[] = [];
+  for (const [i, e] of edges.entries()) {
+    const [x, y] = project(g.points[nodes[i]]),
+      [u, v] = project(g.points[e.to]);
+    const heading = Math.round((Math.atan2(u - x, v - y) * 4) / Math.PI);
+    const direction = [
+      "north",
+      "northeast",
+      "east",
+      "southeast",
+      "south",
+      "southwest",
+      "west",
+      "northwest",
+    ][(heading + 8) % 8];
+    const last = legs.at(-1);
+    if (
+      last &&
+      (last.id === e.id ||
+        (typeof last.id === "number" &&
+          typeof e.id === "number" &&
+          last.direction === direction))
+    ) {
+      last.end = i + 1;
+      last.meters += e.meters;
+    } else
+      legs.push({
+        start: i,
+        end: i + 1,
+        id: e.id,
+        meters: e.meters,
+        direction,
+      });
+  }
+  return legs;
+}
+function Diagram({ route: r }: { route: StreetRoute }) {
+  const { g, nodes, edges } = r;
+  const coords = nodes.map((id) => project(g.points[id]));
+  const xs = coords.map((p) => p[0]),
+    ys = coords.map((p) => p[1]);
+  const left = Math.min(...xs),
+    right = Math.max(...xs),
+    top = Math.max(...ys),
+    bottom = Math.min(...ys);
+  const scale = Math.min(412 / (right - left), 270 / (top - bottom));
+  function pos(id: number) {
+    const [x, y] = project(g.points[id]);
+    return [
+      240 + (x - (right + left) / 2) * scale,
+      168 - (y - (top + bottom) / 2) * scale,
+    ];
+  }
+  const marks = [
+    { label: "A", p: pos(nodes[0]) },
+    { label: "B", p: pos(nodes.at(-1)!) },
+  ];
+  r.crossings.forEach((c, i) => {
+    let j = c.index;
+    while (edges[j + 1]?.id === edges[c.index].id) j++;
+    const a = pos(nodes[c.index]),
+      b = pos(nodes[j + 1]);
+    marks.push({
+      label: String(i + 1),
+      p: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2],
+    });
+  });
+  const placed: number[][] = [];
+  return (
+    <svg
+      viewBox="0 0 480 336"
+      role="img"
+      aria-label={
+        "North-up pedestrian map. A to B via " +
+        r.crossings.map((c) => c.road).join(", ")
+      }
+    >
+      <g stroke="var(--line)" strokeWidth="3">
+        {g.edges.map(([a, b], i) => (
+          <path key={i} d={"M" + pos(a) + "L" + pos(b)} />
+        ))}
+      </g>
+      <polyline
+        points={nodes.map((id) => pos(id).join(",")).join(" ")}
+        stroke="var(--surface)"
+        strokeWidth="14"
+        fill="none"
+        strokeLinejoin="round"
+      />
+      <polyline
+        points={nodes.map((id) => pos(id).join(",")).join(" ")}
+        stroke="var(--brand)"
+        strokeWidth="8"
+        fill="none"
+        strokeLinejoin="round"
+      />
+      {edges.map(
+        (e, i) =>
+          g.crossings[e.id] && (
+            <path
+              key={i}
+              d={"M" + pos(nodes[i]) + "L" + pos(e.to)}
+              stroke="var(--brown)"
+              strokeWidth="8"
+              strokeDasharray="6 3"
+            />
+          ),
+      )}
+      {marks.map(({ p: [x, y], label }, i) => {
+        let u = x,
+          v = y;
+        for (
+          let j = 0;
+          j < 100 && placed.some(([a, b]) => Math.hypot(a - u, b - v) < 35);
+          j++
+        ) {
+          const radius = 36 + Math.floor(j / 12) * 12;
+          u = Math.min(
+            460,
+            Math.max(20, x + Math.cos((j * Math.PI) / 6) * radius),
+          );
+          v = Math.min(
+            316,
+            Math.max(20, y + Math.sin((j * Math.PI) / 6) * radius),
+          );
+        }
+        placed.push([u, v]);
+        return (
+          <g key={label}>
+            <line
+              x1={x}
+              y1={y}
+              x2={u}
+              y2={v}
+              stroke="var(--ink)"
+              strokeWidth="2"
+            />
+            <circle
+              cx={u}
+              cy={v}
+              r={16}
+              fill={i < 2 ? "var(--brand)" : "var(--amber)"}
+              stroke={i < 2 ? "var(--surface)" : "var(--brown)"}
+              strokeWidth="2"
+            />
+            <text
+              x={u}
+              y={v + 6}
+              textAnchor="middle"
+              fontWeight="700"
+              fontSize="18"
+              fill={i < 2 ? "var(--on-brand)" : "var(--brown)"}
+            >
+              {label}
+            </text>
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+export function StreetMap({ outcome: o }: { outcome: Outcome }) {
+  const [strict, filter] = useState(false);
+  const base = streetFor(o);
+  if (!base) return null;
+  const r = strict ? streetFor(o, true) : base;
+  const missing = r?.crossings.filter((c) => !paired(c)).length;
+  return (
+    <section className="street panel" aria-label="Street route">
+      <div className="streetHead">
+        <div>
+          <small>Street route · Planning estimate</small>
+          <h2 aria-live="polite">
+            {r
+              ? `About ${r.meters} m · ${r.crossings.length} crossings`
+              : "No matching path in this map"}
+          </h2>
+        </div>
+        <label className="check">
+          <input
+            type="checkbox"
+            checked={strict}
+            onChange={(e) => filter(e.target.checked)}
+          />
+          Require mapped lowered or flush curbs at both ends
+        </label>
+      </div>
+      {!r ? (
+        <p role="status">
+          A crossing on the original path lacks curb details. No qualifying
+          alternative was found in this area. Clear the filter to inspect the
+          original path.
+        </p>
+      ) : (
+        <>
+          <div className="streetBody">
+            <div>
+              <div className="routeArt">
+                <Diagram route={r} />
+              </div>
+              <div className="mapCredit">
+                <span>↑ North · Dashed crossings</span>
+                <a href="https://www.openstreetmap.org/copyright">
+                  © OpenStreetMap contributors
+                </a>
+              </div>
+              <p>
+                <strong>
+                  A ·{" "}
+                  {r.house
+                    ? "Shared station house"
+                    : "Street elevator " + o.lift?.id}
+                </strong>
+                <br />
+                {o.lift?.serving}
+              </p>
+              <p>
+                <strong>B · Venue approach</strong>
+                <br />
+                {o.door}
+              </p>
+              <p className="detail">
+                The line stops at mapped paths. Approximate gaps of{" "}
+                {r.start.gap} m at A and {r.end.gap} m at B are excluded.
+                {r.house
+                  ? " The indoor link from the elevator to the station exit is unverified."
+                  : ""}
+              </p>
+            </div>
+            <div>
+              <p className="streetNote">
+                {missing
+                  ? `Curb details missing at ${missing} crossing${missing === 1 ? "" : "s"}.`
+                  : "Lowered or flush curbs mapped at both ends of each crossing."}{" "}
+                {r.inclines ? "An incline is mapped. Check its grade. " : ""}
+                Current curb and path conditions are unknown. Verify slopes,
+                width, construction and the final door approach.
+              </p>
+              <h3>Crossings from A to B</h3>
+              {r.crossings.map((c, i) => (
+                <details key={c.index}>
+                  <summary>
+                    {i + 1} · {c.road}
+                    <span className="detail">
+                      {paired(c) ? "Both curbs mapped" : "Curb check needed"} ·{" "}
+                      {c.type === "traffic_signals"
+                        ? "Signals mapped"
+                        : c.type === "unmarked"
+                          ? "Unmarked crossing"
+                          : "Check crossing controls"}
+                    </span>
+                  </summary>
+                  {c.ends.map(([kerb, survey], j) => (
+                    <p key={j}>
+                      Curb {j + 1} · {kerb}.{" "}
+                      {survey
+                        ? `DOT survey #${survey[0]} (${survey[1]}) within ${survey[2]} m.`
+                        : "No DOT survey within 5 m."}
+                    </p>
+                  ))}
+                  <a href={"https://www.openstreetmap.org/way/" + c.way}>
+                    View crossing geometry ↗
+                  </a>
+                </details>
+              ))}
+              <details>
+                <summary>Path segments and distances</summary>
+                {planLegs(r).map((l) => (
+                  <p key={l.start}>
+                    {Math.round(l.meters) || "<1"} m {l.direction} ·{" "}
+                    {typeof l.id === "string"
+                      ? "Cross " + r.g.crossings[l.id].road
+                      : r.g.paths[l.id][0]}
+                  </p>
+                ))}
+              </details>
+              <p className="detail">
+                Map snapshot · 17 Dec 2026. Nearby{" "}
+                <a href={ramps}>NYC DOT ramp surveys</a> from 2018–19 may refer
+                to a different curb.{" "}
+                <a href="https://data.ny.gov/Transportation/i9wp-a4ja">
+                  MTA exits
+                </a>{" "}
+                ·{" "}
+                <a href="https://github.com/ritesh-1912/DoorChain/tree/main/data">
+                  Data and method
+                </a>
+              </p>
+            </div>
+          </div>
+        </>
+      )}
+    </section>
+  );
+}

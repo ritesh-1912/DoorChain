@@ -1240,3 +1240,72 @@ header {
     margin-top: 2px;
   }
 }
+.street {
+  margin: 0 0 36px;
+}
+.streetHead,
+.mapCredit {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.streetHead h2 {
+  margin: 5px 0 0;
+}
+#root .streetHead label {
+  max-width: 38ch;
+  margin: 0;
+}
+.streetBody {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 32px;
+  margin-top: 22px;
+}
+.routeArt {
+  background: var(--wash);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  overflow: hidden;
+}
+.routeArt svg {
+  width: 100%;
+  display: block;
+}
+.mapCredit {
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin: 8px 0 18px;
+  gap: 4px;
+}
+.streetNote {
+  padding: 16px;
+  border-radius: 14px;
+  background: var(--amber);
+  color: var(--brown);
+}
+.street details {
+  border-top: 1px solid var(--line);
+  padding: 14px 0;
+  margin: 0;
+}
+.street summary {
+  cursor: pointer;
+  font-weight: 650;
+  color: var(--brand);
+}
+.street summary span {
+  color: var(--muted);
+}
+.street details p {
+  font-size: 0.92rem;
+  margin: 10px 0;
+}
+@media (max-width: 820px) {
+  .streetBody {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+}

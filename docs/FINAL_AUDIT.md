@@ -2,9 +2,17 @@
 
 [Official event](https://cognizant-agenticweb.devpost.com/) · [Rules](https://cognizant-agenticweb.devpost.com/rules) · [Open the planner](https://doorchain-planner.doorchain-1912.workers.dev/)
 
+## Readiness decision
+
+**Ready for a public demonstration.** Internal review scores 15/20. The largest evidence gap is independent use. The [study rehearsal](checks/study-rehearsal.txt) verifies the workflow only. Keep time savings, confidence gains and claims of improved accuracy out of the project description until consented paired results exist. Keep individual responses private and report incomplete attempts alongside completed pairs.
+
+- Follow the [judge guide](JUDGE_GUIDE.md) for the key-free demo, current screenshots and project copy. Link the public planner and source repository. Identify the fictional disruption and the limits of the NYC data.
+- Before the 11 January 2027 deadline at 16:00 UTC, verify the entrant details, permissions, credits and final project fields against the rules. Confirm any Otari disclosures if applicable.
+- Keep all three sites freely accessible through the end of judging on 19 January 2027 at 01:00 UTC. Recheck the public links and hosted allowance before judging.
+
 ## Stage 1
 
-All three public origins passed the official file and browser checks after the hosted assistant release. Each serves its manifest, network JSON, reference runtime and interactive page. The planner requests approval before cross-origin evidence reads. Chrome exercised all eight production recovery reads across the two peers. The checker skipped its real Otari request because no key was supplied. That integration remains unverified.
+All three public origins passed the official file and browser checks after the public directory and study updates. Each serves its manifest, network JSON, reference runtime and interactive page. The planner requests approval before cross-origin evidence reads. Chrome exercised all eight production recovery reads across the two peers. The checker skipped its real Otari request because no key was supplied. That integration remains unverified.
 
 [Planner report](checks/public-planner.txt) · [Venue report](checks/public-venue.txt) · [Transit report](checks/public-transit.txt) · [Verification details](VERIFICATION.md)
 
@@ -29,7 +37,7 @@ Devpost lists four equally weighted criteria on a five-point scale. These are in
 
 The planner uses [Cloudflare Workers AI](https://developers.cloudflare.com/workers-ai/platform/pricing/) through its server binding with the free daily allocation. The application limits questions to 180 characters and configures ten requests per minute per client IP at the edge. The model receives the typed question and classification instructions. The browser resolves an allowlisted label against local evidence. The model has no authority to edit, reserve, or assert an unverified path.
 
-Live run of [six fixed prompts](../tests/hosted.mjs) on the public Worker using `@cf/meta/llama-3.1-8b-instruct-fp8-fast` at temperature zero. All six returned HTTP 200 with the expected label. End-to-end request durations in test order were 743, 312, 211, 467, 420 and 406 ms. The cases covered entrance, elevator, buffer, uncertainty, summary and an unsupported taxi booking. This small smoke test does not estimate general language accuracy.
+Live run of [six fixed prompts](../tests/hosted.mjs) on the public Worker using `@cf/meta/llama-3.1-8b-instruct-fp8-fast` at temperature zero. All six returned HTTP 200 with the expected label. The [production log](checks/hosted.txt) includes each response time. The cases covered entrance, elevator, buffer, uncertainty, summary and an unsupported taxi booking. This small smoke test does not estimate general language accuracy.
 
 Chrome independently checked the question-only request, the Broadway entrance response and the practice buffer calculation with no extra peer reads. Run `npm run cloud`, then `node tests/hosted.mjs` and `node tests/impact.mjs` to reproduce. These use the deployed AI allocation.
 

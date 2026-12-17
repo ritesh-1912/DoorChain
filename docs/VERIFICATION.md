@@ -2,13 +2,19 @@
 
 [Planner](https://doorchain-planner.doorchain-1912.workers.dev/) · [Venue](https://doorchain-venue.doorchain-1912.workers.dev/) · [Transit](https://doorchain-transit.doorchain-1912.workers.dev/)
 
-After the live exchange and study release, the official [Cognizant checker](https://github.com/cognizant-ai-labs/agentic-web/tree/295c757a81b70408c2fc8dce4f69ebde1fa45461/conformance) returned **Stage 1 PASS** on all three public origins without the local flag. The conformance directory was unchanged between the local checkout at 329ed5c and upstream 295c757. The checker used its scripted model responses and skipped the live Otari request because no provider key was supplied.
+After the participant study and privacy updates, the official [Cognizant checker](https://github.com/cognizant-ai-labs/agentic-web/tree/295c757a81b70408c2fc8dce4f69ebde1fa45461/conformance) returned **Stage 1 PASS** on all three public origins without the local flag. The conformance directory was unchanged between the local checkout at 329ed5c and upstream 295c757. The checker used its scripted model responses and skipped the live Otari request because no provider key was supplied.
 
 | Site | Public file and page checks | Worker version |
 | --- | --- | --- |
-| Planner | [PASS](checks/public-planner.txt) | 9e356674-f10a-40a7-84f5-ccedf9076d7f |
-| Venue | [PASS](checks/public-venue.txt) | aa59acd5-5fdb-4728-9650-03795dee1f46 |
-| Transit | [PASS](checks/public-transit.txt) | 7633ed7c-075a-4dcd-8df9-b28356c91540 |
+| Planner | [PASS](checks/public-planner.txt) | ee88f988-f5bb-4c10-a7dc-fd6dfa122387 |
+| Venue | [PASS](checks/public-venue.txt) | a688f3d2-5350-48a1-851c-494848296bd7 |
+| Transit | [PASS](checks/public-transit.txt) | 53fdcf83-6ef8-4167-893d-a06e43dcd9e0 |
+
+## Public study rehearsal
+
+The [automated rehearsal](checks/study-rehearsal.txt) opened the linked public directories by keyboard, checked that each task had one matching lift and entrance, and completed the study without transmitting responses. Run `node tests/rehearsal.mjs` to repeat it. The rehearsal checks task feasibility. We have no independent participant measurements of completion, accuracy or time saved.
+
+The NYC planner checks restrict the fields sent to each partner. Trip dates and times stay local during evidence reads. The [six hosted prompts](checks/hosted.txt) exercise a separate opt-in service.
 
 ## Live exchange, disruption and study checks
 
@@ -25,7 +31,7 @@ After `npm run cloud`, use `DOORCHAIN_CLOUD=1 node tests/activity.mjs`, `DOORCHA
 
 [Final public matrix](checks/coverage.txt) · [Mobile conversation checks](checks/conversation.txt) · [Source mapping](../README.md#nyc-coverage)
 
-All 12 direction and destination combinations returned the expected lift and entrance and disclosed the unknown street connection. Each received two evidence reads after approval. Median elapsed time from approval to result heading was 2.383 seconds across a single sequential Chrome run with a shared cache. These measurements exclude typing, model calls and reading.
+All 12 direction and destination combinations returned the expected lift and entrance and disclosed the unknown street connection. Each received two evidence reads after approval. Median elapsed time from approval to result heading was 1.828 seconds across a single sequential Chrome run with a shared cache. These measurements exclude typing, model calls and reading.
 
 The 390 px Chrome trial started at the studio. Declining Beacon generated no partner traffic. Approving it returned EL239 and the Broadway entrance. Asking about the opposite direction retained Beacon and switched to EL240. A follow-up door question reused checked information. Blocking the venue manifest on a Poster House comparison withheld the entrance instead of carrying over Beacon. Ending the conversation restored the original view. The hosted reviewer selected a permitted follow-up on both complete checks.
 

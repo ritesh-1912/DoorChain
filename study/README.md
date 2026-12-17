@@ -4,7 +4,7 @@
 
 ## Evidence today
 
-No human observations have been collected. A [production Chrome benchmark](../docs/checks/live-impact.txt) exercised the original four Lincoln Center combinations on 17 December 2026. Each used one approved read per partner. All four results identified the expected lift and listed entrance and disclosed the unresolved crossing. The elevator IDs came from the live MTA feed. The entrances came from Doorchain’s reviewed venue records. This tests the integration against known mappings and cannot establish physical accessibility.
+No independent participant results are available. The [automated rehearsal](../docs/checks/study-rehearsal.txt) tested both linked directories and study completion. Exclude rehearsal runs from all participant counts. A [production Chrome benchmark](../docs/checks/live-impact.txt) exercised the original four Lincoln Center combinations on 17 December 2026. Each used one approved read per partner. All four results identified the expected lift and listed entrance and disclosed the unresolved crossing. The elevator IDs came from the live MTA feed. The entrances came from Doorchain’s reviewed venue records. This tests the integration against known mappings and cannot establish physical accessibility.
 
 | Direction | Room | Lift | Entrance | Seconds |
 | --- | --- | --- | --- | ---: |

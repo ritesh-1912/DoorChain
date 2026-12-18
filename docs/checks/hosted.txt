@@ -1,6 +1,6 @@
-200 @cf/meta/llama-3.1-8b-instruct-fp8-fast entrance entrance 527 ms
-200 @cf/meta/llama-3.1-8b-instruct-fp8-fast elevator elevator 256 ms
-200 @cf/meta/llama-3.1-8b-instruct-fp8-fast buffer buffer 325 ms
-200 @cf/meta/llama-3.1-8b-instruct-fp8-fast uncertainty uncertainty 424 ms
-200 @cf/meta/llama-3.1-8b-instruct-fp8-fast summary summary 356 ms
-200 @cf/meta/llama-3.1-8b-instruct-fp8-fast unsupported unsupported 237 ms
+200 @cf/meta/llama-3.1-8b-instruct-fp8-fast entrance entrance 767 ms
+200 @cf/meta/llama-3.1-8b-instruct-fp8-fast elevator elevator 2142 ms
+200 @cf/meta/llama-3.1-8b-instruct-fp8-fast buffer buffer 268 ms
+200 @cf/meta/llama-3.1-8b-instruct-fp8-fast uncertainty uncertainty 278 ms
+200 @cf/meta/llama-3.1-8b-instruct-fp8-fast summary summary 275 ms
+200 @cf/meta/llama-3.1-8b-instruct-fp8-fast unsupported unsupported 294 ms

@@ -1,4 +1,4 @@
+PASS all six English destination previews on 320px dark layout, zero API calls
 PASS local clarification, mobile comparison, one venue and two lift reads, private text, switch without reads, axe
 PASS single-direction replacement, declined transit suppresses both checks, no stale lifts
 PASS browser-only downtown failure keeps uptown and entrance evidence without borrowing an elevator
-PASS all six English destination previews on production, 320px dark, zero API calls

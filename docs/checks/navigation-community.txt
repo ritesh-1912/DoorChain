@@ -1,10 +1,4 @@
 PASS explicit confirmation, cancel, single warning, duplicate rejected
-PASS third browser rerouted 174 to 223 m in 392 ms including confirmation UI, axe and mobile
-PASS active GPS route 158 → 208 → 158 m via isolated reports without moving the device
-PASS conflicting observation retained warning, two clear reports removed it, no new partner reads, isolated board empty
-
-Repeat run
-PASS explicit confirmation, cancel, single warning, duplicate rejected
-PASS third browser rerouted 174 to 223 m in 344 ms including confirmation UI, axe and mobile
+PASS third browser rerouted 174 to 223 m in 250 ms including confirmation UI, axe and mobile
 PASS active GPS route 158 → 208 → 158 m via isolated reports without moving the device
 PASS conflicting observation retained warning, two clear reports removed it, no new partner reads, isolated board empty

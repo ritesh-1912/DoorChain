@@ -1,50 +1,51 @@
-Doorchain 62451f3 · 18 December 2026 IST
+Doorchain 3c3adf9 · 18 December 2026 IST
+Clean install, local checks and public HTTPS release
 
-Clean install and local checks
-
-added 54 packages, and audited 55 packages in 815ms
+install
+added 54 packages, and audited 55 packages in 672ms
 
 14 packages are looking for funding
   run `npm fund` for details
 
 found 0 vulnerabilities
 
+type
 > doorchain@0.1.0 check
 > tsc --noEmit
 
-
+unit
 > doorchain@0.1.0 test
 > vitest run
 
 
- RUN  v5.1.2 /private/tmp/doorchain-final.rOxebdOu
+ RUN  v5.1.2 /private/tmp/dc-current.oV0prLBC
 
 
  Test Files  13 passed (13)
-      Tests  106 passed (106)
-   Start at  01:26:32
-   Duration  1.03s (import 34%, tests 32%, transform 32%, worker 2%)
+      Tests  110 passed (110)
+   Start at  11:41:27
+   Duration  609ms (tests 41%, import 32%, transform 25%, worker 2%)
 
-
-Upstream 5c4ca2b deadline and consent tests
-✔ time on a consent card does not count against the message's 90 seconds (17.670209ms)
-✔ the agents' own time still counts, and a call past the deadline asks nothing (1.070917ms)
-✔ a second call to the same partner is skipped without a card (1.35525ms)
-✔ two parallel calls to the same partner ask once (1.08275ms)
-✔ a declined call does not use up the partner's one call (1.1125ms)
-✔ time on the website-action confirmation does not count against the 90 seconds (2.060125ms)
-✔ time on the link prompt does not count against the 90 seconds (1.140459ms)
-✔ the visitor gets one dialog at a time, even from agents running at once (4.085834ms)
-✔ a dialog that fails does not hold up the next one (0.974ms)
-✔ a model call still running at the deadline stops, and the message fails (26.147334ms)
-✔ a partner's model call still running at the deadline stops too (3.333375ms)
-✔ time on a dialog does not stop a model call running meanwhile (10.776875ms)
-✔ the LangChain runner's model call stops at the deadline too (52.095792ms)
-✔ a client's own words for an aborted call still tell the visitor and the trace why (0.963375ms)
-✔ no timer outlives a message (1.856375ms)
-✔ steering still stops the front agent's model call (0.947917ms)
-✔ an agent that uses all its steps on tool calls fails instead of answering with nothing (1.001ms)
-✔ a helper that uses all its steps on tool calls fails its tool call, and the front agent still answers (0.987208ms)
+upstream
+Cognizant 0cd82ff deadline and consent tests
+✔ time on a consent card does not count against the message's 90 seconds (18.949958ms)
+✔ the agents' own time still counts, and a call past the deadline asks nothing (1.082875ms)
+✔ a second call to the same partner is skipped without a card (1.356792ms)
+✔ two parallel calls to the same partner ask once (1.076375ms)
+✔ a declined call does not use up the partner's one call (1.148667ms)
+✔ time on the website-action confirmation does not count against the 90 seconds (2.180959ms)
+✔ time on the link prompt does not count against the 90 seconds (1.189041ms)
+✔ the visitor gets one dialog at a time, even from agents running at once (5.137834ms)
+✔ a dialog that fails does not hold up the next one (1.084667ms)
+✔ a model call still running at the deadline stops, and the message fails (26.682875ms)
+✔ a partner's model call still running at the deadline stops too (3.915084ms)
+✔ time on a dialog does not stop a model call running meanwhile (10.898833ms)
+✔ the LangChain runner's model call stops at the deadline too (67.7195ms)
+✔ a client's own words for an aborted call still tell the visitor and the trace why (1.068416ms)
+✔ no timer outlives a message (2.046333ms)
+✔ steering still stops the front agent's model call (1.310791ms)
+✔ an agent that uses all its steps on tool calls fails instead of answering with nothing (1.240542ms)
+✔ a helper that uses all its steps on tool calls fails its tool call, and the front agent still answers (1.11925ms)
 ℹ tests 18
 ℹ suites 0
 ℹ pass 18
@@ -52,16 +53,21 @@ Upstream 5c4ca2b deadline and consent tests
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 146.131125
+ℹ duration_ms 167.881417
 
+bridge
+PASS decline scripted router
+Returned studio-east revision 7
+PASS allow scripted router
+Returned studio-east revision 8
+PASS allow scripted router
 
-files
+published
 PASS planner 93 published files identical to local production build
 PASS venue 94 published files identical to local production build
 PASS transit 94 published files identical to local production build
 
 ui
-
 > doorchain@0.1.0 verify:cloud
 > DOORCHAIN_CLOUD=1 npm run browser && DOORCHAIN_CLOUD=1 node tests/theme.mjs
 
@@ -87,6 +93,7 @@ PASS blocked venue recovery with explicit approval and fresh evidence
 PASS practice check with session storage blocked
 
 natural
+PASS all six English destination previews on 320px dark layout, zero API calls
 PASS local clarification, mobile comparison, one venue and two lift reads, private text, switch without reads, axe
 PASS single-direction replacement, declined transit suppresses both checks, no stale lifts
 PASS browser-only downtown failure keeps uptown and entrance evidence without borrowing an elevator
@@ -97,6 +104,7 @@ PASS live parallel states, history without extra reads, axe, 320px, skipped venu
 disruption
 PASS lost practice write response recovered by read-back, exactly one write
 PASS two real venue edits during one practice session, six reads and fresh offer on revision 3
+PASS malformed date withholds the street map and requests verification
 PASS browser-only outage fixture, inclusive dates, cancellation and approved recheck
 
 works
@@ -106,6 +114,7 @@ PASS browser-only five-minute refresh, automatic closure detour, failed feed ret
 
 streets
 PASS 1300 Beacon Theatre About 174 m · 2 crossings → About 174 m · 2 crossings axe, local reroute
+PASS isolated browser saved the selected 366 m detour and uncertainty
 PASS 390 David Geffen Hall lobby About 210 m · 2 crossings → About 366 m · 5 crossings axe, local reroute
 PASS 320 Poster House About 718 m · 5 crossings → No matching path in this map axe, local reroute
 
@@ -116,23 +125,23 @@ PASS endpoint warning, stop, permission denial, no sampled coordinates in page r
 
 community
 PASS explicit confirmation, cancel, single warning, duplicate rejected
-PASS third browser rerouted 174 to 223 m in 285 ms including confirmation UI, axe and mobile
+PASS third browser rerouted 174 to 223 m in 250 ms including confirmation UI, axe and mobile
 PASS active GPS route 158 → 208 → 158 m via isolated reports without moving the device
 PASS conflicting observation retained warning, two clear reports removed it, no new partner reads, isolated board empty
 
 keyboard
 PASS keyboard only at 320px with reduced motion, cancel before reads, consent, Escape, private detour, save and two evidence reads
 
-convo
+conversation
 PASS decline, no partner traffic
 PASS Beacon, EL239, verified entrance and hosted review
 PASS reversed direction EL240 and retained door without extra reads, mobile layout
 PASS partner failure, no reused entrance, original trip unchanged
 
 hosted
-200 @cf/meta/llama-3.1-8b-instruct-fp8-fast entrance entrance 527 ms
-200 @cf/meta/llama-3.1-8b-instruct-fp8-fast elevator elevator 256 ms
-200 @cf/meta/llama-3.1-8b-instruct-fp8-fast buffer buffer 325 ms
-200 @cf/meta/llama-3.1-8b-instruct-fp8-fast uncertainty uncertainty 424 ms
-200 @cf/meta/llama-3.1-8b-instruct-fp8-fast summary summary 356 ms
-200 @cf/meta/llama-3.1-8b-instruct-fp8-fast unsupported unsupported 237 ms
+200 @cf/meta/llama-3.1-8b-instruct-fp8-fast entrance entrance 767 ms
+200 @cf/meta/llama-3.1-8b-instruct-fp8-fast elevator elevator 2142 ms
+200 @cf/meta/llama-3.1-8b-instruct-fp8-fast buffer buffer 268 ms
+200 @cf/meta/llama-3.1-8b-instruct-fp8-fast uncertainty uncertainty 278 ms
+200 @cf/meta/llama-3.1-8b-instruct-fp8-fast summary summary 275 ms
+200 @cf/meta/llama-3.1-8b-instruct-fp8-fast unsupported unsupported 294 ms

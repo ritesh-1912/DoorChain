@@ -10,6 +10,8 @@
 - Before the 11 January 2027 deadline at 16:00 UTC, verify the entrant details, permissions, credits and final project fields against the rules. Confirm any Otari disclosures if applicable.
 - Keep all three sites freely accessible through the end of judging on 19 January 2027 at 01:00 UTC. Recheck the public links and hosted allowance before judging.
 
+The [latest release](VERIFICATION.md#release-checks) passed 110 project tests and 18 upstream tests. All 281 deployed files matched the build. The release adds a regression check for malformed elevator outage dates. The planner withholds a map when it cannot interpret the dates.
+
 ## Stage 1
 
 All three public origins passed the official file and browser checks with the versioned Cognizant runtime. Each serves its manifest, network JSON, reference runtime and interactive page. The planner requests approval before cross-origin evidence reads. Chrome exercised all eight production recovery reads across the two peers. The checker skipped its real Otari request because no key was supplied. That integration remains unverified.

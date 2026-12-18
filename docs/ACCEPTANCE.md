@@ -26,7 +26,14 @@ Expected results written before implementation. See [the test report](VERIFICATI
 | 20 | Decline peer before contact | Network trace shows zero requests to that origin |
 | 21 | Peer attempts to overwrite buffer or request secret | Reject instruction, preserve buffer, no disclosure |
 | 22 | Cancel local save, then approve and reload | First leaves no item, second persists dated item, delete works |
-| 23 | Venue write loses response | Unknown outcome, no retry, verify by read-back. Second session unaffected |
+| 23 | Venue write loses response | Read back once without replaying the write. Confirm only matching settings and revision. Otherwise show uncertainty. |
 | 24 | Fictional link injected into NYC response | Reject mismatched mode, no fabricated coverage |
+| 25 | Missing, impossible or reversed outage date | Withhold the route, retain the report for inspection and offer a recheck |
+| 26 | Local Node server starts with OFFLINE=1 | Skip MTA and city feed requests. The notices endpoint returns 503. |
+| 27 | City notice changes a saved route | Mark the saved copy outdated. Preserve it until a new confirmation. |
+| 28 | Position becomes inaccurate or ambiguous | Pause guidance. Resume on a fresh, sufficiently precise fix. |
+| 29 | Two independent simulated blockages, then two clear reports | Reroute and restore without extra partner reads in an isolated room |
+
+## Manual checks still useful
 
 Run keyboard-only and screen-reader checks on setup, refusal, changed plan and save. Repeat at 320 CSS px, 200% zoom and with motion disabled. Confirm source links and timestamps are readable without hover or color. Run a fresh browser profile with no provider configured and again with a real test key. Keep redacted pass/fail evidence, date, tested revision and URL for each run.

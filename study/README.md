@@ -1,5 +1,7 @@
 # Does a joined check help visitors find the right door?
 
+For current software measurements, use the [twelve-case release run](../docs/checks/coverage.txt). The older results below apply only to the original scope.
+
 Archived local tool only. Run `LOCAL_STUDY=1 npm run dev` and open http://127.0.0.1:4310/study.html. Production builds exclude this page.
 
 ## Evidence today

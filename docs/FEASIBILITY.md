@@ -1,6 +1,8 @@
 # Data feasibility • 16 December 2026
 
-**Proceed with a bounded pilot.** Doorchain can find a specific conflict between a platform and an entrance. It cannot certify the entire journey from these sources. The real pilot ends at the correct public entrance. Indoor timing and alternate departures belong to the separate fictional exercise.
+Historical source investigation. The [current coverage table](../README.md#nyc-coverage) and [data notes](../data/README.md) supersede the initial pilot scope.
+
+**Proceed with a bounded pilot.** Doorchain can find a specific conflict between a platform and an entrance. It cannot certify the entire journey from these sources. The pilot identifies a listed entrance. Street geometry ends at a mapped approach, leaving an unverified gap. Indoor timing and alternate departures belong to the separate fictional exercise.
 
 ## What was tested
 
@@ -30,4 +32,4 @@ At 10:30 PM on Jan 6 the sampled schedule flags a conflict for an uptown arrival
 
 ## Decision gates
 
-Data availability passed for a dated station and venue comparison. Production reliability, live time interpretation, accessible street continuity, peer transport and user benefit remain unverified. If a feed is unavailable, retain source links and give the specific missing fact. If redistribution clearance remains unresolved, disable the affected data integration and keep the independently authored exercise available. Never silently substitute fictional evidence.
+Data availability passed for a dated station and venue comparison. At the time of this investigation, peer transport had not been verified. [Later production checks](VERIFICATION.md) exercised all three sites. Exact outage timing, continuous physical access and user benefit remain unproven. If a feed is unavailable, retain source links and give the specific missing fact. If redistribution clearance remains unresolved, disable the affected data integration and keep the independently authored exercise available. Never silently substitute fictional evidence.

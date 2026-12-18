@@ -1,5 +1,7 @@
 # Community reports
 
+The public planner accepts confirmed first-hand observations. The local Node server supports writes only in isolated rehearsal rooms. Use [the production checks](VERIFICATION.md#community-reporting) to inspect results without making a report.
+
 After approving both agents, open a crossing or path segment under the street route. Check the mapped location. **Avoid** affects only your trip. Share a blockage only if you can see it yourself. Review the confirmation before sharing. Cancel leaves the board unchanged.
 
 Under **Community reports**, use the map link to check the section, then report what you see. You can withdraw your own observation from the same browser while its identifier is available. Never enter a work zone to verify a report.

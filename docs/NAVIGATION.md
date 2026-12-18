@@ -1,5 +1,7 @@
 # GPS guidance
 
+The elevator and entrance are checked when you approve the trip. City notices and community reports refresh separately. Use **Recheck** to refresh elevator evidence before leaving.
+
 [Open the planner](https://doorchain-planner.doorchain-1912.workers.dev/) · [Mobile example](screens/navigation.png) · [Production evidence](VERIFICATION.md#gps-guidance)
 
 Choose a supported trip for **today in New York**, approve the elevator and entrance checks and find **Street route**. Outdoors near the mapped route, select **Start GPS guidance** and allow location access. The station overview remains available below the guidance panel. **Stop navigation** ends location updates. Hiding the page stops guidance too. Start again when ready.

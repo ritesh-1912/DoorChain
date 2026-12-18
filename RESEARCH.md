@@ -1,5 +1,7 @@
 # What previous winners teach us
 
+This is the historical idea comparison. See the [release plan](PLAN.md) for what shipped and the [verification report](docs/VERIFICATION.md) for measured results.
+
 Research date December 16, 2026. These are comparable contests, with different panels. The results and project descriptions below come from organizers. The design lessons are our interpretation, not private judging feedback.
 
 | Confirmed result | What the team accomplished | Lesson for our entry |

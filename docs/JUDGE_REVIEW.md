@@ -1,5 +1,7 @@
 # Judge walkthrough • baseline fa97f53
 
+This is an earlier design critique. Use the [current walkthrough](JUDGE_GUIDE.md) and [release audit](FINAL_AUDIT.md) when evaluating the deployed sites.
+
 Internal review using the four equally weighted [challenge criteria](https://cognizant-agenticweb.devpost.com/rules). This is a product critique, not a prediction or official score.
 
 | Criterion | What a reviewer can verify | Where points are at risk | Next test |

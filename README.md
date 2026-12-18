@@ -1,12 +1,33 @@
 # Doorchain
 
-[Judge walkthrough](docs/JUDGE_GUIDE.md) · [Release evidence](docs/VERIFICATION.md) · [Reusable connection evaluator](sdk/README.md)
+**Can I still make the show if the accessible entrance closes early?** Doorchain checks the connection from a subway platform to a venue, shows which parts remain uncertain and asks for a different arrival when a door cutoff makes the original plan fail.
 
-[Planner](https://doorchain-planner.doorchain-1912.workers.dev/) · [Venue](https://doorchain-venue.doorchain-1912.workers.dev/) · [Transit](https://doorchain-transit.doorchain-1912.workers.dev/)
+[Open the planner](https://doorchain-planner.doorchain-1912.workers.dev/) · [Transit site](https://doorchain-transit.doorchain-1912.workers.dev/) · [Venue site](https://doorchain-venue.doorchain-1912.workers.dev/)
 
-Check the connection between a subway platform and one of six destinations at four New York cultural venues. Doorchain pairs direction-specific elevator reports with venue guidance, highlights missing street evidence and drafts a question for staff. It is an independent planning prototype. No NYC route is certified as step-free.
+[Judge walkthrough](docs/JUDGE_GUIDE.md) · [Release checks](docs/VERIFICATION.md) · [Architecture](docs/ARCHITECTURE.md) · [Reusable evaluator](sdk/README.md)
+
+## Start here
+
+| What you want to see | First action | What to look for |
+| --- | --- | --- |
+| Three websites renegotiate a timed trip | Choose **Try a door closing early** | A change on the venue site leads to an earlier arrival offer. |
+| A real NYC evidence check | Choose **Try Uptown to Beacon Theatre** | Look for EL239, the Broadway entrance and the crossing evidence. |
+| The effect of incomplete curb data | Enter **Uptown to Poster House in 40 minutes** | Requiring curb evidence can leave no matching route. |
+| How the software works | [Run locally](#run-locally) or [inspect the SDK](sdk/README.md) | Repeat the timing example without a model key. |
+
+The structured planner works without an account or API key. The New York pilot covers four stations and six destinations. Live records can change. The practice theatre and timetable are fictional. Doorchain cannot certify step-free access, guarantee elevator operation or book a trip.
 
 ![Doorchain planner with the NYC form and practice shortcut](docs/screens/planner.png)
+
+## Try a disruption
+
+Choose **Try a door closing early**. This starts a fresh fictional theatre session. Approve both sites. The 18:40 arrival originally reaches the room at 18:50. Open **Edit venue policy**, review the suggested 18:45 cutoff and confirm. Return to the planner and recheck.
+
+The east entrance is now two minutes out of reach. The west path leaves four minutes when you asked for five. Doorchain calculates that you need to reach the platform by 18:39. Only then does it ask the transit site for another option. The 18:30 offer is checked against a fresh venue revision before it appears. You can accept or keep the original time.
+
+[See the mobile offer](docs/screens/offer.png) · [Judge walkthrough](docs/JUDGE_GUIDE.md) · [Verification and limitations](docs/VERIFICATION.md)
+
+Open the coordination details to inspect the steps. Change the buffer from five to four minutes to see why West becomes possible. This preview runs locally on the last checked evidence. Applying a different buffer requires a new check. The optional model can call the same calculation through website_compare_buffer. Form actions and route decisions remain deterministic.
 
 ## Reroute around a disruption
 
@@ -47,7 +68,7 @@ The [English interpreter](src/request.ts) runs locally using the six-destination
 
 Choose **Try Uptown to Beacon Theatre** to preview an upcoming trip, or pick your own destination and direction. Doorchain suggests a New York arrival at least 30 minutes ahead, rounded up to the next quarter hour. Change it to match your plans. This is a planning time, not a train prediction.
 
-Review the station, entrance request and time before approving the sites. For Beacon Theatre heading uptown, look for EL239 and 2124 Broadway. If a source fails, use **Recheck** next to the message. Your selections stay in place and you choose which sites to contact again.
+Review the station, entrance request and time before approving the sites. For Beacon Theatre heading uptown, look for EL239 and 2124 Broadway. If a selected elevator has a missing, impossible or reversed outage date range, the planner withholds the route and asks you to verify the dates. If a source fails, use **Recheck** next to the message. Your selections stay in place and you choose which sites to contact again.
 
 ## Follow the live exchange
 
@@ -86,16 +107,6 @@ No account or key is needed for this feature. Cloudflare Workers AI classifies t
 
 [Judging audit](docs/FINAL_AUDIT.md) · [Reusable connection evaluator](sdk/README.md)
 
-## Try a disruption
-
-Choose **Try a door closing early**. This starts a fresh fictional theatre session. Approve both sites. The 18:40 arrival originally reaches the room at 18:50. Open **Edit venue policy**, review the suggested 18:45 cutoff and confirm. Return to the planner and recheck.
-
-The east entrance is now two minutes out of reach. The west path leaves four minutes when you asked for five. Doorchain calculates that you need to reach the platform by 18:39. Only then does it ask the transit site for another option. The 18:30 offer is checked against a fresh venue revision before it appears. You can accept or keep the original time.
-
-[See the mobile offer](docs/screens/offer.png) · [Judge walkthrough](docs/JUDGE_GUIDE.md) · [Verification and limitations](docs/VERIFICATION.md)
-
-Open the coordination details to inspect the steps. Change the buffer from five to four minutes to see why West becomes possible. This preview runs locally on the last checked evidence. Applying a different buffer requires a new check. The optional model can call the same calculation through website_compare_buffer. Form actions and route decisions remain deterministic.
-
 ## Recover without guessing
 
 The practice venue reads back the policy revision and settings even if the edit response is lost. It never resends the edit automatically. If the read also fails, **Check latest settings** is a read-only recovery action. On the planner, a changed summary flags a saved copy as outdated. Replacing that copy requires a fresh confirmation.
@@ -109,7 +120,7 @@ npm ci
 npm run dev
 ```
 
-Open [the planner](http://127.0.0.1:4310), [venue](http://127.0.0.1:4311) or [transit](http://127.0.0.1:4312). Use the exact origins. Each site has its own browser network, agent manifest, action registry and UI. The local command builds once. Restart after source changes. The transit feed can take a few seconds to populate. Set OFFLINE=1 to skip external data fetching.
+Open [the planner](http://127.0.0.1:4310), [venue](http://127.0.0.1:4311) or [transit](http://127.0.0.1:4312). Use the exact origins. Each site has its own browser network, agent manifest, action registry and UI. The local command builds once. Restart after source changes. The transit feed can take a few seconds to populate. For a local practice run, use `OFFLINE=1 npm run dev`. This disables the Node server’s MTA downloads and city notices. It does not block user-initiated links or external model requests. Public community writes, WebSocket delivery and Workers AI require the Cloudflare deployment.
 
 1. Select a direction and space. Approve the sources you want to check. The form uses Cognizant’s ActionBridgeClient to read structured evidence across origins. No LLM interprets the timing constraints.
 2. Try **Practice** at 18:40 with zero buffer. Open the independent venue editor, confirm the 18:45 east cutoff and recheck in the original tab. West arrives at 18:56. Set the buffer to five minutes to see the earlier offer. Select it and approve the recheck to reach Studio A at 18:40.
@@ -119,6 +130,8 @@ Open [the planner](http://127.0.0.1:4310), [venue](http://127.0.0.1:4311) or [tr
 
 ## Verification commands
 
+[The release report](docs/VERIFICATION.md#release-checks) lists the exact production commands and the evidence they cover. Run browser suites sequentially to avoid resource contention. Use only the isolated room test for simulated reports.
+
 - Run `npm run check` and `npm test` for type, rule and server tests.
 - With sites running, run `npm run browser` for Chrome and axe tests. Run `npm run model` with local Ollama as configured below to query the running venue.
 - With a checkout of [agentic-web](https://github.com/cognizant-ai-labs/agentic-web), run `AGENTIC_WEB=/path/to/agentic-web npm run conformance`. This checks the origins from the last build. Keep provider secrets out of the repository.
@@ -126,17 +139,18 @@ Open [the planner](http://127.0.0.1:4310), [venue](http://127.0.0.1:4311) or [tr
 
 ## Cloudflare Workers deployment
 
-The three public sites use the same build. Each origin serves its own network and browser runtime. The venue uses a SQLite-backed Durable Object for anonymous practice edits with a one-hour session lifetime. The transit Worker fetches MTA inventory and outages on demand and caches validated results for 60 seconds. A failed refresh shows missing evidence. Each site follows the system theme until you select light or dark mode on that origin.
+The three public sites use the same build with different manifests and entry points. The planner uses Workers AI for optional questions and a SQLite-backed Durable Object for expiring community reports. Each origin serves its own network and browser runtime. The venue uses a SQLite-backed Durable Object for anonymous practice edits with a one-hour session lifetime. The transit Worker fetches MTA inventory and outages on demand and caches validated results for 60 seconds. A failed refresh shows missing evidence. Each site follows the system theme until you select light or dark mode on that origin.
 
 After installing dependencies, use the following commands to verify the live sites. The cloud build writes to `dist/public` independently of localhost. The browser tests create isolated practice sessions.
 
 ```sh
 npm run cloud
+node tests/published.mjs
 npm run verify:cloud
 AGENTIC_WEB=/path/to/agentic-web npm run conformance:cloud
 ```
 
-To publish from the authorized account, build first with `npm run cloud`, then deploy the peers before the planner. For a fork, change the Workers subdomain in scripts/cloud.mjs and the transit cache URL in cloud/worker.js.
+To publish from the authorized account, build first with `npm run cloud`, then deploy the peers before the planner. For a fork, review the origins in `scripts/cloud.mjs`, the cache keys in `cloud/worker.js`, the verification allowlist in `tests/published.mjs` and the account-specific bindings. The public file comparison targets the deployed build. Run it after deploying any changed assets.
 
 ```sh
 for role in venue transit planner; do
@@ -147,6 +161,8 @@ done
 [Dark mode preview](docs/screens/dark.png) · [Public verification](docs/VERIFICATION.md)
 
 ## Alternative Node deployment
+
+This option runs the core checks and practice editor. It lacks the Worker bindings for hosted comparisons and shared public observations. Use Cloudflare for the full public experience.
 
 Use three independent HTTPS origins with the same build, each serving its own files at the root. Every build needs the same PLANNER_ORIGIN, VENUE_ORIGIN and TRANSIT_ORIGIN. For example, replace these example hosts with actual domains before building.
 
@@ -161,7 +177,7 @@ Keep MTA_ZONE_CONFIRMED unset until the provider time zone has been verified. Th
 
 ## Browser interoperability check
 
-Install Node 22+ and Google Chrome. Run `npm ci` and `npm run bridge` with ports 4310–4312 free. This builds three networks with the reference builder. Playwright drives a fresh Chrome profile and Cognizant's scripted model router. Only the model and test evidence endpoint are fixtures. The manifests, browser runtime, consent card, independent origins, action frame and tool calls are real. The check fails on pre-consent venue traffic, any venue contact after denial, missing bridge execution or failure to return changed evidence.
+Use Node 24 and Google Chrome. Run `npm ci` and `npm run bridge` with ports 4310–4312 free. This builds three networks with the reference builder. Playwright drives a fresh Chrome profile and Cognizant's scripted model router. Only the model and test evidence endpoint are fixtures. The manifests, browser runtime, consent card, independent origins, action frame and tool calls are real. The check fails on pre-consent venue traffic, any venue contact after denial, missing bridge execution or failure to return changed evidence.
 
 For a separate local inference check run `OLLAMA_HOST=127.0.0.1:11479 OLLAMA_ORIGINS=http://127.0.0.1:4310 ollama serve` with mistral:latest installed, then `LOCAL_MODEL=1 npm run bridge`. Model tool selection can vary. Never commit keys.
 

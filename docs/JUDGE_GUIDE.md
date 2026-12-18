@@ -1,5 +1,7 @@
 # Doorchain
 
+**Short route through the demo.** Start with **Try a door closing early** to see the earlier arrival offer. Then check Beacon Theatre to see real records and unresolved crossings. [Release evidence](VERIFICATION.md) · [Run the one-minute SDK example](../sdk/README.md)
+
 **A working elevator and an accessible entrance can still leave a gap. Doorchain checks what connects them.**
 
 [Open the planner](https://doorchain-planner.doorchain-1912.workers.dev/) · [Visit the transit agent](https://doorchain-transit.doorchain-1912.workers.dev/) · [Visit the venue agent](https://doorchain-venue.doorchain-1912.workers.dev/)

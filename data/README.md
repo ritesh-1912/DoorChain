@@ -1,5 +1,7 @@
 # Street routing data · 17 December 2026
 
+For station and destination pairings see [NYC coverage](../README.md#nyc-coverage). The [navigation guide](../docs/NAVIGATION.md) explains how a position is matched to these paths.
+
 [streets.json](streets.json) is a derived database © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under the [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/). The repository software license does not replace this data license. Other sources include [MTA entrance locations, 2024](https://data.ny.gov/Transportation/i9wp-a4ja) and [NYC DOT pedestrian ramp surveys](https://data.cityofnewyork.us/Transportation/ufzp-rrqu). These are independent calculations. No agency endorsement or current inspection is implied.
 
 ## Rebuild

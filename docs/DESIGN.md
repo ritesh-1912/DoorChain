@@ -1,27 +1,27 @@
-# Doorchain interface • design handoff v1
+# Doorchain interface
 
-[Full-size board](DOORCHAIN.svg) · [Preview](DOORCHAIN.png)
+[Planner](https://doorchain-planner.doorchain-1912.workers.dev/) · [Keyboard walkthrough](../tests/keyboard.mjs) · [Acceptance cases](ACCEPTANCE.md)
 
-The left frame shows an NYC evidence check from the December sample. The right frame shows the independent practice experience. Both layouts support both modes. The board is static.
+The interface separates a real New York evidence check from a fictional theatre negotiation. The visitor controls the trip, each partner lookup and any change to a saved summary.
 
-## Screen flow
+## From request to decision
 
-| Screen | Content order | Primary action and behavior |
+| Screen | What the visitor can do | Evidence |
 | --- | --- | --- |
-| Start | “Which entrance do you need?” NYC check selected, practice clearly separate. Station, direction, destination, date and local time. Plain text request with model settings alongside. | “Check my trip” reviews parsed fields, highlights missing answers and opens permission review. |
-| Model settings | Current provider, permitted router address, model, masked key, storage choice, clear profile, connection status. | Test only on request. Give an actionable error and keep manual controls available. |
-| Permission review | One row per origin, purpose, exact fields, allow or skip. Explain partial results. | “Check selected sources” contacts only approved sites. Cancel returns focus to the initiating control. |
-| Checking | Platform and venue rows resolve independently. Keep trip editable. | “Stop checking” preserves received facts. Ignore stale responses after editing. |
-| NYC result | Trip summary, main conflict or unknown, ordered connections, editable question, sources and fetch time, lag disclosure. | “Copy question” confirms locally. “Edit trip” preserves previous selections. No route approval button. |
-| Evidence | Separate agency listings, venue facts and computed conclusions. Include observed versus fetched dates, source links, affected direction and missing details. | “Recheck” preserves constraints and announces exactly what changed. |
-| Practice | Persistent practice label, target and buffer, link to fictional venue editor, before/after decision. | “Use earlier arrival” applies only the proposed time. “Keep original time” retains the failed constraint and explains it. |
-| Venue editor | Fictional venue, last entry, ramp evidence, session expiry and revision. Separate origin. | Preview old and new values, confirm, verify revision and return to planner for recheck. |
-| Save | Destination, scenario label, assumptions, timestamp and local storage preview. | Confirm, cancel or delete. Expired plans prompt a recheck. No booked or reserved state. |
+| Start | Describe a destination and time, fill the form, or choose a shortcut. Clarify missing direction or compare both platforms. | [Planner](screens/planner.png) · [Dark theme](screens/dark.png) |
+| Review | Inspect each site and its requested fields. Skip a site or cancel without starting a lookup. The form retains the selections. | [Consent checks](checks/quick.txt) |
+| Checking | Watch each partner respond. Stop a pending check. Review completed events without extra partner requests. | [Exchange](screens/exchange.png) |
+| NYC result | Read the elevator and entrance records, inspect unknowns and copy a question for staff. Change direction without repeating an approved comparison. | [Comparison](screens/platforms.png) |
+| Street route | Check crossings, apply a curb requirement or privately avoid a segment. A disconnected path has no route line. | [Street map](screens/street.png) · [Detour](screens/detour.png) |
+| Community | Review the selected section before sharing. Dismissal cancels the report. The public board and the private avoid action are separate. | [Isolated rehearsal](screens/community.png) |
+| GPS | Start a foreground watch, read current and next cues, and stop. Ambiguous locations pause guidance. The last cue describes the mapped approach. | [Simulated position](screens/navigation.png) |
+| Practice | Open the venue editor, confirm an edit and recheck. Compare the offer with the original buffer before applying it. | [Offer](screens/offer.png) |
+| Saved | Review the exact text before saving locally. A changed result flags the earlier copy. Replace or delete it only after confirmation. | [Recovery checks](checks/release.txt) |
 
-## Visual and interaction rules
+## Presentation and accessibility
 
-Use the double arch mark and restrained transit signage. Warm canvas #F8F9F5, ink #112F32, primary #006C60, uncertainty #864000 on #FFEACB, confirmed conflict #8B2535 on #FFE8ED. Georgia headings and system sans body. Default 18 px body, 16 px minimum supporting copy, 1.5 line height. Reserve amber for uncertainty or a constraint under review. Always include text and a symbol.
+The [stylesheet](../src/style.css) defines system light and dark themes with per-origin overrides. A north-up diagram accompanies text descriptions of each crossing and any remaining endpoint gap. Live status regions announce changed checks and turn cues. Color alone cannot communicate an exclusion.
 
-At 960 px and above, use a centered 1120 px maximum content width, summary across both columns, ordered connections left and actions right. From 320 to 959 px, stack summary, urgent action, connections and sources. Keep controls at least 48 px tall. No map required. Maintain the distinction between observed equipment status and the computed decision in both layouts.
+The release checks include reduced-motion keyboard interaction at 320 CSS pixels, mobile and desktop layouts, and selected axe rules. These checks do not establish WCAG compliance. Independent screen reader and zoom evaluation remain open.
 
-Target WCAG 2.2 AA. Include skip navigation, native labeled fields, fieldset legends, an ordered list of connections, visible high-contrast focus, keyboard-operable dialogs, reduced motion, zoom reflow and polite status announcements. Move focus to the result heading on explicit submit only. Announce a single change summary on refresh. Test VoiceOver with Safari and keyboard navigation in Chromium. Never infer approval from dismissal or a timeout.
+The original [design board](DOORCHAIN.svg) and [preview](DOORCHAIN.png) document the first Lincoln Center concept. Use the screenshots above for the implemented flows.

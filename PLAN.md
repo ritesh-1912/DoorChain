@@ -1,33 +1,27 @@
-# Doorchain • approved concept, design baseline v1
+# Doorchain release plan
 
-[Data feasibility](docs/FEASIBILITY.md) · [PRD](docs/PRD.md) · [Architecture](docs/ARCHITECTURE.md) · [UI design](docs/DESIGN.md) · [Design board](docs/DOORCHAIN.svg) · [24 acceptance tests](docs/ACCEPTANCE.md) · [Research](RESEARCH.md)
+[Open the planner](https://doorchain-planner.doorchain-1912.workers.dev/) · [Walkthrough](docs/JUDGE_GUIDE.md) · [Release evidence](docs/VERIFICATION.md)
 
-**Decision on 16 December 2026** — proceed with the scoped NYC access check and a separately labeled rehearsal of a complete journey. The local implementation and three browser checks passed on Dec 17. See [verification results](docs/VERIFICATION.md). Public hosting, user studies, public checks and submission remain pending.
+Doorchain helps a visitor check the connection from a platform to a venue entrance. The original December 16 feasibility study covered Lincoln Center. The pilot now covers four stations, six destinations and both train directions. A separate fictional theatre makes the negotiation repeatable without changing a real venue’s policy.
 
-## Delivery sequence
+## What shipped
 
-| Target | Exit condition |
+| Capability | How to check it |
 | --- | --- |
-| Dec 17 | Prove consented source-ID round trip between separate origins, verify provider time interpretation and usage permissions. If time remains ambiguous, show listed times only. |
-| Dec 18 | Three public sites pass initial full checks, real model makes a grounded read. |
-| Dec 19 | Route evaluator, source storage and independent expected-answer fixtures work. |
-| Dec 20 | Venue change, recheck, alternative offer and approved save work in isolated sessions. |
-| Dec 21 | NYC evidence view, mobile, keyboard and screen-reader flows complete. |
-| Dec 22 | Run user comparisons and second venue integration. Resolve failures. |
-| Dec 23 | Release candidate if the gates below pass. Remaining contest time is for verification and fixes. |
+| Three independent web origins and browser consent | [Architecture and trust boundaries](docs/ARCHITECTURE.md) |
+| English trip input, platform comparison and source evidence | [Product requirements](docs/PRD.md) and [interface](docs/DESIGN.md) |
+| Earlier arrival offer, fresh venue confirmation and interrupted edit recovery | [Acceptance cases](docs/ACCEPTANCE.md) |
+| Curb-aware routing and city disruptions | [Data coverage and attribution](data/README.md) |
+| Cross-browser reports and GPS turn cues | [Community rules](docs/COMMUNITY.md) and [navigation limits](docs/NAVIGATION.md) |
+| A reusable timing evaluator | [Run the two-buffer example](sdk/README.md) |
 
-## Compliance and evidence
+## Release and maintenance
 
-[Official rules](https://cognizant-agenticweb.devpost.com/rules) govern. [Organizer guidance](https://cognizant-agenticweb.devpost.com/updates) · [Resources](https://cognizant-agenticweb.devpost.com/resources) · [Contest-start spec 0.2](https://github.com/cognizant-ai-labs/agentic-web/blob/e4a8727d5c6807233b8976f28494bbdac7bc1c6e/docs/worldwide_agentic_web_mvp_spec.md) · [Current checker](https://github.com/cognizant-ai-labs/agentic-web/blob/main/conformance/README.md)
+1. Verify a clean build, the consent bridge, published files and Stage 1 checks for each origin. [Verification instructions](docs/VERIFICATION.md) include the limits of scripted checks.
+2. Recheck all twelve direction and destination combinations after changes to the catalog or street graph. Investigate changed source records before changing expected results.
+3. Keep all three sites accessible through judging. Monitor deployment health and hosted inference availability. Use the key-free practice flow if live records are unavailable.
+4. Keep the [project story](docs/PROJECT_STORY.md), [judging review](docs/FINAL_AUDIT.md) and public screenshots consistent with the deployed build. Keep account details and event form answers private.
 
-- [ ] Verify entrant eligibility, team representative if applicable, registration, prize category, original work, rights and permitted third-party use. Maintain attribution and license inventory. Publish original source and library with compatible licenses. Do not imply provider affiliation.
-- [ ] Public HTTPS planner URL and testable peer sites, standard web technologies, public JSON network, browser runtime and interactive interface with genuine site actions. Match all product claims to tested behavior.
-- [ ] Run node conformance/check_site.mjs https://YOUR-SITE/ from the official checkout on all three URLs with Node 22+ and Chromium. Save results, timestamp, revision and warnings. Require full browser and file checks. No files-only sign-off.
-- [ ] Verify S1–S2 address and HTTPS, M1–M5 manifest, CORS, networks, router and peer policy, L1 discovery links, N1–N12 network retrieval, schema, front agent, instructions, tool references, partners, grounded actions, private fields and bundle rules, F1 secrets and R1 runtime diagnostics.
-- [ ] Verify P1–P6 browser execution, real provider response, successful local tool action, refusal before writes, peer consent and credential isolation. Run a real-key check separately if skipped. Review checker updates and test another current browser before release.
-- [ ] Complete all 24 tests, keyboard and assistive technology review. Keep site free to access and test without a project paywall or account through Jan 19, 2027 at 06:30 IST. Support visitor model choice and credentials per organizer guidance.
-- [ ] Prepare accurate English description, public URL, screenshots, testing instructions and community package link. For Otari use, include account email and feedback in the appropriate form fields only. Reconcile the full official form and entrant-managed materials before submitting by Jan 11, 2027 at 21:30 IST.
+Field verification of the final approach, independent assistive technology testing and provider time semantics remain open. Software tests cannot establish physical access or real-world travel outcomes.
 
-## Equal-weight judging evidence
-
-Technical implementation comes first in a tie. Show the actual cross-origin call and the changed venue revision. For design, demonstrate keyboard completion and readable failure states. For impact, report measured comparison results and an independently reusable package. For originality, demonstrate why two independently maintained sources can each look acceptable while their connection fails.
+[Initial feasibility study](docs/FEASIBILITY.md) · [Earlier project research](RESEARCH.md)

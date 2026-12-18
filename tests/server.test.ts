@@ -1,4 +1,4 @@
-import { it, expect } from "vitest";
+import { it, expect, vi } from "vitest";
 import { api } from "../server/api.ts";
 import { parseFeeds } from "../server/data.ts";
 import { createServer } from "node:http";
@@ -46,4 +46,35 @@ it("maps records by exact direction and fails on station drift", () => {
   const list = [item, { ...item, equipmentno: "EL238" }];
   expect(parseFeeds(JSON.stringify(list), "[]")("uptown").id).toBe("EL237");
   expect(() => parseFeeds(JSON.stringify(list), "[]")("downtown")).toThrow();
+});
+
+it("OFFLINE prevents both city and MTA requests on Node", async () => {
+  const network = vi.fn().mockRejectedValue(new Error("unexpected request"));
+  vi.stubGlobal("fetch", network);
+  vi.stubEnv("OFFLINE", "1");
+  const server = createServer();
+  try {
+    api("transit", "http://127.0.0.1");
+    const planner = api("planner", "http://127.0.0.1");
+    server.on(
+      "request",
+      (req, res) =>
+        void planner(req, res, new URL(req.url!, "http://localhost")),
+    );
+    await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
+    const { port } = server.address() as { port: number };
+    const { get } = await import("node:http");
+    const status = await new Promise<number | undefined>((resolve, reject) => {
+      get("http://127.0.0.1:" + port + "/api/works", (res) => {
+        res.resume();
+        resolve(res.statusCode);
+      }).on("error", reject);
+    });
+    expect(network).not.toHaveBeenCalled();
+    expect(status).toBe(503);
+  } finally {
+    server.close();
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  }
 });

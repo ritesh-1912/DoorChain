@@ -115,3 +115,16 @@ it("offers a review date only outside all printed intervals, within seven days",
   }
   expect(test({ failed: true }).compareDate).toBeUndefined();
 });
+
+it.each(["bad date", "02/30/2027", "01/05/2027"])(
+  "withholds a usable lift result for an invalid outage end %s",
+  (end) => {
+    const result = test({
+      timeVerified: false,
+      reports: [{ ...event, estimatedreturntoservice: end }],
+    });
+    expect(result.stale).toBe(true);
+    expect(result.compareDate).toBeUndefined();
+    expect(result.reports).toHaveLength(1);
+  },
+);

@@ -74,11 +74,31 @@ export function assess(
     record.reports.some((r) => r.equipment !== record.id)
   )
     throw Error("Equipment mapping conflict");
-  const stale =
-    record.failed || record.revision > now || now - record.revision > 120000;
   const reports = [
     ...new Map(record.reports.map((r) => [JSON.stringify(r), r])).values(),
   ];
+  // Compare the printed calendar dates only. A date hit is not an outage
+  // prediction, even if the selected time appears to overlap.
+  const day = time.toISODate()!;
+  const printed = (s: string) =>
+    DateTime.fromFormat(s.slice(0, 10), "MM/dd/yyyy", {
+      zone: "UTC",
+      locale: "en-US",
+    }).toISODate();
+  const ranges = reports.map((r) => ({
+    r,
+    start: printed(r.outagedate),
+    end: printed(r.estimatedreturntoservice),
+  }));
+  // Unknown calendar ranges must never be interpreted as a clear day.
+  const invalidDates = ranges.some(
+    ({ start, end }) => !start || !end || start > end,
+  );
+  const stale =
+    invalidDates ||
+    record.failed ||
+    record.revision > now ||
+    now - record.revision > 120000;
   const parse = (s: string) =>
     DateTime.fromFormat(s, "MM/dd/yyyy hh:mm:ss a", { zone, locale: "en-US" });
   const matches = reports.filter((r) => {
@@ -95,29 +115,13 @@ export function assess(
       time < end
     );
   });
-  // Compare the printed calendar dates only. A date hit is not an outage
-  // prediction, even if the selected time appears to overlap.
-  const day = time.toISODate()!;
-  const printed = (s: string) =>
-    DateTime.fromFormat(s.slice(0, 10), "MM/dd/yyyy", {
-      zone: "UTC",
-      locale: "en-US",
-    }).toISODate();
-  const ranges = reports.map((r) => ({
-    r,
-    start: printed(r.outagedate),
-    end: printed(r.estimatedreturntoservice),
-  }));
   const listed = (date: string) =>
     ranges
       .filter(({ start, end }) => start && end && start <= date && date <= end)
       .map((x) => x.r);
   const listedDates = stale ? [] : listed(day);
   let compareDate: string | undefined;
-  if (
-    listedDates.length &&
-    ranges.every(({ start, end }) => start && end && start <= end)
-  ) {
+  if (listedDates.length) {
     for (let i = 1; i <= 7; i++) {
       const candidate = time.plus({ days: i }).toISODate()!;
       if (listed(candidate).length) continue;
@@ -130,7 +134,15 @@ export function assess(
       break;
     }
   }
-  return { ...record, stale, reports, matches, listedDates, compareDate };
+  return {
+    ...record,
+    stale,
+    invalidDates,
+    reports,
+    matches,
+    listedDates,
+    compareDate,
+  };
 }
 export function plan(
   raw: unknown,

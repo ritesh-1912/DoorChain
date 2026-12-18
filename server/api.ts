@@ -38,6 +38,20 @@ export function api(role: string, origin: string) {
   setInterval(purge, 60000).unref();
   const handle = handler(role, origin, db, reports);
   return async (req: IncomingMessage, res: ServerResponse, url: URL) => {
+    if (
+      role === "planner" &&
+      process.env.OFFLINE &&
+      url.pathname === "/api/works"
+    ) {
+      res.writeHead(503, {
+        "Cache-Control": "no-store",
+        "Content-Type": "application/json",
+      });
+      res.end(
+        JSON.stringify({ ok: false, reason: "City notices disabled offline." }),
+      );
+      return;
+    }
     // Local dev uses polling and in-memory rooms. Shared public writes require the Worker.
     if (role === "planner" && url.pathname === "/api/community") {
       res.setHeader("Cache-Control", "no-store");

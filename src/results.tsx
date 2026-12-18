@@ -188,11 +188,13 @@ export function Results({
         <h2>{kept ? "Original time kept · No matching path" : headline(o)}</h2>
         {!t.practice && (
           <p>
-            {lift?.matches.length
-              ? "A report overlaps your time. "
-              : lift?.listedDates.length
-                ? "The printed dates include your trip day. Check the exact time with MTA. "
-                : ""}
+            {lift?.invalidDates
+              ? "An outage date is missing or inconsistent. Check the listing with MTA. "
+              : lift?.matches.length
+                ? "A report overlaps your time. "
+                : lift?.listedDates.length
+                  ? "The printed dates include your trip day. Check the exact time with MTA. "
+                  : ""}
             {lift && door
               ? "The elevator and entrance come from separate records. "
               : ""}
@@ -247,11 +249,13 @@ export function Results({
                   <>
                     {lift.id} · {lift.serving}
                     <p>
-                      {lift.stale
-                        ? "Stale report. Recheck before use."
-                        : lift.reports.length
-                          ? "See listed disruptions below."
-                          : "No report listed. Operation unconfirmed."}
+                      {lift.invalidDates
+                        ? "Outage dates need verification."
+                        : lift.stale
+                          ? "Stale report. Recheck before use."
+                          : lift.reports.length
+                            ? "See listed disruptions below."
+                            : "No report listed. Operation unconfirmed."}
                     </p>
                   </>
                 ) : (

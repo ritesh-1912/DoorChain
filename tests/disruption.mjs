@@ -87,7 +87,8 @@ try {
           {
             equipment: "EL237",
             outagedate: "01/06/2027 10:00:00 PM",
-            estimatedreturntoservice: "01/07/2027 06:00:00 AM",
+            estimatedreturntoservice:
+              reads === 3 ? "invalid" : "01/07/2027 06:00:00 AM",
             reason: "Test maintenance",
             isupcomingoutage: "Y",
           },
@@ -107,6 +108,14 @@ try {
   await page.locator(".resultTitle").waitFor();
   assert.match(await page.locator("main").innerText(), /2027-01-08/);
   assert.equal(reads, 2);
+  await click("Recheck");
+  await check();
+  await page.getByText(/An outage date is missing or inconsistent/).waitFor();
+  assert.equal(await page.locator(".street").count(), 0);
+  assert.equal(reads, 3);
+  console.log(
+    "PASS malformed date withholds the street map and requests verification",
+  );
   console.log(
     "PASS browser-only outage fixture, inclusive dates, cancellation and approved recheck",
   );

@@ -69,6 +69,14 @@ try {
     } else if (width === 390) {
       assert.match(afterText, /366 m/);
       assert.match(await route.innerText(), /incline/);
+      page.once("dialog", (d) => d.accept());
+      await click("Save summary");
+      const saved = await page.evaluate(() => localStorage.getItem("dc-plan"));
+      assert.match(saved ?? "", /366 m/);
+      assert.match(saved ?? "", /Street conditions unconfirmed/i);
+      console.log(
+        "PASS isolated browser saved the selected 366 m detour and uncertainty",
+      );
     } else {
       assert.match(beforeText, /174 m/);
       assert.match(await route.innerText(), /North exit toward 73rd/);

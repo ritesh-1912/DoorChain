@@ -38,6 +38,32 @@ try {
     await input.press("Enter");
   };
   await page.goto(origins.planner);
+  await page.setViewportSize({ width: 320, height: 844 });
+  await page.emulateMedia({ colorScheme: "dark" });
+  for (const name of [
+    "Griffin Sidewalk Studio",
+    "David Geffen Hall lobby",
+    "Beacon Theatre",
+    "Peter Jay Sharp Theatre",
+    "Leonard Nimoy Thalia",
+    "Poster House",
+  ]) {
+    await plan("Uptown to " + name + " in 40 minutes");
+    const preview = page.locator(".consent .brief");
+    assert.ok((await preview.innerText()).includes(name));
+    assert.ok(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    );
+    await click("Cancel");
+  }
+  assert.deepEqual(requests, []);
+  console.log(
+    "PASS all six English destination previews on 320px dark layout, zero API calls",
+  );
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ colorScheme: "light" });
   await plan("Symphony Space tomorrow at 7 pm");
   await main.getByRole("alert").waitFor();
   assert.match(await main.innerText(), /Specify Peter Jay Sharp/);

@@ -148,7 +148,7 @@ nav,
   gap: 18px;
 }
 nav {
-  height: 88px;
+  min-height: 80px;
   gap: 56px;
 }
 .logo,
@@ -166,7 +166,7 @@ nav {
   color: var(--brand);
 }
 .tabs {
-  height: 100%;
+  align-self: stretch;
   gap: 20px;
 }
 #root .tabs button {
@@ -188,8 +188,8 @@ nav {
   place-items: center;
 }
 main {
-  padding: 50px 0 70px;
-  min-height: 70vh;
+  padding: 40px 0 50px;
+  min-height: 60vh;
 }
 .start,
 .columns {
@@ -313,13 +313,13 @@ ol {
 li h3 {
   color: var(--ink);
 }
-#root li {
+#root .connections li {
   display: flex;
   gap: 16px;
   position: relative;
   padding: 12px 0 24px;
 }
-#root li:not(:last-child):before {
+#root .connections li:not(:last-child):before {
   content: "";
   position: absolute;
   left: 15px;
@@ -328,7 +328,7 @@ li h3 {
   width: 3px;
   background: #afcfc4;
 }
-li b {
+.connections li b {
   display: grid;
   place-items: center;
   background: var(--brand);
@@ -339,7 +339,7 @@ li b {
   flex-shrink: 0;
   border-radius: 50%;
 }
-li b.unknown {
+.connections li b.unknown {
   background: var(--brown);
 }
 li p {
@@ -557,7 +557,7 @@ pre {
 }
 .start h1 {
   font-size: clamp(2.55rem, 4.7vw, 3.65rem);
-  max-width: 14ch;
+  max-width: none;
   margin: 16px 0;
 }
 .start section > p {
@@ -568,7 +568,7 @@ pre {
   padding-top: 3px;
 }
 .start {
-  padding-top: 8px;
+  padding-top: 0;
   align-items: center;
 }
 #root .challenge {
@@ -814,12 +814,12 @@ pre {
   --ink: #eff9f6;
   --muted: #bad0cd;
   --brand: #79e2c5;
-  --line: #385653;
-  --wash: #0d1d20;
-  --surface: #162c2e;
+  --line: #345054;
+  --wash: #0b171b;
+  --surface: #15272c;
   --on-brand: #0d2926;
   --focus: #ffd27d;
-  --mint: #21463f;
+  --mint: #1b403d;
   --pine: #a4f4d9;
   --amber: #473322;
   --brown: #ffcf91;
@@ -831,12 +831,12 @@ pre {
     --ink: #eff9f6;
     --muted: #bad0cd;
     --brand: #79e2c5;
-    --line: #385653;
-    --wash: #0d1d20;
-    --surface: #162c2e;
+    --line: #345054;
+    --wash: #0b171b;
+    --surface: #15272c;
     --on-brand: #0d2926;
     --focus: #ffd27d;
-    --mint: #21463f;
+    --mint: #1b403d;
     --pine: #a4f4d9;
     --amber: #473322;
     --brown: #ffcf91;
@@ -1141,10 +1141,14 @@ header {
   text-align: left;
 }
 #root .tripForm .example {
-  margin-top: 8px;
+  margin-top: 16px;
+  background: var(--mint);
+  color: var(--pine);
+  padding-inline: 14px;
+  width: 100%;
 }
 #root .tripForm .upcoming {
-  margin: -10px 0 6px;
+  margin: 0 0 6px;
 }
 .tripForm .itinerary {
   font-size: 0.95rem;
@@ -1158,12 +1162,10 @@ header {
     margin: 0;
   }
   .start .intro .city {
-    display: none;
+    width: min(78%, 310px);
+    margin: 0 auto;
   }
-  .start .intro .challenge {
-    order: 2;
-    margin: 0;
-  }
+
   .start .tripForm {
     margin: 0;
   }
@@ -1517,7 +1519,7 @@ header {
 #agent-app .ns-hint.warn {
   color: var(--brown);
 }
-#agent-app :is(.ns-key-help, .ns-inputbar, .ns-ags, .ns-agents) {
+#agent-app :is(.ns-key-help, .ns-inputbar, .ns-agents) {
   background: var(--wash);
 }
 #agent-app
@@ -1604,4 +1606,155 @@ header {
 ::placeholder {
   color: var(--muted);
   opacity: 1;
+}
+
+/* Planning and first visit */
+.start h1 em {
+  color: var(--brand);
+  font-weight: 400;
+}
+#root .tripForm label {
+  margin-block: 16px;
+}
+#root .tripForm .fields label {
+  margin: 0 0 18px;
+}
+#root .tripForm label:has(+ .upcoming) {
+  margin-bottom: 4px;
+}
+#root .tripForm :is(input, select),
+#root textarea {
+  background: var(--wash);
+  border-color: color-mix(in srgb, var(--muted) 76%, var(--surface));
+}
+#root .tripForm :is(input, select):focus-visible,
+#root textarea:focus-visible {
+  border-color: var(--brand);
+}
+#root .request {
+  margin-top: 14px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+.request .detail {
+  color: var(--muted);
+}
+#root .request textarea {
+  min-height: 78px;
+}
+.guide {
+  border-top: 1px solid var(--line);
+  margin-top: 24px;
+  padding-top: 36px;
+  display: grid;
+  grid-template-columns: 2.3fr 1fr;
+  align-items: stretch;
+  gap: 32px;
+}
+.guide h2 {
+  font-size: 1.25rem;
+  margin-bottom: 24px;
+}
+.guide ol {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 0;
+  font-size: 0.92rem;
+}
+.guide li {
+  position: relative;
+  padding: 30px 16px 0 0;
+}
+.guide li:before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 12px;
+  height: 12px;
+  border: 3px solid var(--brand);
+  background: var(--wash);
+  border-radius: 50%;
+  z-index: 1;
+}
+.guide li:not(:last-child):after {
+  content: "";
+  position: absolute;
+  left: 9px;
+  right: 0;
+  top: 8px;
+  height: 2px;
+  background: var(--skyline);
+}
+.guide strong {
+  color: var(--ink);
+}
+.guide p {
+  font-size: 0.9rem;
+  margin: 6px 0 0;
+}
+#root .guide .challenge {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 24px;
+  background:
+    radial-gradient(circle at right top, #225c54, transparent 68%), #103332;
+  border-radius: 20px;
+}
+.guide .challenge span span {
+  margin-top: 6px;
+}
+.guide .switch {
+  display: grid;
+  place-items: center;
+}
+@media (max-width: 960px) {
+  .start h1 br {
+    display: none;
+  }
+  #root .request {
+    margin: 0;
+  }
+  .guide {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  #root .guide .challenge {
+    flex-direction: row;
+    align-items: center;
+    padding: 18px;
+  }
+}
+@media (max-width: 620px) {
+  .guide ol {
+    grid-template-columns: 1fr;
+  }
+  .guide li {
+    padding: 0 0 20px 34px;
+  }
+  .guide li:before {
+    top: 4px;
+  }
+  .guide li:not(:last-child):after {
+    left: 8px;
+    top: 10px;
+    bottom: 0;
+    width: 2px;
+    height: auto;
+  }
+  .guide li:last-child {
+    padding-bottom: 0;
+  }
+  .start h1 {
+    text-wrap: balance;
+  }
+  .request .row {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+  #root .tabs {
+    justify-content: space-between;
+    gap: 4px;
+  }
 }

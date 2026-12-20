@@ -239,7 +239,7 @@ export function Results({
           }}
         />
       )}
-      <div className="columns">
+      <div className="columns connections">
         <section>
           <h2>{offer ? "Proposed connections" : "Your connections"}</h2>
           {!t.practice ? (

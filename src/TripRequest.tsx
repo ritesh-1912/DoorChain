@@ -68,7 +68,7 @@ export function TripRequest({
         required
         maxLength={240}
         value={text}
-        placeholder="Uptown to Beacon Theatre tomorrow at 7 pm"
+        placeholder="Example — Uptown to Beacon Theatre tomorrow at 7 pm"
         aria-describedby="request-help"
         onKeyDown={(event) => {
           if (
@@ -88,7 +88,7 @@ export function TripRequest({
       />
       <div className="row">
         <span className="detail" id="request-help">
-          New York platform time. Your words stay on this device.
+          Use New York time. Your text stays on this device.
         </span>
         {!pending && <button type="submit">Plan trip →</button>}
       </div>

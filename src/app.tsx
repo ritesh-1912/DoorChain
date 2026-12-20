@@ -708,47 +708,238 @@ function Planner() {
             </section>
           </>
         ) : (
-          <div className="start">
-            <section className="intro">
-              <small>
-                {trip.practice
-                  ? "Practice scenario"
-                  : trip.space
-                    ? stations[places[trip.space].stop].name
-                    : "New York City · 4 stations · 6 destinations"}
-              </small>
-              <h1>
-                {trip.practice
-                  ? "Can you make the show?"
-                  : "From platform to entrance."}
-              </h1>
-              <p>
-                {trip.practice
-                  ? "Try a fictional trip to Juniper Theatre. Change a door policy and see how it affects your options."
-                  : "Tell us where you’re going. The transit and venue agents will check your elevator and entrance."}
-              </p>
-              {!trip.practice && (
-                <TripRequest
-                  text={request}
-                  change={write}
-                  submit={(draft) => {
-                    set({
-                      ...first,
-                      space: draft.space,
-                      dir: draft.dir === "both" ? "uptown" : draft.dir,
-                      date: draft.date,
-                      time: draft.time,
-                    });
-                    compare(draft.dir === "both");
-                    describe(draft.timing);
-                    sessionSet("");
-                    warn("");
-                    show("review");
-                  }}
-                />
-              )}
-              <City practice={trip.practice} />
-              {!trip.practice ? (
+          <>
+            <div className="start">
+              <section className="intro">
+                <small>
+                  {trip.practice
+                    ? "Practice scenario"
+                    : trip.space
+                      ? stations[places[trip.space].stop].name
+                      : "New York City · 4 stations · 6 destinations"}
+                </small>
+                <h1>
+                  {trip.practice ? (
+                    "Can you make the show?"
+                  ) : (
+                    <>
+                      From platform <br />
+                      to <em>entrance.</em>
+                    </>
+                  )}
+                </h1>
+                <p>
+                  {trip.practice
+                    ? "Try a fictional trip to Juniper Theatre. Change a door policy and see how it affects your options."
+                    : "Check elevators, street crossings and step-free entrances. Describe your trip or choose the details."}
+                </p>
+                <City practice={trip.practice} />
+                {!trip.practice && (
+                  <TripRequest
+                    text={request}
+                    change={write}
+                    submit={(draft) => {
+                      set({
+                        ...first,
+                        space: draft.space,
+                        dir: draft.dir === "both" ? "uptown" : draft.dir,
+                        date: draft.date,
+                        time: draft.time,
+                      });
+                      compare(draft.dir === "both");
+                      describe(draft.timing);
+                      sessionSet("");
+                      warn("");
+                      show("review");
+                    }}
+                  />
+                )}
+
+                {trip.practice && (
+                  <div className="itinerary">
+                    <span>Platform</span>
+                    <span>Entry cutoff</span>
+                    <span>19:00 show</span>
+                  </div>
+                )}
+              </section>
+              <form
+                className="panel tripForm"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  review();
+                }}
+              >
+                <div className="row">
+                  <h2>{trip.practice ? "Practice details" : "Your trip"}</h2>
+                  <span className="stepfree">Step-free</span>
+                </div>
+                {!trip.practice && !trip.space && !trip.dir && (
+                  <button
+                    className="quiet example"
+                    type="button"
+                    onClick={() => {
+                      set({
+                        ...trip,
+                        space: "beacon",
+                        dir: "uptown",
+                        ...nextArrival(),
+                      });
+                      warn("");
+                      sessionSet("");
+                      show("review");
+                    }}
+                  >
+                    Try Uptown to Beacon Theatre →
+                  </button>
+                )}
+                {trip.practice ? (
+                  <>
+                    <label>
+                      Platform arrival
+                      <select
+                        value={trip.arrival}
+                        onChange={(e) =>
+                          set({ ...trip, arrival: +e.target.value })
+                        }
+                      >
+                        <option value="1120">18:40</option>
+                        <option value="1110">18:30</option>
+                      </select>
+                    </label>
+                    <label>
+                      Minutes to spare
+                      <input
+                        required
+                        min="0"
+                        max="60"
+                        type="number"
+                        value={Number.isNaN(trip.buffer) ? "" : trip.buffer}
+                        onChange={(e) =>
+                          set({ ...trip, buffer: e.target.valueAsNumber })
+                        }
+                      />
+                    </label>
+                    <p>
+                      Try 5 minutes to spare. After checking, move the east
+                      cutoff to 18:45 on the venue site.
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <label>
+                      Destination
+                      <select
+                        required
+                        value={trip.space}
+                        onChange={(e) =>
+                          set({
+                            ...trip,
+                            space: e.target.value as Trip["space"],
+                          })
+                        }
+                      >
+                        <option value="">Choose a destination</option>
+                        {destinations.options.map((id) => (
+                          <option key={id} value={id}>
+                            {places[id].name}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    {trip.space && (
+                      <div role="status" className="itinerary">
+                        Station · {stations[places[trip.space].stop].name}
+                      </div>
+                    )}
+                    <label>
+                      Train direction
+                      <select
+                        required
+                        value={trip.dir}
+                        onChange={(e) =>
+                          set({ ...trip, dir: e.target.value as Trip["dir"] })
+                        }
+                      >
+                        <option value="">Select direction</option>
+                        <option value="uptown">Uptown</option>
+                        <option value="downtown">Downtown</option>
+                      </select>
+                    </label>
+                    <button
+                      type="button"
+                      className="quiet upcoming"
+                      onClick={() => {
+                        set({ ...trip, ...nextArrival() });
+                        warn("");
+                      }}
+                    >
+                      Set time to about 30 min from now
+                    </button>
+                    <div className="fields">
+                      <label>
+                        Arrival date
+                        <input
+                          required
+                          type="date"
+                          value={trip.date}
+                          onChange={(e) =>
+                            set({ ...trip, date: e.target.value })
+                          }
+                        />
+                      </label>
+                      <label>
+                        New York time
+                        <input
+                          required
+                          type="time"
+                          value={trip.time}
+                          onChange={(e) =>
+                            set({ ...trip, time: e.target.value })
+                          }
+                        />
+                      </label>
+                    </div>
+                  </>
+                )}
+                {error && <p role="alert">{error}</p>}
+                <button className="primary">
+                  {trip.practice ? "Check practice trip" : "Check my trip"}{" "}
+                  <span aria-hidden="true">→</span>
+                </button>
+                <span className="detail">
+                  Review before sharing. No account or API key needed.
+                </span>
+              </form>
+            </div>
+            {!trip.practice && (
+              <section className="guide" aria-label="How Doorchain works">
+                <div>
+                  <h2>How your trip is checked</h2>
+                  <ol>
+                    <li>
+                      <strong>Review your trip</strong>
+                      <p>
+                        Confirm your platform arrival and choose which sites to
+                        contact.
+                      </p>
+                    </li>
+                    <li>
+                      <strong>Check both ends</strong>
+                      <p>
+                        The transit agent checks elevator reports. The venue
+                        agent finds the entrance.
+                      </p>
+                    </li>
+                    <li>
+                      <strong>Inspect the route</strong>
+                      <p>
+                        Review mapped crossings, avoid a blockage and see what
+                        still needs confirmation.
+                      </p>
+                    </li>
+                  </ol>
+                </div>
                 <button
                   className="challenge"
                   onClick={() => {
@@ -766,160 +957,14 @@ function Planner() {
                   <span>
                     Try a door closing early
                     <span>
-                      Practice trip · See how two sites find a new arrival
+                      Practice with a fictional theatre and see the agents
+                      adjust your arrival.
                     </span>
                   </span>
                 </button>
-              ) : (
-                <div className="itinerary">
-                  <span>Platform</span>
-                  <span>Entry cutoff</span>
-                  <span>19:00 show</span>
-                </div>
-              )}
-            </section>
-            <form
-              className="panel tripForm"
-              onSubmit={(e) => {
-                e.preventDefault();
-                review();
-              }}
-            >
-              <div className="row">
-                <h2>{trip.practice ? "Practice details" : "Your trip"}</h2>
-                <span className="stepfree">Step-free</span>
-              </div>
-              {!trip.practice && !trip.space && !trip.dir && (
-                <button
-                  className="quiet example"
-                  type="button"
-                  onClick={() => {
-                    set({
-                      ...trip,
-                      space: "beacon",
-                      dir: "uptown",
-                      ...nextArrival(),
-                    });
-                    warn("");
-                    sessionSet("");
-                    show("review");
-                  }}
-                >
-                  Try Uptown to Beacon Theatre →
-                </button>
-              )}
-              {trip.practice ? (
-                <>
-                  <label>
-                    Platform arrival
-                    <select
-                      value={trip.arrival}
-                      onChange={(e) =>
-                        set({ ...trip, arrival: +e.target.value })
-                      }
-                    >
-                      <option value="1120">18:40</option>
-                      <option value="1110">18:30</option>
-                    </select>
-                  </label>
-                  <label>
-                    Minutes to spare
-                    <input
-                      required
-                      min="0"
-                      max="60"
-                      type="number"
-                      value={Number.isNaN(trip.buffer) ? "" : trip.buffer}
-                      onChange={(e) =>
-                        set({ ...trip, buffer: e.target.valueAsNumber })
-                      }
-                    />
-                  </label>
-                  <p>
-                    Try 5 minutes to spare. After checking, move the east cutoff
-                    to 18:45 on the venue site.
-                  </p>
-                </>
-              ) : (
-                <>
-                  <label>
-                    Destination
-                    <select
-                      required
-                      value={trip.space}
-                      onChange={(e) =>
-                        set({ ...trip, space: e.target.value as Trip["space"] })
-                      }
-                    >
-                      <option value="">Choose a space</option>
-                      {destinations.options.map((id) => (
-                        <option key={id} value={id}>
-                          {places[id].name}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  {trip.space && (
-                    <div role="status" className="itinerary">
-                      Station · {stations[places[trip.space].stop].name}
-                    </div>
-                  )}
-                  <label>
-                    Train direction
-                    <select
-                      required
-                      value={trip.dir}
-                      onChange={(e) =>
-                        set({ ...trip, dir: e.target.value as Trip["dir"] })
-                      }
-                    >
-                      <option value="">Select direction</option>
-                      <option value="uptown">Uptown</option>
-                      <option value="downtown">Downtown</option>
-                    </select>
-                  </label>
-                  <button
-                    type="button"
-                    className="quiet upcoming"
-                    onClick={() => {
-                      set({ ...trip, ...nextArrival() });
-                      warn("");
-                    }}
-                  >
-                    Set time to about 30 min from now
-                  </button>
-                  <div className="fields">
-                    <label>
-                      Arrival date
-                      <input
-                        required
-                        type="date"
-                        value={trip.date}
-                        onChange={(e) => set({ ...trip, date: e.target.value })}
-                      />
-                    </label>
-                    <label>
-                      New York time
-                      <input
-                        required
-                        type="time"
-                        value={trip.time}
-                        onChange={(e) => set({ ...trip, time: e.target.value })}
-                      />
-                    </label>
-                  </div>
-                </>
-              )}
-              {error && <p role="alert">{error}</p>}
-              <button className="primary">
-                {trip.practice ? "Check practice trip" : "Check my trip"}{" "}
-                <span aria-hidden="true">→</span>
-              </button>
-              <span className="detail">
-                You approve each site before contact. No API key needed.
-              </span>
-            </form>
-          </div>
+              </section>
+            )}
+          </>
         )}
       </main>
     </>

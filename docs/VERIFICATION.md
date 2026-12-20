@@ -4,15 +4,15 @@
 
 ## Interface release · 20 Dec 2026 IST
 
-[Release 9725bc6](https://github.com/ritesh-1912/DoorChain/tree/9725bc6) passed the [Stage 1 checker](https://github.com/cognizant-ai-labs/agentic-web/tree/b33d11b) on all three public origins. The checker used scripted model responses and skipped the optional live Otari request. All 281 public files matched the production build. TypeScript and all 110 local unit tests passed.
+[Release bee4121](https://github.com/ritesh-1912/DoorChain/tree/bee4121) passed the [Stage 1 checker](https://github.com/cognizant-ai-labs/agentic-web/tree/b33d11b) on all three public origins. The checker used scripted model responses and skipped the optional live Otari request. All 281 public files matched the production build. TypeScript and all 112 local unit tests passed.
 
 | Site | Production file matches | Cloudflare Worker version |
 | --- | ---: | --- |
-| Planner | 93 | 2555862b-8353-4d42-aed2-a6a91ea2b6fc |
-| Venue | 94 | 7d5e3739-376a-4b00-b30a-ea49efa74333 |
-| Transit | 94 | 2b678b08-affd-48c2-b162-342155aa61ed |
+| Planner | 93 | f320706a-c606-4968-a2e7-a6296ffde639 |
+| Venue | 94 | c4f9f7b7-2df7-42c9-8b0d-16722271c490 |
+| Transit | 94 | 65e12324-7598-444a-82fb-44a8a9bd1859 |
 
-The [layout test](../tests/layout.mjs) passed on the live planner, expanded agent chat, approval screen and Beacon Theatre result in both themes at 320, 375, 441, 600, 761, 820, 961, 1024 and 1360 CSS pixels. The test checks page width and verifies which element receives a click at the center of each visible control. The separate [theme checks](../tests/theme.mjs) include the expanded chat on all three sites. The live mobile practice flow made two initial, four recovery and two confirmation reads.
+The [layout test](../tests/layout.mjs) passed on the live planner, expanded agent chat, approval screen and Beacon Theatre result in both themes at 320, 375, 441, 600, 761, 820, 920, 961, 1024, 1150 and 1360 CSS pixels. Across these 88 combinations the test measured the alignment of paired controls and panels within one CSS pixel. It also checked page width and which element receives a click at the center of each visible control. The separate [theme checks](../tests/theme.mjs) include the expanded chat on all three sites. The live mobile practice flow made two initial, four recovery and two confirmation reads.
 
 Run `DOORCHAIN_CLOUD=1 node tests/layout.mjs` after `npm run cloud`. These Chrome checks cover selected states and automated accessibility rules. They cannot establish full accessibility or real-world travel conditions.
 

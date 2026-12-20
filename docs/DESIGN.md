@@ -26,8 +26,12 @@ The verdict and replay share the first row on wide screens. On phones the verdic
 
 ## Presentation and accessibility
 
-The [stylesheet](../src/style.css) defines system light and dark themes with per-origin overrides. A north-up diagram accompanies text descriptions of each crossing and any remaining endpoint gap. Live status regions announce changed checks and turn cues. Color alone cannot communicate an exclusion.
+The [stylesheet](../src/style.css) uses one system font family and shared sizes for titles, section headings, form labels, body text and supporting details. Both themes use the same dimensions. Header, page and footer share a width limit. At 960 CSS pixels and below, the two trip forms stack with matching insets. On wider screens the primary actions align across both forms.
 
-The [layout test](../tests/layout.mjs) checks the center of visible controls in Chrome at nine widths from 320 to 1360 CSS pixels in both themes. This can catch covered buttons even when the page fits the viewport. The release checks include reduced-motion keyboard interaction at 320 CSS pixels, mobile and desktop layouts, and selected axe rules. These checks do not establish WCAG compliance. Independent screen reader and zoom evaluation remain open.
+[Date labels](../src/display.ts) preserve the New York calendar day the visitor chose. Check timestamps include the New York time zone, even when the visitor is elsewhere. Source outage windows retain the original MTA wording.
+
+Doorchain follows the system light or dark preference unless a visitor overrides it on that site. A north-up diagram accompanies text descriptions of each crossing and any remaining endpoint gap. Live status regions announce changed checks and turn cues. Color alone cannot communicate an exclusion.
+
+The [layout test](../tests/layout.mjs) checks the center of visible controls in Chrome at eleven widths from 320 to 1360 CSS pixels in both themes. It also measures page edges, control heights and the alignment of paired headings, panels and actions with a one-pixel tolerance. The release checks include reduced-motion keyboard interaction at 320 CSS pixels, mobile and desktop layouts, and selected axe rules. These checks do not establish WCAG compliance. Independent screen reader and zoom evaluation remain open.
 
 The original [design board](DOORCHAIN.svg) and [preview](DOORCHAIN.png) document the first Lincoln Center concept. Use the screenshots above for the implemented flows.

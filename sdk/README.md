@@ -1,6 +1,6 @@
 # Doorchain connection evaluator
 
-[Source](index.ts) · [Example packs](venues.ts) · [Evaluator checks](../tests/evidence.test.ts) · [Planner integration](../src/recovery.ts)
+[Try the planner](https://doorchain-planner.doorchain-1912.workers.dev/) · [Demo walkthrough](../docs/JUDGE_GUIDE.md) · [Source](index.ts) · [Example packs](venues.ts) · [Evaluator checks](../tests/evidence.test.ts) · [Planner integration](../src/recovery.ts)
 
 Can someone reach a room before a deadline if the accessible entrance closes early? This small TypeScript library tests a chain of timed, step-free connections. Reuse it in a venue guide, journey planner or accessibility prototype. It runs locally with Zod 4 and works without a model or network connection after installation.
 

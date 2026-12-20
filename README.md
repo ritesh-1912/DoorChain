@@ -4,13 +4,13 @@
 
 [Open the planner](https://doorchain-planner.doorchain-1912.workers.dev/) · [Transit site](https://doorchain-transit.doorchain-1912.workers.dev/) · [Venue site](https://doorchain-venue.doorchain-1912.workers.dev/)
 
-[Judge walkthrough](docs/JUDGE_GUIDE.md) · [Release checks](docs/VERIFICATION.md) · [Architecture](docs/ARCHITECTURE.md) · [Reusable evaluator](sdk/README.md)
+[Doorchain on Devpost](https://devpost.com/software/doorchain-jnbx1m) · [Judge walkthrough](docs/JUDGE_GUIDE.md) · [Release checks](docs/VERIFICATION.md) · [Architecture](docs/ARCHITECTURE.md) · [Reusable evaluator](sdk/README.md)
 
 ## Start here
 
 | What you want to see | First action | What to look for |
 | --- | --- | --- |
-| Three websites renegotiate a timed trip | Choose **Try a door closing early** | A change on the venue site leads to an earlier arrival offer. |
+| Three websites renegotiate a timed trip | Under **How your trip is checked**, choose **Try a door closing early** | A change on the venue site leads to an earlier arrival offer. |
 | A real NYC evidence check | Choose **Try Uptown to Beacon Theatre** | Look for EL239, the Broadway entrance and the crossing evidence. |
 | The effect of incomplete curb data | Enter **Uptown to Poster House in 40 minutes** | Requiring curb evidence can leave no matching route. |
 | How the software works | [Run locally](#run-locally) or [inspect the SDK](sdk/README.md) | Repeat the timing example without a model key. |
@@ -132,7 +132,7 @@ Open [the planner](http://127.0.0.1:4310), [venue](http://127.0.0.1:4311) or [tr
 
 ## Verification commands
 
-[The release report](docs/VERIFICATION.md#release-checks) lists the exact production commands and the evidence they cover. Run browser suites sequentially to avoid resource contention. Use only the isolated room test for simulated reports.
+[Current results](docs/VERIFICATION.md) and [reproduction commands](docs/VERIFICATION.md#release-checks) cover the production sites. Run browser suites sequentially to avoid resource contention. Use only the isolated room test for simulated reports.
 
 - Run `npm run check` and `npm test` for type, rule and server tests.
 - With sites running, run `npm run browser` for Chrome and axe tests. Run `npm run model` with local Ollama as configured below to query the running venue.

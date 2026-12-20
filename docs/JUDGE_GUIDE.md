@@ -1,10 +1,25 @@
 # Doorchain
 
+[Doorchain on Devpost](https://devpost.com/software/doorchain-jnbx1m) · [Source code](https://github.com/ritesh-1912/DoorChain)
+
 **Short route through the demo.** Start with **Try a door closing early** to see the earlier arrival offer. Then check Beacon Theatre to see real records and unresolved crossings. [Release evidence](VERIFICATION.md) · [Run the one-minute SDK example](../sdk/README.md)
 
 **A working elevator and an accessible entrance can still leave a gap. Doorchain checks what connects them.**
 
 [Open the planner](https://doorchain-planner.doorchain-1912.workers.dev/) · [Visit the transit agent](https://doorchain-transit.doorchain-1912.workers.dev/) · [Visit the venue agent](https://doorchain-venue.doorchain-1912.workers.dev/)
+
+## Follow the 1:47 demo
+
+| Time | Try it in the planner | What to verify |
+| --- | --- | --- |
+| 0:10 | Scroll to **How your trip is checked** and choose **Try a door closing early**. | Review both sites before approving any requests. |
+| 0:29 | Choose **Edit venue policy** and confirm the 18:45 cutoff on the venue site. | The planner asks to recheck the changed policy. |
+| 0:44 | Approve the recheck and inspect **Agent exchange**. | Transit offers 18:30 and the planner checks the venue again. |
+| 0:56 | Move **Minutes to spare** from five to four. | The original train now works via the west lift. No additional requests are needed. |
+| 1:08 | Return to **Check access** and enter “Uptown to Beacon Theatre in 40 minutes”. | Review the platform and entrance evidence separately. |
+| 1:21 | Open **Map and crossings** and avoid the first crossing. | The recorded path changed from 174 m to 223 m. One crossing still lacked curb evidence. |
+
+The practice scenario is repeatable. Live elevator outages, construction notices and community reports can change the New York result. A private detour never creates a public report.
 
 ## Why we built it
 

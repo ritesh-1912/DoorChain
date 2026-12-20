@@ -205,7 +205,7 @@ export function StreetMap({
       <div className="alertsGrid">
         <div className="works" tabIndex={-1}>
           <div aria-live="polite">
-            <strong>
+            <h3>
               {!r && normal
                 ? "No detour in this map"
                 : changed
@@ -215,7 +215,7 @@ export function StreetMap({
                       " nearby street notice" +
                       (alerts.length === 1 ? "" : "s")
                     : "Street notices"}
-            </strong>
+            </h3>
             <p>
               {!r && normal
                 ? "The remaining paths do not connect both ends. Check another approach with the venue."

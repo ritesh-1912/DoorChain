@@ -86,7 +86,7 @@ export function TripRequest({
           ask(undefined);
         }}
       />
-      <div className="row">
+      <div className="planActions">
         <span className="detail" id="request-help">
           Use New York time. Your text stays on this device.
         </span>

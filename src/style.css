@@ -13,17 +13,30 @@
   --wash: #f8f9f5;
   --amber: #ffebcb;
   --brown: #803e00;
-  font:
-    18px/1.52 -apple-system,
-    BlinkMacSystemFont,
+  /* Relative to the visitor's preferred browser text size. */
+  --caption: 0.875rem;
+  --support: 0.9375rem;
+  --label: 1rem;
+  --body: 1.0625rem;
+  --subhead: 1.125rem;
+  --heading: clamp(1.25rem, 2vw, 1.5rem);
+  --inset: clamp(18px, 2.6vw, 32px);
+  --gutter: clamp(16px, 2vw, 24px);
+  --control: 52px;
+  font-family:
+    system-ui,
+    -apple-system,
     "Segoe UI",
     sans-serif;
+  font-size: 100%;
+  line-height: 1.5;
   color: var(--ink);
   background: var(--wash);
   font-synthesis: none;
 }
 body {
   margin: 0;
+  font-size: var(--body);
 }
 * {
   box-sizing: border-box;
@@ -41,26 +54,28 @@ p {
   margin: 0 0 1rem;
 }
 h1 {
-  font:
-    700 clamp(2.1rem, 4.7vw, 3.7rem)/1.04 Georgia,
-    serif;
+  font-size: clamp(2rem, 4vw, 3.25rem);
+  line-height: 1.08;
+  font-weight: 700;
   letter-spacing: -0.047em;
   max-width: 18ch;
   margin: 18px 0 22px;
 }
 h1.resultTitle {
-  font-size: clamp(2rem, 4vw, 2.7rem);
+  font-size: clamp(2rem, 3.6vw, 2.75rem);
   max-width: none;
   margin-bottom: 12px;
 }
 h2 {
-  font-size: 1.45rem;
+  font-size: var(--heading);
   line-height: 1.25;
   letter-spacing: -0.03em;
 }
 h3 {
-  font-size: 1.12rem;
-  margin-bottom: 5px;
+  font-size: var(--subhead);
+  line-height: 1.4;
+  letter-spacing: -0.015em;
+  margin-bottom: 6px;
 }
 p,
 .detail,
@@ -70,15 +85,16 @@ ol {
 small {
   display: inline-block;
   color: var(--brand);
-  font-size: 0.78rem;
+  font-size: 0.8125rem;
+  line-height: 1.4;
   text-transform: uppercase;
   letter-spacing: 0.095em;
-  font-weight: 750;
+  font-weight: 700;
 }
 a,
 .quiet {
   color: var(--brand);
-  font-weight: 650;
+  font-weight: 600;
   text-underline-offset: 4px;
 }
 a:hover,
@@ -95,11 +111,13 @@ select {
 .chat {
   cursor: pointer;
   border: 0;
-  min-height: 50px;
+  font-size: var(--label);
+  line-height: 1.375;
+  min-height: 48px;
   border-radius: 12px;
   background: var(--brand);
   padding: 10px 21px;
-  font-weight: 650;
+  font-weight: 600;
   color: var(--on-brand);
 }
 #root button:hover,
@@ -145,7 +163,7 @@ nav,
 .fields {
   display: flex;
   align-items: center;
-  gap: 18px;
+  gap: 16px;
 }
 nav {
   min-height: 80px;
@@ -160,7 +178,7 @@ nav {
   color: var(--ink);
   font-size: 1.5rem;
   letter-spacing: -0.05em;
-  font-weight: 770;
+  font-weight: 700;
 }
 .logo svg {
   color: var(--brand);
@@ -171,19 +189,19 @@ nav {
 }
 #root .tabs button {
   color: var(--muted);
-  font-size: 0.92rem;
+  font-size: var(--label);
   border-radius: 0;
   padding: 0 4px;
   height: 100%;
-  border-bottom: 3px solid transparent;
+  border-bottom: 0;
 }
 #root .tabs button[aria-pressed="true"] {
-  border-color: var(--brand);
+  box-shadow: inset 0 -3px var(--brand);
   color: var(--brand);
 }
 .chat {
   margin-left: auto;
-  font-size: 0.9rem;
+  font-size: var(--label);
   display: grid;
   place-items: center;
 }
@@ -199,26 +217,22 @@ main {
   align-items: start;
 }
 .start {
-  padding: 26px 0;
-}
-.start section {
-  padding-top: 10px;
+  padding: 0 0 24px;
 }
 .start section > p {
-  max-width: 43ch;
-  font-size: 1.1rem;
+  max-width: 46ch;
 }
 .panel {
   border: 1px solid var(--line);
-  border-radius: 23px;
+  border-radius: 20px;
   background: var(--surface);
-  padding: clamp(22px, 3vw, 40px);
+  padding: var(--inset);
   box-shadow: 0 12px 32px #21473b06;
 }
 #root label {
   display: block;
-  font-weight: 650;
-  font-size: 0.92rem;
+  font-weight: 600;
+  font-size: var(--label);
   margin: 21px 0;
 }
 #root select,
@@ -228,17 +242,18 @@ textarea {
   background: var(--surface);
   color: var(--ink);
   font-weight: 400;
-  padding: 12px 13px;
-  font-size: 1rem;
-  min-height: 52px;
+  padding: 12px 14px;
+  font-size: var(--label);
+  min-height: var(--control);
   border: 1px solid #849c96;
   border-radius: 10px;
-  margin-top: 7px;
+  margin-top: 8px;
 }
 #root input[type="checkbox"] {
   accent-color: var(--brand);
-  width: 23px;
-  height: 23px;
+  margin: 1px 0 0;
+  width: 22px;
+  height: 22px;
   flex-shrink: 0;
 }
 #root .check {
@@ -249,37 +264,57 @@ textarea {
   padding: 8px 0;
 }
 .detail {
-  font-size: 0.9rem;
-  font-weight: 420;
+  font-size: var(--support);
+  font-weight: 400;
   display: block;
-  margin-top: 7px;
+  margin-top: 8px;
 }
 .fields {
-  align-items: start;
+  align-items: end;
 }
 .fields label {
   flex: 1;
 }
 #root .fields label {
-  margin: 0 0 18px;
+  margin: 0 0 16px;
 }
 #root .fields label:first-child {
   flex: 1.25;
 }
-#root .primary {
+/* Both trip entry paths share the same action baseline. */
+.planActions {
   display: flex;
-  justify-content: space-between;
-  width: 100%;
-  margin: 10px 0 15px;
   align-items: center;
+  justify-content: space-between;
+  gap: 16px;
 }
-.primary span {
-  font-size: 1.4rem;
-  line-height: 1.45;
+#root .planActions button {
+  flex: none;
+  max-width: 100%;
+  min-height: var(--control);
+  padding-inline: 16px;
 }
-.primary + .detail {
-  text-align: center;
-  font-size: 0.85rem;
+.planActions .detail {
+  font-size: var(--support);
+  margin: 0;
+  text-align: left;
+}
+.tripForm:has(.fields) {
+  justify-content: space-between;
+}
+.start:has(.request :is([role="alert"], [role="status"])) .tripForm {
+  align-self: start;
+}
+
+.request .planActions {
+  margin-top: 16px;
+}
+@media (max-width: 620px) {
+  .planActions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
 }
 .row {
   justify-content: space-between;
@@ -356,11 +391,11 @@ textarea {
 #assistant {
   border-top: 1px solid var(--line);
   padding: 25px 0;
-  font-size: 0.94rem;
+  font-size: var(--label);
 }
 .sources {
   margin-top: 28px;
-  font-size: 0.94rem;
+  font-size: var(--label);
 }
 pre {
   white-space: pre-wrap;
@@ -402,15 +437,16 @@ pre {
     grid-template-columns: 1fr;
     gap: 26px;
   }
-  .start {
-    padding-top: 0;
-  }
 
   nav {
     gap: 24px;
   }
-  main {
+  nav,
+  main,
+  #assistant {
     max-width: 680px;
+  }
+  main {
     padding: 32px 0 46px;
   }
   h1 {
@@ -426,12 +462,14 @@ pre {
     gap: 12px;
   }
   .logo {
-    font-size: 1.28rem;
+    font-size: 1.375rem;
   }
 }
 @media (max-width: 760px) {
   :root {
-    font-size: 16px;
+    --body: 1rem;
+    --support: 0.875rem;
+    --control: 48px;
   }
   nav {
     height: auto;
@@ -447,14 +485,14 @@ pre {
     gap: 22px;
   }
   #root .tabs button {
-    font-size: 1rem;
+    font-size: var(--body);
   }
   .chat {
     min-height: 44px;
     padding: 8px 10px;
   }
   .logo {
-    font-size: 1.35rem;
+    font-size: 1.375rem;
     gap: 7px;
   }
   .logo svg {
@@ -479,11 +517,9 @@ pre {
   #root .fields input {
     padding: 8px;
   }
-  .panel {
-    padding: 20px;
-  }
+
   .start {
-    gap: 22px;
+    gap: 16px;
   }
   #agent-app .ns-header {
     flex-wrap: wrap;
@@ -493,14 +529,12 @@ pre {
   .fields {
     display: block;
   }
-  .chat {
-    font-size: 0.83rem;
-  }
+
   .tabs {
     gap: 13px;
   }
   #root .tabs button {
-    font-size: 0.93rem;
+    font-size: var(--label);
   }
   .controls button {
     width: 100%;
@@ -521,7 +555,7 @@ pre {
   padding-top: 18px;
 }
 .receipt summary {
-  font-weight: 650;
+  font-weight: 600;
   color: var(--brand);
   cursor: pointer;
   min-height: 48px;
@@ -538,7 +572,7 @@ pre {
 }
 .exchange summary {
   cursor: pointer;
-  font-weight: 650;
+  font-weight: 600;
   min-height: 44px;
   padding-top: 8px;
   color: var(--brand);
@@ -548,28 +582,31 @@ pre {
   grid-template-columns: 5rem 1fr;
   padding: 11px 0;
   border-top: 1px solid var(--line);
-  font-size: 0.92rem;
+  font-size: var(--label);
 }
 .city {
   width: 100%;
   display: block;
-  margin: 16px auto 18px;
+  margin: auto;
+  padding-block: 18px;
 }
 .start h1 {
-  font-size: clamp(2.55rem, 4.7vw, 3.65rem);
+  font-size: clamp(2.25rem, 4.35vw, 3.5rem);
   max-width: none;
   margin: 16px 0;
 }
 .start section > p {
-  font-size: 1.075rem;
+  font-size: var(--subhead);
   margin-bottom: 0;
 }
 .start section {
-  padding-top: 3px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
 }
 .start {
-  padding-top: 0;
-  align-items: center;
+  align-items: stretch;
+  gap: clamp(32px, 4vw, 56px);
 }
 #root .challenge {
   background: #133f3e;
@@ -585,8 +622,8 @@ pre {
 .challenge span span {
   display: block;
   color: #c5e8da;
-  font-size: 0.855rem;
-  font-weight: 450;
+  font-size: var(--support);
+  font-weight: 400;
 }
 .challenge .switch {
   color: #16433b;
@@ -620,13 +657,13 @@ pre {
   padding: 6px 14px;
   color: var(--pine);
   background: var(--mint);
-  font-weight: 650;
-  font-size: 0.85rem;
+  font-weight: 600;
+  font-size: var(--caption);
 }
 .itinerary {
   display: flex;
   justify-content: space-between;
-  font-weight: 650;
+  font-weight: 600;
   color: var(--brand);
 }
 .consent {
@@ -644,7 +681,7 @@ pre {
 #root .consent label {
   padding: 22px 0;
   margin: 0;
-  font-size: 1.025rem;
+  font-size: var(--body);
 }
 .consent label + label {
   border-top: 1px solid var(--line);
@@ -679,11 +716,11 @@ pre {
     max-width: 290px;
   }
   .start h1 {
-    font-size: 2.3rem;
+    font-size: clamp(2rem, 8.8vw, 2.5rem);
     margin: 10px 0;
   }
   .start section > p {
-    font-size: 1rem;
+    font-size: var(--body);
   }
   #root .challenge {
     padding: 12px;
@@ -732,15 +769,13 @@ pre {
   main:has(.resultTitle) {
     padding-top: 12px;
   }
-  main:has(.resultTitle) .row {
+  main:has(.resultTitle) > .row {
     flex-wrap: nowrap;
   }
-  main:has(.resultTitle) .row button {
+  main:has(.resultTitle) > .row button {
     flex-shrink: 0;
   }
-  .resultTitle {
-    margin-top: 8px !important;
-  }
+
   .notice {
     margin: 12px 0 20px;
   }
@@ -775,7 +810,7 @@ pre {
   margin: 0;
 }
 .preview .row {
-  font-size: 0.9rem;
+  font-size: var(--support);
 }
 .preview strong {
   color: var(--pine);
@@ -801,9 +836,9 @@ pre {
   margin: 28px 0 12px;
 }
 #root .followup button {
-  font-size: 0.91rem;
+  font-size: var(--label);
   text-align: left;
-  margin: 0 10px 10px 0;
+  margin: 0;
   padding: 10px 14px;
   max-width: 100%;
   font-weight: 600;
@@ -950,7 +985,7 @@ header {
   flex-wrap: wrap;
 }
 .hosted .context {
-  font-weight: 650;
+  font-weight: 600;
   margin: 18px 0;
   color: var(--ink);
 }
@@ -988,7 +1023,7 @@ header {
 .railTop span,
 .railFoot span,
 .stop > span:last-child {
-  font-size: 0.83rem;
+  font-size: var(--caption);
   color: #c0ded8;
   font-variant-numeric: tabular-nums;
 }
@@ -1071,7 +1106,7 @@ header {
 }
 .railCaption {
   padding: 15px clamp(14px, 3vw, 26px) 0;
-  font-size: 0.96rem;
+  font-size: var(--label);
 }
 .railFoot div {
   display: flex;
@@ -1081,7 +1116,7 @@ header {
   min-height: 44px;
   min-width: 44px;
   padding: 0;
-  font-size: 1.22rem;
+  font-size: var(--heading);
   background: #295550;
   color: white;
   border: 1px solid #779992;
@@ -1125,7 +1160,7 @@ header {
 }
 .directory h2 {
   margin: 12px 0;
-  font-size: 1.22rem;
+  font-size: var(--heading);
 }
 .directory a {
   margin-top: auto;
@@ -1136,7 +1171,7 @@ header {
 #root .tripForm .example,
 #root .tripForm .upcoming {
   color: var(--brand);
-  font-size: 0.92rem;
+  font-size: var(--label);
   padding: 8px 0;
   text-align: left;
 }
@@ -1145,13 +1180,20 @@ header {
   background: var(--mint);
   color: var(--pine);
   padding-inline: 14px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
   width: 100%;
 }
 #root .tripForm .upcoming {
-  margin: 0 0 6px;
+  margin: 0 0 4px;
+  min-height: 44px;
+  align-self: flex-start;
+  font-size: var(--support);
 }
 .tripForm .itinerary {
-  font-size: 0.95rem;
+  font-size: var(--label);
 }
 @media (max-width: 960px) {
   .start .intro {
@@ -1164,41 +1206,35 @@ header {
   .start .intro .city {
     width: min(78%, 310px);
     margin: 0 auto;
+    padding: 0;
   }
 
-  .start .tripForm {
-    margin: 0;
-  }
   .start {
-    gap: 12px;
+    gap: 16px;
   }
 }
 .request {
-  margin: 18px 0 0;
-  padding: 16px 18px;
-  border-radius: 18px;
-  background: var(--mint);
+  margin: 0;
+  padding: var(--inset);
+  border-radius: 20px;
+  border: 1px solid var(--line);
+  background: var(--surface);
 }
 #root .request label {
   margin: 0;
-  color: var(--pine);
+  color: var(--ink);
 }
 #root .request textarea {
   font-family: inherit;
   display: block;
 }
-.request .row {
-  margin-top: 10px;
-  gap: 12px;
-}
+
 .request .detail {
   margin: 0;
-  font-size: 0.82rem;
-  color: var(--pine);
+  font-size: var(--support);
+  color: var(--muted);
 }
-.request button {
-  flex-shrink: 0;
-}
+
 .request .controls {
   margin-top: 6px;
   gap: 6px;
@@ -1209,7 +1245,7 @@ header {
 .request p {
   color: var(--pine);
   margin: 12px 0 0;
-  font-size: 0.95rem;
+  font-size: var(--label);
 }
 .platforms {
   margin-bottom: 24px;
@@ -1232,15 +1268,11 @@ header {
 }
 .platforms span {
   display: block;
-  font-size: 0.9rem;
+  font-size: var(--support);
   font-weight: 400;
   margin-top: 4px;
 }
-@media (max-width: 960px) {
-  .request {
-    margin-top: 2px;
-  }
-}
+
 .street {
   margin: 0 0 36px;
 }
@@ -1261,8 +1293,8 @@ header {
 }
 .streetBody {
   display: grid;
-  grid-template-columns: 1.1fr 1fr;
-  gap: 32px;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--gutter);
   margin-top: 22px;
 }
 .routeArt {
@@ -1276,7 +1308,7 @@ header {
   display: block;
 }
 .mapCredit {
-  font-size: 0.78rem;
+  font-size: var(--caption);
   color: var(--muted);
   margin: 8px 0 18px;
   gap: 4px;
@@ -1294,14 +1326,14 @@ header {
 }
 .street summary {
   cursor: pointer;
-  font-weight: 650;
+  font-weight: 600;
   color: var(--brand);
 }
 .street summary span {
   color: var(--muted);
 }
 .street details p {
-  font-size: 0.92rem;
+  font-size: var(--label);
   margin: 10px 0;
 }
 @media (max-width: 820px) {
@@ -1320,7 +1352,7 @@ header {
 .street .works p {
   color: inherit;
   margin: 5px 0;
-  font-size: 0.94rem;
+  font-size: var(--label);
 }
 #root .works .check {
   margin: 8px 0;
@@ -1331,12 +1363,12 @@ header {
 }
 .street .workSources summary {
   color: var(--pine);
-  font-size: 0.9rem;
+  font-size: var(--support);
 }
 #root .works button,
 #root .avoid {
   display: block;
-  font-size: 0.9rem;
+  font-size: var(--support);
   min-height: 44px;
   margin: 10px 0;
   border: 1px solid var(--brand);
@@ -1362,8 +1394,8 @@ header {
   color: var(--pine);
   padding: 5px 12px;
   border-radius: 22px;
-  font-size: 0.84rem;
-  font-weight: 650;
+  font-size: var(--caption);
+  font-weight: 600;
 }
 .community p {
   margin: 8px 0;
@@ -1374,7 +1406,7 @@ header {
   border-top: 1px solid var(--line);
 }
 #root .community button {
-  font-size: 0.92rem;
+  font-size: var(--label);
   min-height: 44px;
 }
 .community dialog {
@@ -1409,7 +1441,7 @@ header {
 }
 .gpsStats {
   padding: 10px 0;
-  font-size: 0.9rem;
+  font-size: var(--support);
 }
 .gps h3 {
   font-size: clamp(1.25rem, 4vw, 1.9rem);
@@ -1426,7 +1458,7 @@ header {
 .gpsOverview {
   display: block;
   margin-top: 16px;
-  font-size: 0.84rem;
+  font-size: var(--caption);
 }
 .gps ol {
   list-style: decimal;
@@ -1442,7 +1474,7 @@ header {
   border: 1px solid var(--pine);
 }
 .gpsStats strong {
-  font-size: 1.1rem;
+  font-size: var(--subhead);
 }
 
 /* Optional network chat. Keep the runtime mounted for discovery and consent. */
@@ -1456,7 +1488,7 @@ header {
   align-items: center;
   gap: 1rem;
   padding: 1.35rem 0;
-  font-size: 1.08rem;
+  font-size: var(--subhead);
   cursor: pointer;
   font-weight: 700;
 }
@@ -1469,7 +1501,7 @@ header {
 }
 #assistant > summary span span {
   display: block;
-  font-size: 0.88rem;
+  font-size: var(--support);
   font-weight: 400;
   color: var(--muted);
 }
@@ -1610,15 +1642,14 @@ header {
 }
 
 /* Planning and first visit */
-.start h1 em {
+.start h1 span {
   color: var(--brand);
-  font-weight: 400;
 }
 #root .tripForm label {
   margin-block: 16px;
 }
 #root .tripForm .fields label {
-  margin: 0 0 18px;
+  margin: 0 0 16px;
 }
 #root .tripForm label:has(+ .upcoming) {
   margin-bottom: 4px;
@@ -1631,14 +1662,6 @@ header {
 #root .tripForm :is(input, select):focus-visible,
 #root textarea:focus-visible {
   border-color: var(--brand);
-}
-#root .request {
-  margin-top: 14px;
-  border: 1px solid var(--line);
-  background: var(--surface);
-}
-.request .detail {
-  color: var(--muted);
 }
 #root .request textarea {
   min-height: 78px;
@@ -1653,14 +1676,14 @@ header {
   gap: 32px;
 }
 .guide h2 {
-  font-size: 1.25rem;
+  font-size: var(--heading);
   margin-bottom: 24px;
 }
 .guide ol {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   margin: 0;
-  font-size: 0.92rem;
+  font-size: var(--label);
 }
 .guide li {
   position: relative;
@@ -1691,7 +1714,7 @@ header {
   color: var(--ink);
 }
 .guide p {
-  font-size: 0.9rem;
+  font-size: var(--support);
   margin: 6px 0 0;
 }
 #root .guide .challenge {
@@ -1711,6 +1734,9 @@ header {
   place-items: center;
 }
 @media (max-width: 960px) {
+  .start h1 {
+    text-wrap: balance;
+  }
   .start h1 br {
     display: none;
   }
@@ -1747,13 +1773,7 @@ header {
   .guide li:last-child {
     padding-bottom: 0;
   }
-  .start h1 {
-    text-wrap: balance;
-  }
-  .request .row {
-    display: grid;
-    grid-template-columns: 1fr;
-  }
+
   #root .tabs {
     justify-content: space-between;
     gap: 4px;
@@ -1764,8 +1784,8 @@ header {
 .decision {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 32px;
-  align-items: center;
+  gap: var(--gutter);
+  align-items: stretch;
   margin: 12px 0 26px;
 }
 .decision > :only-child {
@@ -1776,18 +1796,26 @@ header {
   margin: 0;
   border: 1px solid #38645d;
 }
+.verdict,
+.decision .rail {
+  display: flex;
+  flex-direction: column;
+}
+.decision .railFoot {
+  margin-top: auto;
+}
 .decision .notice {
-  margin: 18px 0;
+  margin: 0 0 16px;
 }
 .decision h2 {
-  font-size: 1.22rem;
+  font-size: var(--heading);
 }
 .decision h1 {
   margin-top: 0;
   text-wrap: balance;
 }
 .tripActions {
-  margin-top: 16px;
+  margin-top: auto;
   gap: 10px;
 }
 .tripActions [role="status"] {
@@ -1799,7 +1827,7 @@ header {
   display: flex;
   flex-wrap: wrap;
   gap: 8px 18px;
-  font-size: 0.9rem;
+  font-size: var(--support);
 }
 .jumpLinks {
   border-top: 1px solid var(--line);
@@ -1825,10 +1853,11 @@ header {
   scroll-margin-top: 20px;
 }
 #root .connections {
-  gap: clamp(20px, 4vw, 56px);
+  gap: var(--gutter);
+  align-items: stretch;
 }
-.connections > section {
-  padding-top: 18px;
+.connections > section ol {
+  margin-bottom: 0;
 }
 .connections textarea {
   display: block;
@@ -1837,22 +1866,17 @@ header {
 .connections aside p:last-of-type {
   margin-bottom: 0;
 }
-.street.panel,
-.sources.panel,
-.connections aside,
-.hosted {
-  padding: clamp(18px, 2.6vw, 32px);
-}
+
 .mapJump {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  font-size: 0.92rem;
+  font-size: var(--label);
 }
 .alertsGrid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 16px;
+  gap: var(--gutter);
 }
 .street .alertsGrid > * {
   background: var(--wash);
@@ -1860,15 +1884,41 @@ header {
   padding: 18px;
   margin: 0;
   border-radius: 16px;
-  font-size: 0.94rem;
+  font-size: var(--label);
   color: var(--ink);
 }
 .alertsGrid h3 {
-  font-size: 1rem;
+  font-size: var(--subhead);
+  margin: 0;
+  line-height: 1.4;
 }
+.alertsGrid .community .row {
+  align-items: flex-start;
+}
+.alertsGrid .connection {
+  padding: 2px 10px;
+  line-height: 1.5;
+}
+.street .alertsGrid > * {
+  display: flex;
+  flex-direction: column;
+}
+.street .alertsGrid details {
+  margin-top: auto;
+  padding: 12px 0 0;
+  border-top: 1px solid var(--line);
+}
+.street .alertsGrid .check {
+  margin: 4px 0 12px;
+}
+.street .alertsGrid p {
+  font-size: var(--label);
+  margin: 8px 0 16px;
+}
+
 .street .reportInfo {
   padding: 10px 0;
-  font-size: 0.9rem;
+  font-size: var(--support);
   border: none;
 }
 .street .works p {
@@ -1905,7 +1955,7 @@ header {
   border-top: 1px solid var(--line);
 }
 .followup p {
-  font-size: 0.92rem;
+  font-size: var(--label);
 }
 @media (max-width: 960px) {
   .decision {
@@ -1942,9 +1992,105 @@ header {
     padding-inline: 12px;
   }
   .decision .railNodes {
-    font-size: 0.9rem;
+    font-size: var(--support);
   }
   .streetHead small {
     letter-spacing: 0.06em;
+  }
+}
+
+/* Paired fields and actions share one baseline and target height. */
+#root .tripForm :is(select, input) {
+  height: var(--control);
+}
+
+#root .tripForm .example span,
+.primary span {
+  font-size: 1.125rem;
+  line-height: 1;
+}
+#root .tripForm .detail {
+  margin-top: 0;
+}
+
+#root .request label,
+#root .tripForm label {
+  line-height: 1.5;
+}
+.tripForm {
+  display: flex;
+  flex-direction: column;
+}
+
+#root .tripForm > label + label {
+  margin-top: 0;
+}
+#root .utilities .chat {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+}
+#root .utilities .theme {
+  width: 44px;
+  height: 44px;
+}
+#root .connections li:last-child {
+  padding-bottom: 0;
+}
+#root .connections li h3 {
+  margin: 4px 0 6px;
+}
+.connections aside textarea {
+  margin: 0 0 6px;
+}
+.connections aside .detail {
+  margin-top: 4px;
+}
+#root .streetHead label {
+  line-height: 1.5;
+}
+#root input[type="checkbox"] {
+  align-self: flex-start;
+}
+#root .followup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+#root .followup :is(h3, p) {
+  flex-basis: 100%;
+  margin: 0;
+}
+#root .followup button {
+  flex: 1 1 320px;
+}
+#root .guide .challenge {
+  padding: var(--gutter);
+}
+.guide li strong,
+.guide .challenge {
+  font-size: var(--label);
+}
+.guide li p,
+.guide .challenge span span {
+  line-height: 1.5;
+  font-size: var(--support);
+}
+@media (min-width: 961px) {
+  #root .connections {
+    grid-template-columns: 1fr 1fr;
+  }
+  .start .intro > .city {
+    flex: none;
+  }
+}
+@media (max-width: 960px) {
+  #root .request,
+  #root .tripForm {
+    padding: var(--inset);
+  }
+  .start section > p {
+    max-width: none;
   }
 }

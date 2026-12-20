@@ -1,3 +1,4 @@
+import { arrivalLabel } from "./display.ts";
 import { useCommunity } from "./useCommunity.ts";
 import { fetchWorks, refreshed } from "./works.ts";
 import { TripRequest } from "./TripRequest.tsx";
@@ -608,7 +609,7 @@ function Planner() {
                   · {stations[places[trip.space].stop].name}
                   <br />
                   {timing && timing + " · "}
-                  {trip.date} at {trip.time} New York time
+                  {arrivalLabel(trip.date, trip.time)}
                 </p>
               )}
               {trip.practice && (
@@ -716,7 +717,7 @@ function Planner() {
                     ? "Practice scenario"
                     : trip.space
                       ? stations[places[trip.space].stop].name
-                      : "New York City · 4 stations · 6 destinations"}
+                      : "NYC · 4 stations · 6 destinations"}
                 </small>
                 <h1>
                   {trip.practice ? (
@@ -724,14 +725,14 @@ function Planner() {
                   ) : (
                     <>
                       From platform <br />
-                      to <em>entrance.</em>
+                      to <span>entrance.</span>
                     </>
                   )}
                 </h1>
                 <p>
                   {trip.practice
                     ? "Try a fictional trip to Juniper Theatre. Change a door policy and see how it affects your options."
-                    : "Check elevators, street crossings and step-free entrances. Describe your trip or choose the details."}
+                    : "Check elevators, street crossings and step-free entrances. Type your trip or use the form."}
                 </p>
                 <City practice={trip.practice} />
                 {!trip.practice && (
@@ -790,7 +791,8 @@ function Planner() {
                       show("review");
                     }}
                   >
-                    Try Uptown to Beacon Theatre →
+                    Try Uptown to Beacon Theatre{" "}
+                    <span aria-hidden="true">→</span>
                   </button>
                 )}
                 {trip.practice ? (
@@ -861,7 +863,7 @@ function Planner() {
                           set({ ...trip, dir: e.target.value as Trip["dir"] })
                         }
                       >
-                        <option value="">Select direction</option>
+                        <option value="">Choose a direction</option>
                         <option value="uptown">Uptown</option>
                         <option value="downtown">Downtown</option>
                       </select>
@@ -874,7 +876,7 @@ function Planner() {
                         warn("");
                       }}
                     >
-                      Set time to about 30 min from now
+                      Arrive in about 30 minutes
                     </button>
                     <div className="fields">
                       <label>
@@ -903,13 +905,13 @@ function Planner() {
                   </>
                 )}
                 {error && <p role="alert">{error}</p>}
-                <button className="primary">
-                  {trip.practice ? "Check practice trip" : "Check my trip"}{" "}
-                  <span aria-hidden="true">→</span>
-                </button>
-                <span className="detail">
-                  Review before sharing. No account or API key needed.
-                </span>
+                <div className="planActions">
+                  <span className="detail">You approve each check.</span>
+                  <button className="primary">
+                    {trip.practice ? "Check practice trip" : "Check my trip"}{" "}
+                    <span aria-hidden="true">→</span>
+                  </button>
+                </div>
               </form>
             </div>
             {!trip.practice && (
@@ -927,15 +929,15 @@ function Planner() {
                     <li>
                       <strong>Check both ends</strong>
                       <p>
-                        The transit agent checks elevator reports. The venue
-                        agent finds the entrance.
+                        Transit checks elevator reports. The venue identifies
+                        your entrance.
                       </p>
                     </li>
                     <li>
                       <strong>Inspect the route</strong>
                       <p>
-                        Review mapped crossings, avoid a blockage and see what
-                        still needs confirmation.
+                        Check crossings, avoid blockages and review any gaps in
+                        the data.
                       </p>
                     </li>
                   </ol>

@@ -15,12 +15,44 @@ try {
   async function inspect(state) {
     for (const colorScheme of ["dark", "light"]) {
       await page.emulateMedia({ colorScheme });
-      for (const width of [320, 375, 441, 600, 761, 820, 961, 1024, 1360]) {
+      for (const width of [
+        320, 375, 441, 600, 761, 820, 920, 961, 1024, 1150, 1360,
+      ]) {
         await page.setViewportSize({ width, height: 850 });
         const misses = await page.evaluate(() => {
           const failures = [];
           if (document.documentElement.scrollWidth > innerWidth)
             failures.push("overflow");
+          function aligned(selector, edges) {
+            const boxes = [...document.querySelectorAll(selector)].map((el) =>
+              el.getBoundingClientRect(),
+            );
+            for (const edge of edges) {
+              if (boxes.some((box) => Math.abs(box[edge] - boxes[0][edge]) > 1))
+                failures.push([selector, edge, boxes.map((box) => box[edge])]);
+            }
+          }
+          aligned("nav, main, #assistant", ["left", "right"]);
+          aligned(".utilities > *", ["top", "bottom"]);
+          aligned(".tripForm select, .tripForm input", ["height"]);
+          if (innerWidth > 440) aligned(".fields input", ["top", "bottom"]);
+          if (innerWidth > 960) {
+            for (const pair of [
+              ".intro, .tripForm",
+              ".planActions button",
+              ".verdict, .decision .rail",
+              ".connections > .panel",
+              ".connections > .panel > h2",
+            ]) {
+              aligned(pair, ["top", "bottom"]);
+            }
+          } else {
+            aligned(".request textarea, .tripForm select", ["left", "right"]);
+          }
+          if (innerWidth > 680) {
+            aligned(".alertsGrid h3", ["top"]);
+            aligned(".workSources, .reportInfo", ["top", "bottom"]);
+          }
           for (const target of document.querySelectorAll(
             "button, input, select, textarea, summary, a[href]:not(.skip)",
           )) {
@@ -44,7 +76,7 @@ try {
     console.log(
       "PASS",
       state,
-      "control hit targets at nine widths in both themes",
+      "control targets and alignment at eleven widths in both themes",
     );
   }
   await page.goto(origins.planner);

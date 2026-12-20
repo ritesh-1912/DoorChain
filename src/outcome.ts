@@ -1,3 +1,4 @@
+import { checkedAt } from "./display.ts";
 import { streetSummary } from "./street.ts";
 import { clock } from "../sdk/index.ts";
 import { places, stations, revision, type Space } from "./catalog.ts";
@@ -42,7 +43,7 @@ export function decide(
     trip,
     session,
     notes,
-    checked: new Date().toLocaleString(),
+    checked: checkedAt(Date.now()),
     sessionAllowed,
   };
   if (trip.practice) {

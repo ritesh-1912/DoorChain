@@ -1,3 +1,4 @@
+import { arrivalLabel, checkedAt } from "./display.ts";
 import { StreetMap } from "./StreetMap.tsx";
 import { AgentMap } from "./AgentMap.tsx";
 import { places, stations, revision } from "./catalog.ts";
@@ -113,6 +114,7 @@ export function Results({
   testBuffer: (buffer: number) => void;
 }) {
   const { trip: t, policy: p, lift, door } = o;
+  const direction = t.dir === "uptown" ? "Uptown" : "Downtown";
   const needsRetry = t.practice ? !p : !lift || lift.stale || !door;
   const place = places[t.space || "studio"],
     stopName = stations[place.stop].name;
@@ -176,7 +178,7 @@ export function Results({
         </button>
       </div>
       <div className="decision">
-        <div>
+        <div className="verdict">
           <h1 className="resultTitle">
             {t.practice ? "Studio A" : place.name}
           </h1>
@@ -186,7 +188,7 @@ export function Results({
                 " platform arrival · Target 19:00 · " +
                 t.buffer +
                 " min buffer"
-              : t.dir + " · " + t.date + " · " + t.time + " New York time"}
+              : direction + " · " + arrivalLabel(t.date, t.time)}
           </p>
           <section
             role="status"
@@ -278,11 +280,11 @@ export function Results({
         />
       )}
       <div id="connections" tabIndex={-1} className="columns connections">
-        <section>
+        <section className="panel">
           <h2>{offer ? "Proposed connections" : "Your connections"}</h2>
           {!t.practice ? (
             <ol>
-              <LinkRow tag="1" title={t.dir + " platform"}>
+              <LinkRow tag="1" title={direction + " platform"}>
                 {lift ? (
                   <>
                     {lift.id} · {lift.serving}
@@ -457,8 +459,7 @@ export function Results({
           {lift && (
             <>
               <p>
-                Elevator data fetched {new Date(lift.revision).toLocaleString()}
-                .{" "}
+                Elevator data fetched {checkedAt(lift.revision)}.{" "}
                 {lift.timeVerified
                   ? ""
                   : "Times shown as listed. Time zone unverified, so no time-based verdict."}

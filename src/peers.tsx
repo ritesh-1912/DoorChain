@@ -1,3 +1,4 @@
+import { checkedAt } from "./display.ts";
 import React, { useState, useEffect } from "react";
 import { clock, minutes, pack, type Pack } from "../sdk/index.ts";
 import { role, origins } from "./bridge.ts";
@@ -248,7 +249,7 @@ function Lifts({ id }: { id: Stop }) {
               " · " +
               snap.reports.length +
               " listed disruptions · fetched " +
-              new Date(snap.revision).toLocaleString() +
+              checkedAt(snap.revision) +
               (snap.failed ? " · stale" : "")
             );
           } catch {

@@ -82,14 +82,6 @@ export function CommunityPanel({
           }
         </span>
       </div>
-      <details className="reportInfo">
-        <summary>When does a report change my route?</summary>
-        <p className="detail">
-          One report warns you. Two browsers on separate networks trigger a
-          detour for arrivals during the overlap of their 90-minute reports.
-          Conditions can change.
-        </p>
-      </details>
       <div role="status">
         {message && <p>{message}</p>}
         {community.state === "offline" ? (
@@ -135,6 +127,14 @@ export function CommunityPanel({
           </div>
         ))}
       </div>
+      <details className="reportInfo">
+        <summary>How reports affect routing</summary>
+        <p className="detail">
+          One report warns you. Two browsers on separate networks trigger a
+          detour for arrivals during the overlap of their 90-minute reports.
+          Conditions can change.
+        </p>
+      </details>
       <dialog
         ref={dialog}
         aria-labelledby="confirm-report"

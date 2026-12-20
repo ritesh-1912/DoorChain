@@ -18,10 +18,16 @@ The interface separates a real New York evidence check from a fictional theatre 
 | Practice | Open the venue editor, confirm an edit and recheck. Compare the offer with the original buffer before applying it. | [Offer](screens/offer.png) |
 | Saved | Review the exact text before saving locally. A changed result flags the earlier copy. Replace or delete it only after confirmation. | [Recovery checks](checks/release.txt) |
 
+## Reading the result
+
+The verdict and replay share the first row on wide screens. On phones the verdict and actions come first. The route links move keyboard focus to the map, connections, evidence or hosted questions. As a separate option, **Agent Chat** opens a setup panel for a visitor’s own model.
+
+![Beacon result with an unconfirmed connection and a two-read exchange](screens/decision.png)
+
 ## Presentation and accessibility
 
 The [stylesheet](../src/style.css) defines system light and dark themes with per-origin overrides. A north-up diagram accompanies text descriptions of each crossing and any remaining endpoint gap. Live status regions announce changed checks and turn cues. Color alone cannot communicate an exclusion.
 
-The release checks include reduced-motion keyboard interaction at 320 CSS pixels, mobile and desktop layouts, and selected axe rules. These checks do not establish WCAG compliance. Independent screen reader and zoom evaluation remain open.
+The [layout test](../tests/layout.mjs) checks the center of visible controls in Chrome at nine widths from 320 to 1360 CSS pixels in both themes. This can catch covered buttons even when the page fits the viewport. The release checks include reduced-motion keyboard interaction at 320 CSS pixels, mobile and desktop layouts, and selected axe rules. These checks do not establish WCAG compliance. Independent screen reader and zoom evaluation remain open.
 
 The original [design board](DOORCHAIN.svg) and [preview](DOORCHAIN.png) document the first Lincoln Center concept. Use the screenshots above for the implemented flows.

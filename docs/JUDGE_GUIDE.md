@@ -18,9 +18,9 @@ Someone heading to a show needs to know where the elevator leaves them, which en
 
 **Compare the platforms.** Enter “I need step-free access to Beacon Theatre tomorrow at 7 pm” and choose **Plan trip**. Choose **Check both**, review the time and approve the sites. Switch between EL239 and EL240. Both use the same venue response. The exchange shows the three reads. No hosted model receives the original request.
 
-**Start with a real NYC lookup.** Choose **Try Uptown to Beacon Theatre**. Check the proposed time and select **Check selected sources**. The station record identifies elevator EL239 and the venue lists 2124 Broadway. The crossing remains unverified. Choose **Check access** to return to the planner.
+**Start with a real NYC lookup.** Choose **Try Uptown to Beacon Theatre**. Check the proposed time and select **Check selected sources**. The station record identifies elevator EL239 and the venue lists 2124 Broadway. The crossing remains unverified. Use the arrows in **Agent exchange** to replay how each site contributed. Choose **Check access** to return to the planner.
 
-**Try a blocked crossing.** On the Beacon result, expand NYC updates and inspect the dates. Open the first crossing and choose **Avoid this crossing**. Compare the new distance and curb evidence. Clear your exclusion to restore the previous search. This action changes only your trip. Real permit counts will vary.
+**Try a blocked crossing.** On the Beacon result, expand NYC updates and inspect the dates. Select **Map and crossings**, open the first crossing and choose **Avoid this crossing**. Compare the new distance and curb evidence. Clear your exclusion to restore the previous search. This action changes only your trip. Real permit counts will vary.
 
 **Test the street evidence.** Enter “Uptown to David Geffen Hall lobby in 40 minutes”. After approval, inspect the Broadway crossing and switch on the lowered or flush curb requirement. The path changes from about 210 m to 366 m. Try the same filter at Poster House to see how missing evidence prevents a match. These examples require usable elevator and entrance records.
 

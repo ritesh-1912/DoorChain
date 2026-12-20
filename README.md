@@ -17,6 +17,8 @@
 
 The structured planner works without an account or API key. The New York pilot covers four stations and six destinations. Live records can change. The practice theatre and timetable are fictional. Doorchain cannot certify step-free access, guarantee elevator operation or book a trip.
 
+Start with **Try Uptown to Beacon Theatre** for a quick preview. After you approve the checks, **Recheck** and **Save summary** sit beside the verdict. Use **Map and crossings** to inspect the route. **Sources** opens the evidence section. To replay the agent exchange, use the arrows on the result.
+
 ![Doorchain planner with the NYC form and practice shortcut](docs/screens/planner.png)
 
 ## Try a disruption
@@ -124,7 +126,7 @@ Open [the planner](http://127.0.0.1:4310), [venue](http://127.0.0.1:4311) or [tr
 
 1. Select a direction and space. Approve the sources you want to check. The form uses Cognizant’s ActionBridgeClient to read structured evidence across origins. No LLM interprets the timing constraints.
 2. Try **Practice** at 18:40 with zero buffer. Open the independent venue editor, confirm the 18:45 east cutoff and recheck in the original tab. West arrives at 18:56. Set the buffer to five minutes to see the earlier offer. Select it and approve the recheck to reach Studio A at 18:40.
-3. **Ask Doorchain** runs the published agent network in your browser. Configure a tool-capable model in AI model settings. Try “Ask the venue agent which entrance serves the studio. Include its source revision.” Check the consent card before approving and compare with the form. No site-funded key is provided. Provider usage may incur charges. Never paste credentials in chat.
+3. **Ask Doorchain** runs the published agent network in your browser. Open **Agent Chat** in the header or expand **Ask Doorchain** at the bottom of the page. Configure a tool-capable model in AI model settings. Try “Ask the venue agent which entrance serves the studio. Include its source revision.” Check the consent card before approving and compare with the form. No site-funded key is provided. Provider usage may incur charges. Never paste credentials in chat.
 
 [Project plan](PLAN.md) · [Architecture](docs/ARCHITECTURE.md) · [Data evidence and terms](docs/FEASIBILITY.md) · [Reusable evaluator](sdk/README.md) · [Verification](docs/VERIFICATION.md)
 
@@ -147,6 +149,7 @@ After installing dependencies, use the following commands to verify the live sit
 npm run cloud
 node tests/published.mjs
 npm run verify:cloud
+DOORCHAIN_CLOUD=1 node tests/layout.mjs
 AGENTIC_WEB=/path/to/agentic-web npm run conformance:cloud
 ```
 

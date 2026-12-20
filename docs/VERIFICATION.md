@@ -1,6 +1,22 @@
-# Public HTTPS verification • 18 Dec 2026 IST
+# Public HTTPS verification
 
 [Planner](https://doorchain-planner.doorchain-1912.workers.dev/) · [Venue](https://doorchain-venue.doorchain-1912.workers.dev/) · [Transit](https://doorchain-transit.doorchain-1912.workers.dev/)
+
+## Interface release · 20 Dec 2026 IST
+
+[Release 9725bc6](https://github.com/ritesh-1912/DoorChain/tree/9725bc6) passed the [Stage 1 checker](https://github.com/cognizant-ai-labs/agentic-web/tree/b33d11b) on all three public origins. The checker used scripted model responses and skipped the optional live Otari request. All 281 public files matched the production build. TypeScript and all 110 local unit tests passed.
+
+| Site | Production file matches | Cloudflare Worker version |
+| --- | ---: | --- |
+| Planner | 93 | 2555862b-8353-4d42-aed2-a6a91ea2b6fc |
+| Venue | 94 | 7d5e3739-376a-4b00-b30a-ea49efa74333 |
+| Transit | 94 | 2b678b08-affd-48c2-b162-342155aa61ed |
+
+The [layout test](../tests/layout.mjs) passed on the live planner, expanded agent chat, approval screen and Beacon Theatre result in both themes at 320, 375, 441, 600, 761, 820, 961, 1024 and 1360 CSS pixels. The test checks page width and verifies which element receives a click at the center of each visible control. The separate [theme checks](../tests/theme.mjs) include the expanded chat on all three sites. The live mobile practice flow made two initial, four recovery and two confirmation reads.
+
+Run `DOORCHAIN_CLOUD=1 node tests/layout.mjs` after `npm run cloud`. These Chrome checks cover selected states and automated accessibility rules. They cannot establish full accessibility or real-world travel conditions.
+
+## Previous release · 18 Dec 2026 IST
 
 For the [release build](https://github.com/ritesh-1912/DoorChain/tree/3c3adf9), the official [Cognizant checker](https://github.com/cognizant-ai-labs/agentic-web/tree/0cd82ff6903be79df42efb6abe1b42741f71594b/conformance) returned **Stage 1 PASS** on all three public origins without the local flag. We ran checker revision 0cd82ff. Its checker and runtime directories are unchanged from the pinned revision 5c4ca2b. The checker used its scripted model responses and skipped the live Otari request because no provider key was supplied.
 

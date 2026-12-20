@@ -12,7 +12,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { wall, nextArrival } from "./evidence.ts";
 import {
-  read,
+  approvedReads,
   origins,
   role,
   scenario,
@@ -328,6 +328,19 @@ function Planner() {
     const activity = startActivity(update, stop.signal);
     const messages: string[] = [];
     const signal = AbortSignal.any([stop.signal, AbortSignal.timeout(30000)]);
+    try {
+      await checkTrip(stop, signal, activity, messages);
+    } finally {
+      stop.abort();
+    }
+  }
+  async function checkTrip(
+    stop: AbortController,
+    signal: AbortSignal,
+    activity: ReturnType<typeof startActivity>,
+    messages: string[],
+  ) {
+    const read = approvedReads(signal);
     const city =
       !trip.practice && allow.venue && allow.transit
         ? fetchWorks(signal)
@@ -347,7 +360,7 @@ function Planner() {
               : trip.practice
                 ? "Platform arrival"
                 : "Elevator reports",
-            () => read(peer, args[peer], signal),
+            () => read(peer, args[peer]),
           );
         } catch {
           messages.push(
@@ -369,7 +382,7 @@ function Planner() {
         record = await activity.read(
           "transit",
           "Compare " + dir + " platform",
-          () => read("transit", { ...args.transit, direction: dir }, signal),
+          () => read("transit", { ...args.transit, direction: dir }),
           "Rechecking",
         );
       } catch {
@@ -411,20 +424,14 @@ function Planner() {
             activity.read(
               "transit",
               "Earlier service by " + clock(latest),
-              () =>
-                read(
-                  "transit",
-                  { latest: clock(latest) },
-                  signal,
-                  "find_arrival",
-                ),
+              () => read("transit", { latest: clock(latest) }, "find_arrival"),
               "Searching",
             ),
           () =>
             activity.read(
               "venue",
               "Confirm door policy",
-              () => read("venue", args.venue, signal),
+              () => read("venue", args.venue),
               "Rechecking",
             ),
           next.trace,

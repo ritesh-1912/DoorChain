@@ -6,7 +6,7 @@ Your train arrives at 6:40 pm. You use a wheelchair and need five minutes to set
 
 ## Try the negotiation
 
-1. [Open Doorchain](https://doorchain-planner.doorchain-1912.workers.dev/) in Chrome. Choose **Try a door closing early**, then **Check selected sources**. No account or API key is required.
+1. [Open Doorchain](https://doorchain-planner.doorchain-1912.workers.dev/) in Chrome. Under **How your trip is checked**, choose **Try a door closing early**, then **Check selected sources**. No account or API key is required.
 2. Open **Edit venue policy** on the venue site. Confirm the 18:45 cutoff and keep the west ramp confirmed.
 3. Return to the planner, choose **Recheck updated policy** and approve both sources. Watch **Agent exchange** as the planner works backward from the deadline, requests an earlier train and checks the venue revision again before offering 18:30.
 4. Change the buffer from five minutes to four. The west ramp now works with the original train.
@@ -39,11 +39,13 @@ We used Codex to build the routing logic and test failures that can change a tra
 
 ## What we verified
 
-The [December 20 release](https://github.com/ritesh-1912/DoorChain/blob/main/docs/VERIFICATION.md) passed Cognizant Stage 1 on all three sites with scripted model responses. All 281 public files matched the build and 112 unit tests passed.
+The [December 20 release](https://github.com/ritesh-1912/DoorChain/blob/main/docs/VERIFICATION.md) passed Cognizant Stage 1 on all three sites with scripted model responses. All 281 public files matched the build and 115 unit tests passed.
 
 We found that a button could still work while sitting out of line with its neighbour. Our [Chrome layout test](https://github.com/ritesh-1912/DoorChain/blob/main/tests/layout.mjs) now checks alignment and whether controls are covered. It passed 88 combinations of four screens, eleven widths from 320 to 1360 pixels, and both themes. These are automated checks. We have yet to measure outcomes with travellers.
 
-Earlier live checks covered all 12 NYC destination and direction pairs and six hosted assistant prompts.
+In a live comparison, the model suggested downtown when we only asked to change venues. We fixed that. **Compare Beacon Theatre** now keeps the approved uptown direction (EL239). Asking for the other direction switches to EL240. A follow-up about the door reuses the checked entrance without contacting either partner again.
+
+All six hosted assistant prompts returned the expected result. Earlier live checks covered all 12 NYC destination and direction pairs. [Follow the demo step by step](https://github.com/ritesh-1912/DoorChain/blob/main/docs/JUDGE_GUIDE.md).
 
 In an isolated production rehearsal, one blockage report warned the traveller. A second independent report changed the remaining route from 158 m to 208 m. Two clear reports restored 158 m. We simulated GPS and separate networks without posting a public blockage.
 

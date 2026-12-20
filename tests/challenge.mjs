@@ -18,13 +18,17 @@ try {
   const check = () => click(page, "Check selected sources");
   const wait = (text) => page.locator("main").getByText(text).first().waitFor();
   const requests = [];
+  const bridges = [];
   page.on("request", (req) => {
+    if (new URL(req.url()).pathname === "/bridge/action-bridge.html")
+      bridges.push(new URL(req.url()).origin);
     if (req.url().includes("/api/evidence")) requests.push(new URL(req.url()));
   });
   await page.goto(origins.planner);
   await page.locator(".challenge").click();
   await wait(/5 min buffer/);
   assert.equal(requests.length, 0);
+  assert.equal(bridges.length, 0);
   await check();
   await wait(/Arrive at 18:50/);
   assert.equal(requests.length, 2);
@@ -78,9 +82,17 @@ try {
   await wait("Plan updated");
   await wait(/20 minutes to spare/);
   assert.equal(requests.length, 8);
+  // Three approvals, each with a fresh bridge per peer. Recovery reuses
+  // those connections but still performs all four evidence requests.
+  assert.equal(bridges.length, 6);
+  assert.equal(
+    await page.locator('iframe[src*="action-bridge.html"]').count(),
+    0,
+  );
   for (const origin of [origins.transit, origins.venue]) {
     assert.equal(requests.filter((r) => r.origin === origin).length, 4);
-    console.log("4 reads", origin);
+    assert.equal(bridges.filter((peer) => peer === origin).length, 3);
+    console.log("4 reads, 3 bridge connections", origin);
   }
   console.log(
     "PASS mobile guided challenge · 2 initial + 4 recovery + 2 confirmation requests",

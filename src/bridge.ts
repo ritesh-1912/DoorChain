@@ -40,12 +40,7 @@ export function scenario() {
   return key;
 }
 // Only obtain a manifest after the user has approved this origin and exact fields.
-export async function read(
-  peer: Peer,
-  args: Fields,
-  signal: AbortSignal,
-  name = "read_" + peer,
-) {
+async function connect(peer: Peer, signal: AbortSignal) {
   const base = origins[peer];
   const response = await fetch(base + "/agent-manifest.json", {
     signal,
@@ -71,6 +66,23 @@ export async function read(
   signal.addEventListener("abort", stop, { once: true });
   try {
     await client.connect();
+    return client;
+  } catch (err) {
+    signal.removeEventListener("abort", stop);
+    stop();
+    throw err;
+  }
+}
+
+// Only reuse the transport within one approval. Ask for the current catalog
+// and execute a new request every time, including policy reconfirmations.
+export function approvedReads(signal: AbortSignal) {
+  const clients = new Map<Peer, ReturnType<typeof connect>>();
+  return async (peer: Peer, args: Fields, name = "read_" + peer) => {
+    signal.throwIfAborted();
+    if (!clients.has(peer)) clients.set(peer, connect(peer, signal));
+    const client = await clients.get(peer)!;
+    signal.throwIfAborted();
     const catalog = await client.request("catalog");
 
     if (
@@ -87,8 +99,17 @@ export async function read(
     });
     if (result?.ok === false) throw Error("No confirmed evidence");
     return result;
+  };
+}
+
+export async function read(peer: Peer, args: Fields, signal: AbortSignal) {
+  const scope = new AbortController();
+  try {
+    return await approvedReads(AbortSignal.any([signal, scope.signal]))(
+      peer,
+      args,
+    );
   } finally {
-    signal.removeEventListener("abort", stop);
-    stop();
+    scope.abort();
   }
 }

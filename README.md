@@ -122,6 +122,8 @@ npm ci
 npm run dev
 ```
 
+If Node cannot verify the MTA feed certificate on a Mac, start the built sites with `node --use-system-ca --experimental-strip-types server/start.mjs` to include trusted system certificates. Keep TLS verification enabled.
+
 Open [the planner](http://127.0.0.1:4310), [venue](http://127.0.0.1:4311) or [transit](http://127.0.0.1:4312). Use the exact origins. Each site has its own browser network, agent manifest, action registry and UI. The local command builds once. Restart after source changes. The transit feed can take a few seconds to populate. For a local practice run, use `OFFLINE=1 npm run dev`. This disables the Node server’s MTA downloads and city notices. It does not block user-initiated links or external model requests. Public community writes, WebSocket delivery and Workers AI require the Cloudflare deployment.
 
 1. Select a direction and space. Approve the sources you want to check. The form uses Cognizant’s ActionBridgeClient to read structured evidence across origins. No LLM interprets the timing constraints.

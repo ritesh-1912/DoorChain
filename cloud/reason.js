@@ -1,5 +1,5 @@
 import { plan, turn, nextChecks } from "../src/turn.ts";
-import { space } from "../src/catalog.ts";
+import { places, space } from "../src/catalog.ts";
 const model = "@cf/meta/llama-3.1-8b-instruct-fp8-fast";
 const field = (values) => ({ type: "string", enum: values });
 const planning =
@@ -69,6 +69,36 @@ export async function reason(request, env) {
       );
       if (!selection.success) return fail(502);
       const value = selection.data;
+      // Bind clear edits to the last approved trip. A valid model response
+      // can still change a field the traveller never asked to change.
+      const question = data.question
+        .toLowerCase()
+        .replace(/[?.!]+$/, "")
+        .trim();
+      const destination = space.options.find(
+        (id) => question === "compare " + places[id].name.toLowerCase(),
+      );
+      if (value.tool !== "unsupported") {
+        if (destination) {
+          value.space = destination;
+          value.direction = data.current.direction;
+          value.tool = "compare";
+        } else if (
+          /^(what about )?(the )?(other|opposite) direction$/.test(question)
+        ) {
+          value.space = data.current.space;
+          value.direction =
+            data.current.direction === "uptown" ? "downtown" : "uptown";
+        } else if (question === "which door there") {
+          Object.assign(value, data.current, { tool: "entrance" });
+        } else if (
+          !/\b(up[ -]?town|down[ -]?town|north(bound)?|south(bound)?|direction|opposite|reverse|return|back|other|switch|flip)\b/.test(
+            question,
+          )
+        ) {
+          value.direction = data.current.direction;
+        }
+      }
       if (
         value.tool !== "unsupported" &&
         (value.direction !== data.current.direction ||

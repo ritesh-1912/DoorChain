@@ -75,3 +75,53 @@ it("prevents the reviewer from masking an outage", async () => {
     ).status,
   ).toBe(502);
 });
+it("keeps the approved direction when comparing venues, even if the model switches it", async () => {
+  for (const question of [
+    "Compare Beacon Theatre",
+    "Could we try Beacon Theatre instead?",
+  ]) {
+    const response = await decide(
+      { ...request, question },
+      {
+        tool: "compare",
+        space: "beacon",
+        direction: "downtown",
+      },
+    );
+    expect((await response.json()).plan).toEqual({
+      ...current,
+      tool: "compare",
+      space: "beacon",
+    });
+  }
+});
+it("reverses only the direction when asked, then keeps that platform for door questions", async () => {
+  const trip = { space: "beacon", direction: "downtown" };
+  const response = await decide(
+    { ...request, current: trip },
+    { ...current, direction: "downtown", tool: "summary" },
+  );
+  expect((await response.json()).plan).toEqual({
+    ...trip,
+    tool: "compare",
+    direction: "uptown",
+  });
+  const door = await decide(
+    { ...request, current: trip, question: "Which door there?" },
+    { ...current, tool: "compare" },
+  );
+  expect((await door.json()).plan).toEqual({ ...trip, tool: "entrance" });
+});
+it("respects explicit direction changes and preserves unsupported decisions", async () => {
+  for (const tool of ["compare", "unsupported"]) {
+    const response = await decide(
+      { ...request, question: "Compare Beacon Theatre downtown" },
+      { tool, direction: "downtown", space: "beacon" },
+    );
+    expect((await response.json()).plan).toEqual(
+      tool === "compare"
+        ? { tool, direction: "downtown", space: "beacon" }
+        : { ...current, tool },
+    );
+  }
+});

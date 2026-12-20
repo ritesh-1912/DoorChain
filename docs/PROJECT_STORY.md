@@ -17,9 +17,15 @@ The theatre and timetable are fictional. The three Doorchain-operated websites e
 
 Under **Check access**, enter **“Uptown to Beacon Theatre in 40 minutes.”** Review the interpretation before approving. The [transit agent](https://doorchain-transit.doorchain-1912.workers.dev/) gets a station and direction. The [venue agent](https://doorchain-venue.doorchain-1912.workers.dev/) gets a destination code. Neither needs your original sentence.
 
-Doorchain connects the platform elevator to a mapped venue approach using [MTA, OpenStreetMap and NYC DOT data](https://github.com/ritesh-1912/DoorChain/blob/main/data/README.md). Open a crossing and choose **Avoid this crossing** for a private detour. In our Beacon check, the route changed from 174 m to 223 m. Missing curb details stayed visible. If your curb requirements rule out every path, Doorchain withholds the route.
+Doorchain connects the platform elevator to a mapped venue approach using [MTA, OpenStreetMap and NYC DOT data](https://github.com/ritesh-1912/DoorChain/blob/main/data/README.md). Choose **Map and crossings**, open a crossing and select **Avoid this crossing** for a private detour. In our Beacon check, the route changed from 174 m to 223 m. Missing curb details stayed visible. If your curb requirements rule out every path, Doorchain withholds the route.
 
 The pilot covers four stations and six destinations at four venues. Optional GPS guidance pauses when location is ambiguous. It stops at the mapped approach and shows the remaining gap to the door.
+
+## What can I trust about the route?
+
+On the result screen, **Agent exchange** lets you replay which site replied and what changed. At Beacon Theatre, the agents can identify an elevator and a door even when the street connection is unconfirmed. **Map and crossings** shows the gaps. **Sources** lets you inspect the records. You can copy a question for venue staff without sending it automatically.
+
+On a phone the decision comes first. Light and dark modes use the same layout, and you can review the trip using only a keyboard. AI chat setup stays out of the way until you open it.
 
 ## What happens when the evidence changes?
 
@@ -33,7 +39,11 @@ We used Codex to build the routing logic and test failures that can change a tra
 
 ## What we verified
 
-In the [December 18 release checks](https://github.com/ritesh-1912/DoorChain/blob/main/docs/VERIFICATION.md), all three sites passed Cognizant Stage 1 with scripted model responses. The hosted assistant separately passed six live prompts. All 12 NYC direction and destination pairs returned the expected elevator and entrance. All 281 deployed files matched the build. The [browser tests](https://github.com/ritesh-1912/DoorChain/blob/615698a/docs/checks/release.txt) also covered a keyboard-only trip at 320 pixels wide with reduced motion.
+The [December 20 release](https://github.com/ritesh-1912/DoorChain/blob/main/docs/VERIFICATION.md) passed Cognizant Stage 1 on all three sites with scripted model responses. All 281 public files matched the build and 112 unit tests passed.
+
+We found that a button could still work while sitting out of line with its neighbour. Our [Chrome layout test](https://github.com/ritesh-1912/DoorChain/blob/main/tests/layout.mjs) now checks alignment and whether controls are covered. It passed 88 combinations of four screens, eleven widths from 320 to 1360 pixels, and both themes. These are automated checks. We have yet to measure outcomes with travellers.
+
+Earlier live checks covered all 12 NYC destination and direction pairs and six hosted assistant prompts.
 
 In an isolated production rehearsal, one blockage report warned the traveller. A second independent report changed the remaining route from 158 m to 208 m. Two clear reports restored 158 m. We simulated GPS and separate networks without posting a public blockage.
 

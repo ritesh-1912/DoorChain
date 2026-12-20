@@ -42,12 +42,22 @@ try {
       await page.locator(".notice").innerText(),
     );
     assert.ok(await route.locator("svg").isVisible());
+    await page.locator(".mapJump").click();
+    assert.equal(await page.evaluate(() => document.activeElement.id), "walk");
+    for (const link of await page.locator(".jumpLinks a").all()) {
+      await link.click();
+      assert.equal(
+        "#" + (await page.evaluate(() => document.activeElement.id)),
+        await link.getAttribute("href"),
+      );
+    }
+    await page.locator(".backTop").click();
     const filter = route.getByRole("checkbox", { name: /Require mapped/ });
     await route.locator(".streetBody summary").first().click();
     assert.match(await route.innerText(), /DOT survey/);
     await route.screenshot({ path: "/tmp/street-" + width + ".png" });
     const audit = await new AxeBuilder({ page })
-      .include(".street")
+      .include("#root")
       .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
       .analyze();
     assert.deepEqual(

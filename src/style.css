@@ -353,7 +353,6 @@ textarea {
   resize: vertical;
   line-height: 1.5;
 }
-.sources,
 #assistant {
   border-top: 1px solid var(--line);
   padding: 25px 0;
@@ -361,6 +360,7 @@ textarea {
 }
 .sources {
   margin-top: 28px;
+  font-size: 0.94rem;
 }
 pre {
   white-space: pre-wrap;
@@ -419,7 +419,7 @@ pre {
   .start section > p {
     margin: 0;
   }
-  .columns > aside {
+  .columns:not(#connections) > aside {
     grid-row: 1;
   }
   .tabs {
@@ -1429,6 +1429,7 @@ header {
   font-size: 0.84rem;
 }
 .gps ol {
+  list-style: decimal;
   padding-left: 24px;
 }
 .gps li {
@@ -1756,5 +1757,194 @@ header {
   #root .tabs {
     justify-content: space-between;
     gap: 4px;
+  }
+}
+
+/* Keep the decision, agent activity and next actions together. */
+.decision {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px;
+  align-items: center;
+  margin: 12px 0 26px;
+}
+.decision > :only-child {
+  grid-column: 1/-1;
+}
+.decision .rail {
+  width: 100%;
+  margin: 0;
+  border: 1px solid #38645d;
+}
+.decision .notice {
+  margin: 18px 0;
+}
+.decision h2 {
+  font-size: 1.22rem;
+}
+.decision h1 {
+  margin-top: 0;
+  text-wrap: balance;
+}
+.tripActions {
+  margin-top: 16px;
+  gap: 10px;
+}
+.tripActions [role="status"] {
+  flex-basis: 100%;
+  order: 1;
+}
+.jumpLinks,
+.sourceLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  font-size: 0.9rem;
+}
+.jumpLinks {
+  border-top: 1px solid var(--line);
+  padding: 10px 0;
+  margin-bottom: 10px;
+}
+.jumpLinks a,
+.sourceLinks a,
+.backTop {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.jumpLinks a {
+  text-decoration: none;
+}
+.jumpLinks a:hover {
+  text-decoration: underline;
+}
+#connections,
+#sources,
+#questions {
+  scroll-margin-top: 20px;
+}
+#root .connections {
+  gap: clamp(20px, 4vw, 56px);
+}
+.connections > section {
+  padding-top: 18px;
+}
+.connections textarea {
+  display: block;
+  margin-bottom: 8px;
+}
+.connections aside p:last-of-type {
+  margin-bottom: 0;
+}
+.street.panel,
+.sources.panel,
+.connections aside,
+.hosted {
+  padding: clamp(18px, 2.6vw, 32px);
+}
+.mapJump {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 0.92rem;
+}
+.alertsGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.street .alertsGrid > * {
+  background: var(--wash);
+  border: 1px solid var(--line);
+  padding: 18px;
+  margin: 0;
+  border-radius: 16px;
+  font-size: 0.94rem;
+  color: var(--ink);
+}
+.alertsGrid h3 {
+  font-size: 1rem;
+}
+.street .reportInfo {
+  padding: 10px 0;
+  font-size: 0.9rem;
+  border: none;
+}
+.street .works p {
+  color: var(--muted);
+}
+.street .gps {
+  padding: 18px;
+}
+.streetBody {
+  border-top: 1px solid var(--line);
+  padding-top: 24px;
+}
+.streetBody > div > p:last-child {
+  margin-bottom: 0;
+}
+.routeArt {
+  background-image: radial-gradient(var(--line) 0.8px, transparent 0.8px);
+  background-size: 16px 16px;
+}
+.sourceLinks {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+.receipt {
+  margin: 12px 0 28px;
+  padding-top: 0;
+  border-top: 0;
+}
+.receipt summary {
+  padding: 12px 0;
+}
+.followup {
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+.followup p {
+  font-size: 0.92rem;
+}
+@media (max-width: 960px) {
+  .decision {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+  .decision .rail {
+    max-width: none;
+  }
+}
+@media (max-width: 680px) {
+  .alertsGrid {
+    grid-template-columns: 1fr;
+  }
+  .jumpLinks {
+    gap: 0 14px;
+  }
+  .street .alertsGrid > *,
+  .street .gps {
+    padding: 14px;
+  }
+  .streetHead {
+    gap: 6px;
+  }
+  .gpsBar button {
+    width: 100%;
+  }
+  .decision .notice {
+    padding: 16px;
+  }
+  .decision .tripActions button {
+    flex: 1 1 auto;
+    width: auto;
+    padding-inline: 12px;
+  }
+  .decision .railNodes {
+    font-size: 0.9rem;
+  }
+  .streetHead small {
+    letter-spacing: 0.06em;
   }
 }

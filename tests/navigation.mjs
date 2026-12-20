@@ -72,6 +72,13 @@ try {
   await move(40.77985, -73.98142);
   await wait("75 m remaining");
   await wait("West 74th Street");
+  await gps.locator("summary").click();
+  const step = gps.locator("li").first();
+  assert.ok(await step.isVisible());
+  assert.equal(
+    await step.evaluate((el) => getComputedStyle(el, "::before").content),
+    "none",
+  );
   await gps.screenshot({ path: "/tmp/gps-mobile.png" });
   for (const colorScheme of ["light", "dark"]) {
     await p.emulateMedia({ colorScheme });

@@ -181,6 +181,11 @@ export function StreetMap({
               ? `About ${r.meters} m · ${r.crossings.length} crossing${r.crossings.length === 1 ? "" : "s"}`
               : "No matching path in this map"}
           </h2>
+          {r && (
+            <a className="mapJump" href="#walk">
+              Map and crossings ↓
+            </a>
+          )}
         </div>
         <label className="check">
           <input
@@ -197,92 +202,99 @@ export function StreetMap({
         offline={community.state === "offline"}
         diagram={(r) => <Diagram route={r} />}
       />
-      <div className="works" tabIndex={-1}>
-        <div aria-live="polite">
-          <strong>
-            {!r && normal
-              ? "No detour in this map"
-              : changed
-                ? "Detour · " + normal!.meters + " m → " + r!.meters + " m"
-                : alerts.length
-                  ? alerts.length +
-                    " nearby street notice" +
-                    (alerts.length === 1 ? "" : "s")
-                  : "Street notices"}
-          </strong>
-          <p>
-            {!r && normal
-              ? "The remaining paths do not connect both ends. Check another approach with the venue."
-              : changed
-                ? "The new path avoids the affected segments."
-                : alerts.some((a) => a.excluded)
-                  ? "Affected sections are excluded."
+      <div className="alertsGrid">
+        <div className="works" tabIndex={-1}>
+          <div aria-live="polite">
+            <strong>
+              {!r && normal
+                ? "No detour in this map"
+                : changed
+                  ? "Detour · " + normal!.meters + " m → " + r!.meters + " m"
                   : alerts.length
-                    ? "Nearby work may affect access. A permit alone does not establish a closure."
-                    : "No matching blockages in the available records."}
-          </p>
-          {partial && (
+                    ? alerts.length +
+                      " nearby street notice" +
+                      (alerts.length === 1 ? "" : "s")
+                    : "Street notices"}
+            </strong>
             <p>
-              <strong>City updates incomplete or delayed.</strong> Verify
-              conditions before travelling. Earlier warnings may still apply.
+              {!r && normal
+                ? "The remaining paths do not connect both ends. Check another approach with the venue."
+                : changed
+                  ? "The new path avoids the affected segments."
+                  : alerts.some((a) => a.excluded)
+                    ? "Affected sections are excluded."
+                    : alerts.length
+                      ? "Nearby work may affect access. A permit alone does not establish a closure."
+                      : "No matching blockages in the available records."}
             </p>
+            {partial && (
+              <p>
+                <strong>City updates incomplete or delayed.</strong> Verify
+                conditions before travelling. Earlier warnings may still apply.
+              </p>
+            )}
+          </div>
+          {alerts.length > 0 && (
+            <label className="check">
+              <input
+                type="checkbox"
+                checked={!!o.avoidWork}
+                onChange={(e) => change({ avoidWork: e.target.checked })}
+              />
+              Also avoid advisory work and reports
+            </label>
           )}
-        </div>
-        {alerts.length > 0 && (
-          <label className="check">
-            <input
-              type="checkbox"
-              checked={!!o.avoidWork}
-              onChange={(e) => change({ avoidWork: e.target.checked })}
-            />
-            Also avoid advisory work and reports
-          </label>
-        )}
-        {!!o.blocked?.length && (
-          <button className="secondary" onClick={() => change({ blocked: [] })}>
-            Clear my blocked sections ({o.blocked.length})
-          </button>
-        )}
-        <details className="workSources">
-          <summary>NYC updates · {stamp(o.works?.checked)} ET</summary>
-          <p>
-            Checked every five minutes. City reports can lag by a day or more.
-            Selected blocks only. Permit dates cover whole days and may affect
-            just one side. A 311 report excludes nearby paths within 12 m when
-            treated as a blockage.
-          </p>
-          <p>
-            <a href="https://data.cityofnewyork.us/d/tqtj-sjs8">DOT permits</a>{" "}
-            · {stamp(o.works?.dot)}
-            <br />
-            <a href="https://data.cityofnewyork.us/d/gsgx-6efw">
-              Permit terms
-            </a>{" "}
-            · {stamp(o.works?.terms)}
-            <br />
-            <a href="https://data.cityofnewyork.us/d/erm2-nwe9">
-              311 requests
-            </a>{" "}
-            · {stamp(o.works?.reports)}
-          </p>
-          {alerts.map((a) => (
-            <p key={a.id}>
-              <strong>
-                {a.excluded ? "Excluded" : "Advisory"} · {a.id}
-              </strong>
-              <br />
-              {a.label}
+          {!!o.blocked?.length && (
+            <button
+              className="secondary"
+              onClick={() => change({ blocked: [] })}
+            >
+              Clear my blocked sections ({o.blocked.length})
+            </button>
+          )}
+          <details className="workSources">
+            <summary>NYC updates · {stamp(o.works?.checked)} ET</summary>
+            <p>
+              Checked every five minutes. City reports can lag by a day or more.
+              Selected blocks only. Permit dates cover whole days and may affect
+              just one side. A 311 report excludes nearby paths within 12 m when
+              treated as a blockage.
             </p>
-          ))}
-        </details>
+            <p>
+              <a href="https://data.cityofnewyork.us/d/tqtj-sjs8">
+                DOT permits
+              </a>{" "}
+              · {stamp(o.works?.dot)}
+              <br />
+              <a href="https://data.cityofnewyork.us/d/gsgx-6efw">
+                Permit terms
+              </a>{" "}
+              · {stamp(o.works?.terms)}
+              <br />
+              <a href="https://data.cityofnewyork.us/d/erm2-nwe9">
+                311 requests
+              </a>{" "}
+              · {stamp(o.works?.reports)}
+            </p>
+            {alerts.map((a) => (
+              <p key={a.id}>
+                <strong>
+                  {a.excluded ? "Excluded" : "Advisory"} · {a.id}
+                </strong>
+                <br />
+                {a.label}
+              </p>
+            ))}
+          </details>
+        </div>
+        <CommunityPanel
+          o={o}
+          g={base.g}
+          community={community}
+          choice={choice}
+          select={select}
+        />
       </div>
-      <CommunityPanel
-        o={o}
-        g={base.g}
-        community={community}
-        choice={choice}
-        select={select}
-      />
       {!normal ? (
         <p role="status">
           The original path has incomplete curb evidence or an unmarked crossing
@@ -296,7 +308,7 @@ export function StreetMap({
         </p>
       ) : !r ? null : (
         <>
-          <div className="streetBody">
+          <div className="streetBody" id="walk" tabIndex={-1}>
             <div>
               <div className="routeArt">
                 <Diagram route={r} />

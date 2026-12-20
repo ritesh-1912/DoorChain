@@ -175,56 +175,94 @@ export function Results({
           Edit trip
         </button>
       </div>
-      <h1 className="resultTitle">{t.practice ? "Studio A" : place.name}</h1>
-      <p>
-        {t.practice
-          ? clock(t.arrival) +
-            " platform arrival · Target 19:00 · " +
-            t.buffer +
-            " min buffer"
-          : t.dir + " · " + t.date + " · " + t.time + " New York time"}
-      </p>
-      <section role="status" className={"notice " + (p?.best ? "good" : "")}>
-        <h2>{kept ? "Original time kept · No matching path" : headline(o)}</h2>
-        {!t.practice && (
+      <div className="decision">
+        <div>
+          <h1 className="resultTitle">
+            {t.practice ? "Studio A" : place.name}
+          </h1>
           <p>
-            {lift?.invalidDates
-              ? "An outage date is missing or inconsistent. Check the listing with MTA. "
-              : lift?.matches.length
-                ? "A report overlaps your time. "
-                : lift?.listedDates.length
-                  ? "The printed dates include your trip day. Check the exact time with MTA. "
-                  : ""}
-            {lift && door
-              ? "The elevator and entrance come from separate records. "
-              : ""}
-            Check the street crossing and door hours before leaving.
+            {t.practice
+              ? clock(t.arrival) +
+                " platform arrival · Target 19:00 · " +
+                t.buffer +
+                " min buffer"
+              : t.dir + " · " + t.date + " · " + t.time + " New York time"}
           </p>
-        )}
-        {lift?.compareDate && (
-          <div>
-            <p>
-              Flexible date? The current report has no listing for{" "}
-              {lift.compareDate}. This does not confirm elevator service or
-              venue availability.
-            </p>
-            <button onClick={() => checkDate(lift.compareDate!)}>
-              Review {lift.compareDate} at {t.time}
+          <section
+            role="status"
+            className={"notice " + (p?.best ? "good" : "")}
+          >
+            <h2>
+              {kept ? "Original time kept · No matching path" : headline(o)}
+            </h2>
+            {!t.practice && (
+              <p>
+                {lift?.invalidDates
+                  ? "An outage date is missing or inconsistent. Check the listing with MTA. "
+                  : lift?.matches.length
+                    ? "A report overlaps your time. "
+                    : lift?.listedDates.length
+                      ? "The printed dates include your trip day. Check the exact time with MTA. "
+                      : ""}
+                {lift && door
+                  ? "The elevator and entrance come from separate records. "
+                  : ""}
+                Check the street crossing and door hours before leaving.
+              </p>
+            )}
+            {lift?.compareDate && (
+              <div>
+                <p>
+                  Flexible date? The current report has no listing for{" "}
+                  {lift.compareDate}. This does not confirm elevator service or
+                  venue availability.
+                </p>
+                <button onClick={() => checkDate(lift.compareDate!)}>
+                  Review {lift.compareDate} at {t.time}
+                </button>
+              </div>
+            )}
+            {o.change && <p>{o.change}</p>}
+            {o.notes.map((n) => (
+              <p key={n}>{n}</p>
+            ))}
+            {needsRetry && <button onClick={again}>Recheck</button>}
+            {p?.paths.map((path) => (
+              <p key={path.steps[0].edge.id}>
+                {path.steps[0].edge.id} ·{" "}
+                {path.reasons.join(" · ") ||
+                  "Room arrival " + clock(path.arrival!)}
+              </p>
+            ))}
+          </section>
+          <div className="controls tripActions">
+            {!needsRetry && <button onClick={again}>Recheck</button>}
+            {snapshot && !saved && (
+              <span role="status">
+                This result changed. Your saved copy still shows the earlier
+                check.
+              </span>
+            )}
+            <button
+              className="secondary"
+              disabled={saved || kept}
+              onClick={save}
+            >
+              {saved ? "Saved on device" : "Save summary"}
             </button>
           </div>
-        )}
-        {o.change && <p>{o.change}</p>}
-        {o.notes.map((n) => (
-          <p key={n}>{n}</p>
-        ))}
-        {needsRetry && <button onClick={again}>Recheck</button>}
-        {p?.paths.map((path) => (
-          <p key={path.steps[0].edge.id}>
-            {path.steps[0].edge.id} ·{" "}
-            {path.reasons.join(" · ") || "Room arrival " + clock(path.arrival!)}
-          </p>
-        ))}
-      </section>
+        </div>
+        {o.frames && <AgentMap frames={o.frames} />}
+      </div>
+      {!t.practice && (
+        <div className="jumpLinks">
+          <a href="#connections">Connections ↓</a>
+          <a href="#sources">Sources ↓</a>
+          {location.protocol === "https:" && (
+            <a href="#questions">Ask or compare ↓</a>
+          )}
+        </div>
+      )}
       {!t.practice && (
         <StreetMap
           outcome={o}
@@ -239,7 +277,7 @@ export function Results({
           }}
         />
       )}
-      <div className="columns connections">
+      <div id="connections" tabIndex={-1} className="columns connections">
         <section>
           <h2>{offer ? "Proposed connections" : "Your connections"}</h2>
           {!t.practice ? (
@@ -404,15 +442,17 @@ export function Results({
                   Venue access guide ↗
                 </a>
               </p>
-              <p>Nothing is sent automatically.</p>
+              <span className="detail">
+                Copy the draft and contact the venue yourself.
+              </span>
             </>
           )}
           <div role="status">{msg}</div>
         </aside>
       </div>
-      {o.frames && <AgentMap frames={o.frames} />}
+
       {!t.practice && (
-        <section className="sources">
+        <section className="sources panel" id="sources" tabIndex={-1}>
           <h3>Source evidence</h3>
           {lift && (
             <>
@@ -441,74 +481,18 @@ export function Results({
             Obtained from MTA and stored by Doorchain. Information may be
             delayed, incomplete or inaccurate.
           </p>
-          <a href="https://www.mta.info/elevator-escalator-status">
-            Check MTA lift status ↗
-          </a>{" "}
-          · <a href={station}>Station data ↗</a> ·{" "}
-          <a href={ramps}>Ramp surveys ↗</a> ·{" "}
-          <a href={place.source}>
-            Venue guide · {revision(t.space || "studio")} ↗
-          </a>
+          <div className="sourceLinks">
+            <a href="https://www.mta.info/elevator-escalator-status">
+              Check MTA lift status ↗
+            </a>{" "}
+            <a href={station}>Station data ↗</a>
+            <a href={ramps}>Ramp surveys ↗</a>
+            <a href={place.source}>
+              Venue guide · {revision(t.space || "studio")} ↗
+            </a>
+          </div>
         </section>
       )}
-      {o.trace?.length ? (
-        <details className="exchange" open={Boolean(p?.alternative)}>
-          <summary>How the sites coordinated · {o.trace.length} steps</summary>
-          {o.trace.map((entry, i) => (
-            <div key={i}>
-              <strong>{entry.source}</strong>
-              <span>{entry.detail}</span>
-            </div>
-          ))}
-        </details>
-      ) : null}
-      {p && <Preview policy={p} trip={t} apply={testBuffer} />}
-      {location.protocol === "https:" && <Ask o={o} summary={current} />}
-      <section className="followup">
-        <h3>Ask about this check</h3>
-        <p>
-          Select a question to draft it in chat. You choose whether to send it
-          to your model.
-        </p>
-        {(t.practice
-          ? [
-              "Why did the two paths give different results?",
-              "Would four minutes to spare work on this practice trip?",
-            ]
-          : [
-              "Which part of my trip still needs checking?",
-              "Ask the venue agent which entrance serves the " + t.space + ".",
-            ]
-        ).map((q) => (
-          <button
-            key={q}
-            className="secondary"
-            onClick={() => {
-              const chat =
-                document.querySelector<HTMLDetailsElement>("#assistant");
-              if (chat) chat.open = true;
-              const input =
-                document.querySelector<HTMLInputElement>("#ns-input");
-              if (!input || input.disabled) {
-                document.querySelector("#assistant")?.scrollIntoView();
-                return;
-              }
-              if (
-                input.value &&
-                input.value !== q &&
-                !window.confirm("Replace your unsent question?")
-              )
-                return;
-              input.value = q;
-              input.dispatchEvent(new Event("input", { bubbles: true }));
-              input.focus();
-              input.scrollIntoView({ block: "center" });
-            }}
-          >
-            {q}
-          </button>
-        ))}
-      </section>
       <details className="receipt">
         <summary>Connection details · {o.checked}</summary>
         <p>These reads use the Cognizant browser bridge. Chat is optional.</p>
@@ -541,17 +525,72 @@ export function Results({
             </p>
           ))}
       </details>
-      <div className="controls">
-        {!needsRetry && <button onClick={again}>Recheck</button>}
-        {snapshot && !saved && (
-          <span role="status">
-            This result changed. Your saved copy still shows the earlier check.
-          </span>
-        )}
-        <button className="secondary" disabled={saved || kept} onClick={save}>
-          {saved ? "Saved on device" : "Save summary"}
-        </button>
-      </div>
+      {o.trace?.length ? (
+        <details className="exchange" open={Boolean(p?.alternative)}>
+          <summary>How the sites coordinated · {o.trace.length} steps</summary>
+          {o.trace.map((entry, i) => (
+            <div key={i}>
+              <strong>{entry.source}</strong>
+              <span>{entry.detail}</span>
+            </div>
+          ))}
+        </details>
+      ) : null}
+      {p && <Preview policy={p} trip={t} apply={testBuffer} />}
+      {location.protocol === "https:" && (
+        <div id="questions" tabIndex={-1}>
+          <Ask o={o} summary={current} />
+        </div>
+      )}
+      <section className="followup">
+        <h3>Continue with your own AI provider</h3>
+        <p>
+          Choose a draft to open optional agent chat. You decide when to send
+          it.
+        </p>
+        {(t.practice
+          ? [
+              "Why did the two paths give different results?",
+              "Would four minutes to spare work on this practice trip?",
+            ]
+          : [
+              "Which part of my trip still needs checking?",
+              "Which entrance does the venue list for " + place.name + "?",
+            ]
+        ).map((q) => (
+          <button
+            key={q}
+            className="secondary"
+            onClick={() => {
+              const chat =
+                document.querySelector<HTMLDetailsElement>("#assistant");
+              if (chat) chat.open = true;
+              const input =
+                document.querySelector<HTMLInputElement>("#ns-input");
+              if (!input || input.disabled) {
+                document.querySelector("#assistant")?.scrollIntoView();
+                return;
+              }
+              if (
+                input.value &&
+                input.value !== q &&
+                !window.confirm("Replace your unsent question?")
+              )
+                return;
+              input.value = q;
+              input.dispatchEvent(new Event("input", { bubbles: true }));
+              input.focus();
+              input.scrollIntoView({ block: "center" });
+            }}
+          >
+            {q}
+          </button>
+        ))}
+      </section>
+
+      <a className="backTop" href="#trip">
+        Back to trip ↑
+      </a>
     </>
   );
 }

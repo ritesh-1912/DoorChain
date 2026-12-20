@@ -82,11 +82,14 @@ export function CommunityPanel({
           }
         </span>
       </div>
-      <p className="detail">
-        One report warns. Two browsers on separate networks trigger a detour for
-        arrivals within the overlap of their 90-minute reports. Conditions can
-        change.
-      </p>
+      <details className="reportInfo">
+        <summary>When does a report change my route?</summary>
+        <p className="detail">
+          One report warns you. Two browsers on separate networks trigger a
+          detour for arrivals during the overlap of their 90-minute reports.
+          Conditions can change.
+        </p>
+      </details>
       <div role="status">
         {message && <p>{message}</p>}
         {community.state === "offline" ? (

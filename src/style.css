@@ -352,7 +352,6 @@ aside button {
 textarea {
   resize: vertical;
   line-height: 1.5;
-  font-family: Georgia, serif;
 }
 .sources,
 #assistant {
@@ -394,8 +393,8 @@ pre {
 #agent-app .ns-msg {
   font-size: 16px;
 }
-#agent-app [data-ns-slot="chat"] {
-  min-height: 400px;
+#agent-app.ns-composed-app [data-ns-slot="chat"] {
+  height: clamp(360px, 50vh, 560px);
 }
 @media (max-width: 960px) {
   .columns,
@@ -1397,7 +1396,8 @@ header {
   padding: clamp(14px, 3vw, 24px);
   margin: 16px 0;
 }
-.gpsBar, .gpsStats {
+.gpsBar,
+.gpsStats {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -1407,7 +1407,7 @@ header {
 }
 .gpsStats {
   padding: 10px 0;
-  font-size: .9rem;
+  font-size: 0.9rem;
 }
 .gps h3 {
   font-size: clamp(1.25rem, 4vw, 1.9rem);
@@ -1424,7 +1424,7 @@ header {
 .gpsOverview {
   display: block;
   margin-top: 16px;
-  font-size: .84rem;
+  font-size: 0.84rem;
 }
 .gps ol {
   padding-left: 24px;
@@ -1440,4 +1440,168 @@ header {
 }
 .gpsStats strong {
   font-size: 1.1rem;
+}
+
+/* Optional network chat. Keep the runtime mounted for discovery and consent. */
+#assistant {
+  scroll-margin-top: 1rem;
+  padding: 0 0 2rem;
+  overflow-wrap: anywhere;
+}
+#assistant > summary {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.35rem 0;
+  font-size: 1.08rem;
+  cursor: pointer;
+  font-weight: 700;
+}
+#assistant > summary::-webkit-details-marker {
+  display: none;
+}
+#assistant > summary svg {
+  color: var(--brand);
+  flex: none;
+}
+#assistant > summary span span {
+  display: block;
+  font-size: 0.88rem;
+  font-weight: 400;
+  color: var(--muted);
+}
+#assistant > summary::after {
+  content: "+";
+  display: grid;
+  place-items: center;
+  margin-left: auto;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  color: var(--pine);
+  background: var(--mint);
+  font-size: 1.4rem;
+}
+#assistant[open] > summary::after {
+  content: "−";
+}
+#assistant > summary:hover {
+  color: var(--brand);
+}
+#assistant > p {
+  max-width: 78ch;
+}
+#agent-app {
+  display: grid;
+  gap: 16px;
+  padding: clamp(10px, 2vw, 24px);
+}
+#agent-app > *,
+#agent-app .ns-header > * {
+  min-width: 0;
+}
+#agent-app .ns-header {
+  padding-bottom: 14px;
+  border-color: var(--line);
+  flex-wrap: wrap;
+}
+#agent-app :is(.ns-settings-body, .ns-key-providers, .ns-start-actions) {
+  gap: 12px;
+}
+#agent-app
+  :is(.ns-settings-body, .ns-hint, .ns-arole, .ns-aaddr, .ns-key-help p) {
+  font-size: 14px;
+  line-height: 1.5;
+}
+#agent-app .ns-hint.warn {
+  color: var(--brown);
+}
+#agent-app :is(.ns-key-help, .ns-inputbar, .ns-ags, .ns-agents) {
+  background: var(--wash);
+}
+#agent-app
+  :is(
+    .ns-key-providers a,
+    .ns-key-help > a,
+    .ns-otari-key a,
+    .ns-openrouter-key a
+  ) {
+  color: var(--brand);
+}
+#agent-app .ns-key-providers a {
+  background: var(--surface);
+  border-color: var(--line);
+}
+#agent-app .ns-key-providers a:hover {
+  border-color: var(--brand);
+}
+#agent-app :is(.ns-anode, .ns-modal-card, .ns-chat, input, select) {
+  background: var(--surface);
+  color: var(--ink);
+}
+#agent-app :is(input, select) {
+  min-width: 0;
+  max-width: 100%;
+  border-color: var(--muted);
+  font-size: 16px;
+  min-height: 44px;
+}
+#agent-app :is(.ns-modal-card pre, .ns-mact, .ns-row pre, .ns-tbox) {
+  background: var(--wash);
+  color: var(--ink);
+}
+#agent-app .ns-modal-close {
+  color: var(--brand);
+}
+#agent-app .ns-consent {
+  background: var(--amber);
+  color: var(--brown);
+}
+#agent-app
+  .ns-consent
+  :is(.ns-consent-sub, .ns-consent-req, .ns-consent-done, button.ghost) {
+  color: inherit;
+}
+#agent-app .ns-chat {
+  min-height: 0;
+}
+#agent-app .ns-inputbar button {
+  flex-grow: 1;
+}
+#agent-app .ns-inputbar input {
+  flex-grow: 10;
+}
+#agent-app #ns-anodes {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(min(245px, 100%), 1fr));
+}
+#agent-app .ns-aname {
+  white-space: normal;
+  font-size: 15px;
+}
+#agent-app .ns-msg {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 560px) {
+  #agent-app .ns-start-actions {
+    flex-direction: column;
+  }
+  #agent-app .ns-start-actions button {
+    width: 100%;
+  }
+  #agent-app .ns-key-providers a {
+    flex: 1 1 8rem;
+  }
+  #agent-app .ns-inputbar input {
+    flex-basis: 100%;
+  }
+}
+#agent-app .ns-anode {
+  transition: border-color 0.15s;
+}
+::placeholder {
+  color: var(--muted);
+  opacity: 1;
 }

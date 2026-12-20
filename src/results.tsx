@@ -484,6 +484,9 @@ export function Results({
             key={q}
             className="secondary"
             onClick={() => {
+              const chat =
+                document.querySelector<HTMLDetailsElement>("#assistant");
+              if (chat) chat.open = true;
               const input =
                 document.querySelector<HTMLInputElement>("#ns-input");
               if (!input || input.disabled) {

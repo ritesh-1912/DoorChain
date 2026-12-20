@@ -120,7 +120,19 @@ function Header({
         )}
         <div className="utilities">
           <ThemeSwitch />
-          <a className="chat" href="#assistant">
+          <a
+            className="chat"
+            href="#assistant"
+            onClick={(event) => {
+              const chat =
+                document.querySelector<HTMLDetailsElement>("#assistant");
+              if (!chat) return;
+              event.preventDefault();
+              chat.open = true;
+              chat.querySelector("summary")?.focus({ preventScroll: true });
+              chat.scrollIntoView();
+            }}
+          >
             <span>Agent </span>Chat ↘
           </a>
         </div>

@@ -33,8 +33,28 @@ try {
         ),
         scheme,
       );
+      const chat = page.locator("#assistant");
+      assert.equal(await chat.getAttribute("open"), null);
+      await page.locator("a.chat").click();
+      await page.locator("#ns-key").waitFor();
+      for (const width of [320, 390, 768, 1024, 1360]) {
+        await page.setViewportSize({ width, height: 900 });
+        assert.ok(
+          await page.evaluate(
+            () =>
+              document.documentElement.scrollWidth <= innerWidth &&
+              [
+                ...document.querySelectorAll(
+                  "#agent-app, .ns-inputbar, .ns-anode, .ns-start-actions, .ns-settings-body",
+                ),
+              ].every((el) => el.scrollWidth <= el.clientWidth + 1),
+          ),
+          role + " expanded chat " + scheme + " " + width,
+        );
+      }
       const { violations } = await new AxeBuilder({ page })
         .include("#root")
+        .include("#assistant")
         .withTags(["wcag2a", "wcag2aa"])
         .analyze();
       assert.deepEqual(

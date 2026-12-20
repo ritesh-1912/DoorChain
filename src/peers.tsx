@@ -1,4 +1,4 @@
-import { checkedAt } from "./display.ts";
+import { checkedAt, dateLabel } from "./display.ts";
 import React, { useState, useEffect } from "react";
 import { clock, minutes, pack, type Pack } from "../sdk/index.ts";
 import { role, origins } from "./bridge.ts";
@@ -31,7 +31,7 @@ export function Venue() {
               <h2>{place.name}</h2>
               <p>{place.entrance}</p>
               <a href={place.source}>Venue guide ↗</a>
-              <p className="detail">Reviewed {revision(id)}</p>
+              <p className="detail">Reviewed {dateLabel(revision(id))}</p>
             </section>
           );
         })}

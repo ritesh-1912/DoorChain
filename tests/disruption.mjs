@@ -99,14 +99,14 @@ try {
   await click("Check my trip");
   await check();
   assert.equal(await page.locator(".street").count(), 0);
-  await page.getByRole("button", { name: /Review 2027-01-08/ }).click();
+  await page.getByRole("button", { name: /Review Jan 8, 2027/ }).click();
   assert.equal(reads, 1);
   await click("Cancel");
-  assert.match(await page.locator("main").innerText(), /2027-01-06/);
-  await page.getByRole("button", { name: /Review 2027-01-08/ }).click();
+  assert.match(await page.locator(".verdict > p").innerText(), /Jan 6, 2027/);
+  await page.getByRole("button", { name: /Review Jan 8, 2027/ }).click();
   await check();
   await page.locator(".resultTitle").waitFor();
-  assert.match(await page.locator("main").innerText(), /2027-01-08/);
+  assert.match(await page.locator(".verdict > p").innerText(), /Jan 8, 2027/);
   assert.equal(reads, 2);
   await click("Recheck");
   await check();

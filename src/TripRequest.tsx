@@ -1,3 +1,4 @@
+import { dateLabel } from "./display.ts";
 import React, { useState } from "react";
 import { parseRequest, type RequestDraft } from "./request.ts";
 import { wall } from "./evidence.ts";
@@ -97,7 +98,7 @@ export function TripRequest({
         <div role="status">
           {!pending.time && (
             <label>
-              Platform arrival on {pending.date} (New York)
+              Platform arrival on {dateLabel(pending.date)} (New York)
               <input required type="time" name="arrival" />
             </label>
           )}

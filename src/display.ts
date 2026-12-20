@@ -16,10 +16,12 @@ const event = new Intl.DateTimeFormat("en-US", {
   hourCycle: "h23",
   timeZoneName: "short",
 });
+export function dateLabel(date: string) {
+  const d = new Date(date + "T00:00:00Z");
+  return Number.isNaN(d.getTime()) ? "Date unavailable" : day.format(d);
+}
 export function arrivalLabel(date: string, time: string) {
-  return (
-    day.format(new Date(date + "T00:00:00Z")) + " · " + time + " New York time"
-  );
+  return dateLabel(date) + " · " + time + " New York time";
 }
 export function checkedAt(timestamp: number) {
   return Number.isNaN(new Date(timestamp).getTime())

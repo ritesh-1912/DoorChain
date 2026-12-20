@@ -1,4 +1,4 @@
-import { arrivalLabel, checkedAt } from "./display.ts";
+import { arrivalLabel, checkedAt, dateLabel } from "./display.ts";
 import { StreetMap } from "./StreetMap.tsx";
 import { AgentMap } from "./AgentMap.tsx";
 import { places, stations, revision } from "./catalog.ts";
@@ -132,7 +132,7 @@ export function Results({
       "? Will the door be staffed at " +
       t.time +
       " on " +
-      t.date +
+      dateLabel(t.date) +
       "?",
   );
   const best = kept ? undefined : (p?.best ?? p?.proposal);
@@ -216,11 +216,11 @@ export function Results({
               <div>
                 <p>
                   Flexible date? The current report has no listing for{" "}
-                  {lift.compareDate}. This does not confirm elevator service or
-                  venue availability.
+                  {dateLabel(lift.compareDate)}. This does not confirm elevator
+                  service or venue availability.
                 </p>
                 <button onClick={() => checkDate(lift.compareDate!)}>
-                  Review {lift.compareDate} at {t.time}
+                  Review {dateLabel(lift.compareDate)} at {t.time}
                 </button>
               </div>
             )}
@@ -489,7 +489,7 @@ export function Results({
             <a href={station}>Station data ↗</a>
             <a href={ramps}>Ramp surveys ↗</a>
             <a href={place.source}>
-              Venue guide · {revision(t.space || "studio")} ↗
+              Venue guide · {dateLabel(revision(t.space || "studio"))} ↗
             </a>
           </div>
         </section>

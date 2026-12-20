@@ -1,3 +1,4 @@
+import { arrivalLabel } from "./display.ts";
 import { streetSummary } from "./street.ts";
 import { startActivity, type Frame } from "./activity.ts";
 import { AgentMap } from "./AgentMap.tsx";
@@ -230,8 +231,9 @@ export function Conversation({
       </div>
       <h3>Compare trips</h3>
       <p>
-        Ask about another venue or direction for {initial.trip.date} at{" "}
-        {initial.trip.time}. Your original trip stays unchanged.
+        Ask about another venue or direction for{" "}
+        {arrivalLabel(initial.trip.date, initial.trip.time)}. Your original trip
+        stays unchanged.
       </p>
       <p className="detail">
         Llama receives your question, the current venue and direction, and up to

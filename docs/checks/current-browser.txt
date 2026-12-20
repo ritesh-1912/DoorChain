@@ -1,0 +1,18 @@
+PASS planner 93 published files identical to local production build
+PASS venue 94 published files identical to local production build
+PASS transit 94 published files identical to local production build
+
+4 reads, 3 bridge connections https://doorchain-transit.doorchain-1912.workers.dev
+4 reads, 3 bridge connections https://doorchain-venue.doorchain-1912.workers.dev
+PASS mobile guided challenge · 2 initial + 4 recovery + 2 confirmation requests
+
+start []
+PASS live uptown elevator and studio entrance
+NYC []
+practice []
+PASS real browser flow
+
+PASS decline, no partner traffic
+PASS Beacon, EL239, verified entrance and hosted review
+PASS reversed direction EL240 and retained door without extra reads, mobile layout
+PASS partner failure, no reused entrance, original trip unchanged

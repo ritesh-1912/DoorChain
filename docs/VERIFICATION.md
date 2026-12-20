@@ -2,6 +2,22 @@
 
 [Planner](https://doorchain-planner.doorchain-1912.workers.dev/) · [Venue](https://doorchain-venue.doorchain-1912.workers.dev/) · [Transit](https://doorchain-transit.doorchain-1912.workers.dev/)
 
+## Current deployment · 20 Dec 2026 UTC
+
+[Build 1eb521b](https://github.com/ritesh-1912/DoorChain/tree/1eb521b) passed TypeScript checks and 115 tests across 14 files. The [official Stage 1 checker](https://github.com/cognizant-ai-labs/agentic-web/tree/b33d11b/conformance) exercised public HTTPS sites with scripted model replies. It skipped live provider calls. Doorchain's separate [Workers AI checks](FINAL_AUDIT.md#hosted-inference-evidence) used the hosted model.
+
+| Site | Stage 1 | Files matched | Cloudflare Worker version |
+| --- | --- | ---: | --- |
+| Planner | [PASS](checks/current-planner.txt) | 93 | b85b02bb-e6de-43ac-ba6e-137c3444c3d0 |
+| Venue | [PASS](checks/current-venue.txt) | 94 | 4ea97890-0ffc-4e7e-a565-6756d920a131 |
+| Transit | [PASS](checks/current-transit.txt) | 94 | 8390ea06-31f2-4f29-b2c1-86cf7ee8915e |
+
+[Production browser results](checks/current-browser.txt) · [Walkthrough with timestamps](JUDGE_GUIDE.md) · [Source and data limitations](../data/README.md)
+
+- **Earlier arrival.** The previous desktop test twice reached its 18-second limit during recovery. The new browser bundle reuses connections only during one approval. Both desktop and mobile passed with the same test timeout. Three approvals opened six bridges and performed eight fresh reads. No bridge frame remained after confirmation.
+- **Multi-turn comparison.** A venue-only request had changed direction in a hosted response. The planner now keeps the approved direction for that request. Chrome verified EL239 for uptown, EL240 after an explicit reversal, and no extra reads for a door follow-up. When a venue failed, its earlier entrance was withheld.
+- **Scope.** The [first post-deployment checks](checks/initial-timeouts.txt) for planner and transit failed P1 when no model request appeared within 15 seconds. Both isolated reruns passed without a deployment change. The planner also logged a P2 warning because no model request appeared in the separate real-request visits. No live provider key was configured. Run the commands sequentially. These runs exercise selected paths. Network timing and live evidence can vary. The interface, navigation and community results below describe the builds on which they were measured.
+
 ## Interface release · 20 Dec 2026 IST
 
 [Release bee4121](https://github.com/ritesh-1912/DoorChain/tree/bee4121) passed the [Stage 1 checker](https://github.com/cognizant-ai-labs/agentic-web/tree/b33d11b) on all three public origins. The checker used scripted model responses and skipped the optional live Otari request. All 281 public files matched the production build. TypeScript and all 112 local unit tests passed.

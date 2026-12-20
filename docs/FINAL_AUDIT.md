@@ -10,13 +10,13 @@
 - Before the 11 January 2027 deadline at 16:00 UTC, verify the entrant details, permissions, credits and final project fields against the rules. Confirm any Otari disclosures if applicable.
 - Keep all three sites freely accessible through the end of judging on 19 January 2027 at 01:00 UTC. Recheck the public links and hosted allowance before judging.
 
-The [current release](VERIFICATION.md) passed 112 project tests. All 281 deployed files matched the build. The interface checks cover 88 combinations of screen width, theme and page state. The earlier 18-test upstream run is recorded separately in the release history. The planner withholds a map when it cannot interpret the dates.
+The [current release](VERIFICATION.md) passed 115 project tests. All 281 deployed files matched the build. The interface checks cover 88 combinations of screen width, theme and page state. The earlier 18-test upstream run is recorded separately in the release history. The planner withholds a map when it cannot interpret the dates.
 
 ## Stage 1
 
-All three public origins passed the official file and browser checks with the versioned Cognizant runtime. Each serves its manifest, network JSON, reference runtime and interactive page. The planner requests approval before cross-origin evidence reads. Chrome exercised all eight production recovery reads across the two peers. The checker skipped its real Otari request because no key was supplied. That integration remains unverified.
+All three public origins passed the official file and browser checks with the versioned Cognizant runtime. Each serves its manifest, network JSON, reference runtime and interactive page. The planner requests approval before cross-origin evidence reads. Chrome observed eight fresh evidence reads over six bridge connections in three approvals. Each approval ended with both connections closed. The checker used scripted model responses and skipped live provider requests because no keys were supplied. That integration remains unverified.
 
-[Planner report](checks/public-planner.txt) · [Venue report](checks/public-venue.txt) · [Transit report](checks/public-transit.txt) · [Verification details](VERIFICATION.md)
+[Planner report](checks/current-planner.txt) · [Venue report](checks/current-venue.txt) · [Transit report](checks/current-transit.txt) · [Verification details](VERIFICATION.md)
 
 ## Stage 2
 
@@ -36,6 +36,8 @@ The [official criteria](https://cognizant-agenticweb.devpost.com/) guide the fol
 3. Select **Check access** and check Uptown to Griffin Sidewalk Studio. Compare the elevator ID with the transit record and the entrance with the venue record. Ask about the crossing. Explain why the project cannot certify a continuous route.
 
 ## Hosted inference evidence
+
+The [comparison test](../tests/conversation.mjs) caught a wrong-direction proposal from the model. The planner now preserves the current direction for a venue-only comparison. On the public planner, changing the venue to Beacon kept EL239. Asking for the other direction switched to EL240. Asking about the door kept the checked entrance without more partner traffic. [Comparison results](checks/conversation.txt).
 
 The planner uses [Cloudflare Workers AI](https://developers.cloudflare.com/workers-ai/platform/pricing/) through its server binding with the free daily allocation. The application limits questions to 180 characters and configures ten requests per minute per client IP at the edge. The model receives the typed question and classification instructions. The browser resolves an allowlisted label against local evidence. The model has no authority to edit, reserve, or assert an unverified path.
 

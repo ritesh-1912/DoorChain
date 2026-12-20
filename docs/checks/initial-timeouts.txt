@@ -1,0 +1,21 @@
+First run on 1eb521b. See current-planner.txt and current-transit.txt for the isolated reruns.
+
+Page check: https://doorchain-planner.doorchain-1912.workers.dev/ (Chrome/159.0.8154.110, the reference layout)
+FAIL    P1 page.runs: The page runs its published network on a model (§3, §6)
+          After the check sent a message, the page sent no model request within 15 seconds (5 seconds, then the send button if the message was still in the box, and 10 seconds more). A page must run its published network on a model (§3, §6), so send the model request soon after the visitor's message, or show a start button.
+          INFO: The check drove the page with the reference runtime's layout.
+          Spec rule: https://github.com/cognizant-ai-labs/agentic-web/blob/main/conformance/README.md#spec-p1
+
+Not checked: P2 page.model, P3 page.grounded, P4 page.asks, P5 page.partner, P6 page.key
+
+Result: FAIL (P1 page.runs)
+
+Page check: https://doorchain-transit.doorchain-1912.workers.dev/ (Chrome/159.0.8154.110, the reference layout)
+FAIL    P1 page.runs: The page runs its published network on a model (§3, §6)
+          After the check sent a message, the page sent no model request within 15 seconds (5 seconds, then the send button if the message was still in the box, and 10 seconds more). A page must run its published network on a model (§3, §6), so send the model request soon after the visitor's message, or show a start button.
+          INFO: The check drove the page with the reference runtime's layout.
+          Spec rule: https://github.com/cognizant-ai-labs/agentic-web/blob/main/conformance/README.md#spec-p1
+
+Not checked: P2 page.model, P3 page.grounded, P4 page.asks, P5 page.partner, P6 page.key
+
+Result: FAIL (P1 page.runs)

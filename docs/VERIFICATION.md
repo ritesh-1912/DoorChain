@@ -2,7 +2,21 @@
 
 [Planner](https://doorchain-planner.doorchain-1912.workers.dev/) · [Venue](https://doorchain-venue.doorchain-1912.workers.dev/) · [Transit](https://doorchain-transit.doorchain-1912.workers.dev/)
 
-## Current deployment · 20 Dec 2026 UTC
+## Current deployment · 21 Dec 2026 IST
+
+[Build 873c1d3](https://github.com/ritesh-1912/DoorChain/tree/873c1d3) passed TypeScript and 120 tests in 15 files. The [official checker](https://github.com/cognizant-ai-labs/agentic-web/tree/59efd7299d35fc4b49153d3c8436178a2c523254/conformance) passed Stage 1 on all three public origins. It used scripted turns for behavior checks and received HTTP 200 on the unchanged real model request on each site (P2). No visitor key was supplied. Each origin publishes one agent, which Stage 1 accepts. The checker notes the two-agent example in §6. Only the planner exposes an irreversible action, so P4 is informational on both peers.
+
+| Site | Stage 1 | Files matched | Cloudflare Worker version |
+| --- | --- | ---: | --- |
+| Planner | [PASS](checks/chat-planner.txt) | 93 | dc12726f-8527-4f6b-b6b4-aa4ae4e89468 |
+| Venue | [PASS](checks/chat-venue.txt) | 94 | b7723d6f-a9ef-4336-929e-fe3ff5fb4773 |
+| Transit | [PASS](checks/chat-transit.txt) | 94 | da2b74cd-d978-43fd-a825-057d974eb319 |
+
+[Live browser and file checks](checks/chat-browser.txt) · [Chat test](../tests/agent-chat.mjs) · [Judge guide](JUDGE_GUIDE.md)
+
+Fresh Chrome sessions verified venue and transit answers, declined access with no partner traffic, and an approved planner request that obtained venue evidence. All ten model requests went to the calling site without an Authorization header. The answers contained no internal action UUIDs. The separate local bridge test exercised the custom provider path with a scripted router and two changing revisions.
+
+## Earlier deployment · 20 Dec 2026 UTC
 
 [Build 1eb521b](https://github.com/ritesh-1912/DoorChain/tree/1eb521b) passed TypeScript checks and 115 tests across 14 files. The [official Stage 1 checker](https://github.com/cognizant-ai-labs/agentic-web/tree/b33d11b/conformance) exercised public HTTPS sites with scripted model replies. It skipped live provider calls. Doorchain's separate [Workers AI checks](FINAL_AUDIT.md#hosted-inference-evidence) used the hosted model.
 

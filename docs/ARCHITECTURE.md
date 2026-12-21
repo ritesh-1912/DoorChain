@@ -29,7 +29,11 @@ Doorchain operates three independently deployed Cloudflare Workers. Each serves 
 
 In practice the venue receives a temporary session identifier and transit receives a platform arrival. The [connection evaluator](../sdk/README.md) computes edge times, inclusive entry cutoffs and the requested buffer. If an earlier service is needed, [recovery](../src/recovery.ts) requests a transit alternative and checks the venue revision again. A changed revision permits one fresh negotiation. Repeated changes stop the offer.
 
-The form uses structured site actions directly. Optional hosted comparisons send the follow-up question, current target and limited structured history to Workers AI. The browser validates the action and asks for permission before new partner reads. A review call selects an allowed next question using evidence flags. Only checked records supply the displayed facts. The separate Agent Chat panel uses visitor-selected model settings.
+The form uses structured site actions directly. Optional hosted comparisons send the follow-up question, current target and limited structured history to Workers AI. The browser validates the action and asks for permission before new partner reads. A review call selects an allowed next question using evidence flags. Only checked records supply the displayed facts.
+
+On each deployed site, Agent Chat uses the publisher-funded router at `/api/chat/v1/chat/completions`. The Cloudflare Worker checks the origin, network instructions and tool names, rejects credentials, and uses the AI binding to call Llama 3.3 70B. It returns tool proposals or text to Cognizant’s browser runtime. The browser handles permission and execution. Delegated agents use the caller’s router. A visitor-selected provider can override the default.
+
+The Worker limits requests to 32 KiB and sends up to seven recent conversational messages plus the latest tool evidence for a summary. It removes action metadata before summarizing. Each IP has a limit of 24 model requests per minute. A delegated question can use multiple requests. All sites share the account’s Workers AI allowance. Rate limits and provider outages can interrupt chat. The structured trip form remains independent.
 
 ## Builds and local differences
 

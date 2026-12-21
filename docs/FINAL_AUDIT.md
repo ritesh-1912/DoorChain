@@ -1,4 +1,4 @@
-# Doorchain judging audit · 20 December 2026
+# Doorchain judging audit · 21 December 2026
 
 [Doorchain on Devpost](https://devpost.com/software/doorchain-jnbx1m) · [Official event](https://cognizant-agenticweb.devpost.com/) · [Rules](https://cognizant-agenticweb.devpost.com/rules) · [Open the planner](https://doorchain-planner.doorchain-1912.workers.dev/)
 
@@ -10,13 +10,13 @@
 - Before the 11 January 2027 deadline at 16:00 UTC, verify the entrant details, permissions, credits and final project fields against the rules. Confirm any Otari disclosures if applicable.
 - Keep all three sites freely accessible through the end of judging on 19 January 2027 at 01:00 UTC. Recheck the public links and hosted allowance before judging.
 
-The [current release](VERIFICATION.md) passed 115 project tests. All 281 deployed files matched the build. The interface checks cover 88 combinations of screen width, theme and page state. The earlier 18-test upstream run is recorded separately in the release history. The planner withholds a map when it cannot interpret the dates.
+The [current release](VERIFICATION.md) passed 120 project tests. All 281 deployed files matched the build. The interface checks cover 88 combinations of screen width, theme and page state. The earlier 18-test upstream run is recorded separately in the release history. The planner withholds a map when it cannot interpret the dates.
 
 ## Stage 1
 
-All three public origins passed the official file and browser checks with the versioned Cognizant runtime. Each serves its manifest, network JSON, reference runtime and interactive page. The planner requests approval before cross-origin evidence reads. Chrome observed eight fresh evidence reads over six bridge connections in three approvals. Each approval ended with both connections closed. The checker used scripted model responses and skipped live provider requests because no keys were supplied. That integration remains unverified.
+All three public origins passed the official file and browser checks with the versioned Cognizant runtime. Each serves its manifest, network JSON, reference runtime and interactive page. The planner requests approval before cross-origin evidence reads. Chrome observed eight fresh evidence reads over six bridge connections in three approvals. Each approval ended with both connections closed. The checker exercised scripted decisions and verified real model requests on all three origins. Separate Chrome tests checked live answers and consent without a visitor key.
 
-[Planner report](checks/current-planner.txt) · [Venue report](checks/current-venue.txt) · [Transit report](checks/current-transit.txt) · [Verification details](VERIFICATION.md)
+[Planner report](checks/chat-planner.txt) · [Venue report](checks/chat-venue.txt) · [Transit report](checks/chat-transit.txt) · [Verification details](VERIFICATION.md)
 
 ## Stage 2
 
@@ -24,7 +24,7 @@ The [official criteria](https://cognizant-agenticweb.devpost.com/) guide the fol
 
 | Criterion | Demonstrated strength | Main risk |
 | --- | --- | --- |
-| Technological Implementation | Independently hosted peers, browser permission checks, conditional counteroffer, revision recheck, recovery from a lost edit response and opt-in hosted interpretation. | The hosted conversation supports a bounded NYC catalog. The full network chat still requires visitor configuration. |
+| Technological Implementation | Independently hosted peers, browser permission checks, conditional counteroffer, revision recheck, recovery from a lost edit response and opt-in hosted interpretation. | The hosted conversation supports a bounded NYC catalog. Agent Chat shares the Workers AI allowance across the three sites. |
 | Design | Local English requests, direction clarification, side-by-side platform checks, keyboard navigation, mobile GPS cues, an evidence trail and a reversible offer. | Switching tabs to change venue policy adds work. A keyboard walkthrough and automated accessibility checks cannot establish screen reader usability. |
 | Potential Impact | Real elevator data for both directions, six destination mappings, [pedestrian paths with curb evidence](../data/README.md) and a publicly shared [connection evaluator](../sdk/README.md). | Four stations and four real venues. Street crossings and door hours still require confirmation. GPS and cross-browser disruption checks used simulated positions and separate rehearsal rooms. |
 | Quality of the Idea | An independent entrance cutoff changes which train works. A one-minute buffer change reverses feasibility without weakening step-free constraints. Later sidewalk observations can redirect trips already underway. | The negotiation uses fictional theatre policies and service slots. Live operator negotiation remains untested. |
@@ -39,7 +39,7 @@ The [official criteria](https://cognizant-agenticweb.devpost.com/) guide the fol
 
 The [comparison test](../tests/conversation.mjs) caught a wrong-direction proposal from the model. The planner now preserves the current direction for a venue-only comparison. On the public planner, changing the venue to Beacon kept EL239. Asking for the other direction switched to EL240. Asking about the door kept the checked entrance without more partner traffic. [Comparison results](checks/conversation.txt).
 
-The planner uses [Cloudflare Workers AI](https://developers.cloudflare.com/workers-ai/platform/pricing/) through its server binding with the free daily allocation. The application limits questions to 180 characters and configures ten requests per minute per client IP at the edge. The model receives the typed question and classification instructions. The browser resolves an allowlisted label against local evidence. The model has no authority to edit, reserve, or assert an unverified path.
+The planner uses [Cloudflare Workers AI](https://developers.cloudflare.com/workers-ai/platform/pricing/) through its server binding with the free daily allocation. The structured question feature limits questions to 180 characters and configures ten requests per minute per client IP at the edge. The model receives the typed question and classification instructions. The browser resolves an allowlisted label against local evidence. The model has no authority to edit, reserve, or assert an unverified path.
 
 Live run of [six fixed prompts](../tests/hosted.mjs) on the public Worker using `@cf/meta/llama-3.1-8b-instruct-fp8-fast` at temperature zero. All six returned HTTP 200 with the expected label. The [production log](checks/hosted.txt) includes each response time. The cases covered entrance, elevator, buffer, uncertainty, summary and an unsupported taxi booking. This small smoke test does not estimate general language accuracy.
 

@@ -105,7 +105,7 @@ The [MTA equipment feed](https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/
 
 On the [public planner](https://doorchain-planner.doorchain-1912.workers.dev/), select Uptown and Griffin Sidewalk Studio, check the trip and approve both sources. Under **Ask about this result**, choose **Use example** and **Ask**. Try “Which lift serves my platform?” or “Is the crossing confirmed?” For a practice trip, try “Would 4 minutes to spare work?”
 
-No account or key is needed for this feature. Cloudflare Workers AI classifies the submitted question. The browser uses checked evidence and the local evaluator to answer. Do not include personal information. If inference is unavailable, the original result remains usable. The separate **Ask Doorchain** network chat uses your own provider settings.
+No account or key is needed for this feature. Cloudflare Workers AI classifies the submitted question. The browser uses checked evidence and the local evaluator to answer. Do not include personal information. If inference is unavailable, the original result remains usable. The separate **Agent Chat** also uses Workers AI by default on all three public sites.
 
 [Judging audit](docs/FINAL_AUDIT.md) · [Reusable connection evaluator](sdk/README.md)
 
@@ -128,7 +128,7 @@ Open [the planner](http://127.0.0.1:4310), [venue](http://127.0.0.1:4311) or [tr
 
 1. Select a direction and space. Approve the sources you want to check. The form uses Cognizant’s ActionBridgeClient to read structured evidence across origins. No LLM interprets the timing constraints.
 2. Try **Practice** at 18:40 with zero buffer. Open the independent venue editor, confirm the 18:45 east cutoff and recheck in the original tab. West arrives at 18:56. Set the buffer to five minutes to see the earlier offer. Select it and approve the recheck to reach Studio A at 18:40.
-3. **Ask Doorchain** runs the published agent network in your browser. Open **Agent Chat** in the header or expand **Ask Doorchain** at the bottom of the page. Configure a tool-capable model in AI model settings. Try “Ask the venue agent which entrance serves the studio. Include its source revision.” Check the consent card before approving and compare with the form. No site-funded key is provided. Provider usage may incur charges. Never paste credentials in chat.
+3. **Agent Chat** runs the published agent network in your browser. On the public planner, open **Agent Chat**, select “Ask the venue for the studio entrance.” and press **Send**. Review the permission card. Allowing the request should return Broadway at the south side of West 65th Street. Declining leaves the venue untouched. No key is required. Leave out personal details and check the source before travelling. A custom model profile is optional on the public sites and required for chat on the standalone Node build. Custom providers may charge for usage.
 
 [Project plan](PLAN.md) · [Architecture](docs/ARCHITECTURE.md) · [Data evidence and terms](docs/FEASIBILITY.md) · [Reusable evaluator](sdk/README.md) · [Verification](docs/VERIFICATION.md)
 
@@ -143,13 +143,14 @@ Open [the planner](http://127.0.0.1:4310), [venue](http://127.0.0.1:4311) or [tr
 
 ## Cloudflare Workers deployment
 
-The three public sites use the same build with different manifests and entry points. The planner uses Workers AI for optional questions and a SQLite-backed Durable Object for expiring community reports. Each origin serves its own network and browser runtime. The venue uses a SQLite-backed Durable Object for anonymous practice edits with a one-hour session lifetime. The transit Worker fetches MTA inventory and outages on demand and caches validated results for 60 seconds. A failed refresh shows missing evidence. Each site follows the system theme until you select light or dark mode on that origin.
+The three public sites use the same build with different manifests and entry points. All three origins use the AI binding for chat. The planner also uses Workers AI for optional questions and a SQLite-backed Durable Object for expiring community reports. Each origin serves its own network and browser runtime. The venue uses a SQLite-backed Durable Object for anonymous practice edits with a one-hour session lifetime. The transit Worker fetches MTA inventory and outages on demand and caches validated results for 60 seconds. A failed refresh shows missing evidence. Each site follows the system theme until you select light or dark mode on that origin.
 
 After installing dependencies, use the following commands to verify the live sites. The cloud build writes to `dist/public` independently of localhost. The browser tests create isolated practice sessions.
 
 ```sh
 npm run cloud
 node tests/published.mjs
+node tests/agent-chat.mjs
 npm run verify:cloud
 DOORCHAIN_CLOUD=1 node tests/layout.mjs
 AGENTIC_WEB=/path/to/agentic-web npm run conformance:cloud
@@ -167,7 +168,7 @@ done
 
 ## Alternative Node deployment
 
-This option runs the core checks and practice editor. It lacks the Worker bindings for hosted comparisons and shared public observations. Use Cloudflare for the full public experience.
+This option runs the core checks and practice editor. It lacks the Worker bindings for Agent Chat, hosted comparisons and shared public observations. Use Cloudflare for the full public experience.
 
 Use three independent HTTPS origins with the same build, each serving its own files at the root. Every build needs the same PLANNER_ORIGIN, VENUE_ORIGIN and TRANSIT_ORIGIN. For example, replace these example hosts with actual domains before building.
 

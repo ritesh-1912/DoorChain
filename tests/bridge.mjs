@@ -75,6 +75,8 @@ try {
         ),
       );
       await page.waitForFunction(PageScripts.keyApplied(key).slice(0, -1));
+      // Applying a custom provider reloads the page and closes the disclosure.
+      await page.locator("a.chat").click();
       await page.evaluate(
         PageScripts.send(
           "Call the venue_access function with request: Read the studio entrance with website_read_venue and return its exact id and revision.",

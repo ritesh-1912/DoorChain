@@ -20,7 +20,7 @@ The interface separates a real New York evidence check from a fictional theatre 
 
 ## Reading the result
 
-The verdict and replay share the first row on wide screens. On phones the verdict and actions come first. The route links move keyboard focus to the map, connections, evidence or hosted questions. As a separate option, **Agent Chat** opens a setup panel for a visitor’s own model.
+The verdict and replay share the first row on wide screens. On phones the verdict and actions come first. The route links move keyboard focus to the map, connections, evidence or hosted questions. As a separate option, **Agent Chat** opens a question field with an example on each public site. Selecting the example fills the field. Only Send starts inference.
 
 ![Beacon result with an unconfirmed connection and a two-read exchange](screens/decision.png)
 

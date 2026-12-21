@@ -45,7 +45,7 @@ The east entrance is two minutes out of reach. West gets you to the room at 18:5
 
 **Check real sources.** Choose **Check access**, Uptown and Griffin Sidewalk Studio. Approve both sources. Look for EL237 and the Broadway entrance. The street crossing remains unverified. Under **Ask about this result**, choose **Compare trips**, select **Compare Beacon Theatre** and press **Ask**. Review the requested fields and approve both sites. Ask “What about the other direction?” The lift changes from EL239 to EL240. “Which door there?” reuses the checked entrance without another partner read.
 
-The form and hosted comparisons work without a visitor API key. The separate Agent Chat panel accepts a visitor’s own model configuration. If inference is unavailable, the trip form and practice negotiation remain usable.
+The form and hosted comparisons work without a visitor API key. Open **Agent Chat** on the public planner, choose the studio entrance example and press **Send**. Allow venue access to see the Broadway entrance. In a fresh tab, decline to verify that the venue stays disconnected. Cloudflare Workers AI is the default on all three sites. If inference is unavailable, the trip form and practice negotiation remain usable.
 
 ## Implementation and evidence
 

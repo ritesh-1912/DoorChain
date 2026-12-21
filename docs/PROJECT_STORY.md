@@ -25,7 +25,7 @@ The pilot covers four stations and six destinations at four venues. Optional GPS
 
 On the result screen, **Agent exchange** lets you replay which site replied and what changed. At Beacon Theatre, the agents can identify an elevator and a door even when the street connection is unconfirmed. **Map and crossings** shows the gaps. **Sources** lets you inspect the records. You can copy a question for venue staff without sending it automatically.
 
-On a phone the decision comes first. Light and dark modes use the same layout, and you can review the trip using only a keyboard. AI chat setup stays out of the way until you open it.
+On a phone the decision comes first. Light and dark modes use the same layout, and you can review the trip using only a keyboard. Agent Chat runs on Cloudflare Workers AI on all three sites. You can ask the planner for the studio entrance without a key and decide whether it can contact the venue.
 
 ## What happens when the evidence changes?
 
@@ -39,7 +39,7 @@ We used Codex to build the routing logic and test failures that can change a tra
 
 ## What we verified
 
-The [December 20 release](https://github.com/ritesh-1912/DoorChain/blob/main/docs/VERIFICATION.md) passed Cognizant Stage 1 on all three sites with scripted model responses. All 281 public files matched the build and 115 unit tests passed.
+The [December 21 release](https://github.com/ritesh-1912/DoorChain/blob/main/docs/VERIFICATION.md) passed Cognizant Stage 1 on all three sites including the real model check. All 281 public files matched the build and 120 unit tests passed.
 
 We found that a button could still work while sitting out of line with its neighbour. Our [Chrome layout test](https://github.com/ritesh-1912/DoorChain/blob/main/tests/layout.mjs) now checks alignment and whether controls are covered. It passed 88 combinations of four screens, eleven widths from 320 to 1360 pixels, and both themes. These are automated checks. We have yet to measure outcomes with travellers.
 

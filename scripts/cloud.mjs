@@ -1,5 +1,6 @@
-import { mkdirSync, writeFileSync, rmSync } from "node:fs";
+import { readFileSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
 mkdirSync("dist", { recursive: true });
+const configs = [];
 const roles = ["planner", "venue", "transit"];
 for (const role of roles) {
   // Never publish stale bundles or a previous version's runtime from dist.
@@ -55,7 +56,30 @@ for (const role of roles) {
     };
     config.migrations = [{ tag: "v1", new_sqlite_classes: ["Policies"] }];
   }
-  writeFileSync("dist/" + role + ".json", JSON.stringify(config, null, 2));
+  configs.push(config);
 }
 process.env.DOORCHAIN_CLOUD = "1";
 await import("./build.mjs");
+
+// Match the browser's expanded instructions, including approved peer networks.
+// No provider credentials or user messages are part of this configuration.
+const prompts = Object.fromEntries(
+  roles.map((role) => {
+    const graph = JSON.parse(
+      readFileSync(`dist/public/${role}/${role}_access.network.json`, "utf8"),
+    );
+    return [
+      role,
+      graph.tools[0].instructions.replace(
+        "{partner_rules}",
+        graph.commondefs.replacement_strings.partner_rules ?? "",
+      ),
+    ];
+  }),
+);
+for (const config of configs) {
+  const role = config.vars.SITE;
+  config.vars.CHAT_PROMPTS =
+    role === "planner" ? prompts : { [role]: prompts[role] };
+  writeFileSync("dist/" + role + ".json", JSON.stringify(config, null, 2));
+}

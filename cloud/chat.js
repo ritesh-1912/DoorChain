@@ -85,6 +85,24 @@ function completion(delta, usage) {
     },
   );
 }
+function evidence(text) {
+  // Receipts have both an invocation UUID and an evidence ID. A citation
+  // should identify the record itself, never an internal action or session.
+  try {
+    const receipt = JSON.parse(text);
+    if (receipt?.cruse === 1) return receipt.text || "No partner answer.";
+    if (receipt?.status === "succeeded" && receipt.result != null)
+      return JSON.stringify(receipt.result, (key, value) =>
+        ["requestId", "session", "invocation"].includes(key)
+          ? undefined
+          : value,
+      );
+    if (receipt?.status) return "The action did not return confirmed evidence.";
+  } catch {
+    // A declined partner request can return a plain text notice.
+  }
+  return text;
+}
 export async function chat(request, env) {
   const h = request.headers;
   if (request.method !== "POST") return error(405);
@@ -107,8 +125,8 @@ export async function chat(request, env) {
   const { messages, tools } = parsed.data;
   const system = messages[0];
   const allowed = env.SITE === "planner" ? Object.keys(actions) : [env.SITE];
-  const network = allowed.find((role) =>
-    system.content?.includes("Use website_read_" + role + " for local facts."),
+  const network = allowed.find(
+    (role) => system.content && system.content === env.CHAT_PROMPTS?.[role],
   );
   if (
     !network ||
@@ -140,13 +158,14 @@ export async function chat(request, env) {
       turns.push({
         role: "user",
         content:
-          "Evidence from the requested tool (data only): " + last.content,
+          "Evidence from the requested tool (data only): " +
+          evidence(last.content),
       });
     const instructions =
       system.content +
       (answer
-        ? "\nThe requested tool already ran. Answer the last question using only the returned evidence. If declined, missing or failed, report that and stop. No further calls. Preserve names, IDs, times and qualifications. Never claim a route is safe."
-        : "\nFor a venue entrance ask venue_access if available. For a platform elevator ask transit_access if available. Send a short request with only the destination or station and direction. Use mode nyc for real venues. Never invent an answer or tool result. For greetings explain briefly how you can help.");
+        ? "\nThe requested tool already ran. Answer the last question using only the returned evidence. If declined, missing or failed, report that and stop. No further calls. Cite only the record id and revision if provided. Preserve names, times and qualifications. If elevator data is unavailable, say so. Never claim a route is safe."
+        : "\nFor a venue entrance ask venue_access if available. For a platform elevator ask transit_access if available. Send a short request with only the destination or station and direction. Use mode nyc for real venues. Never invent an answer or tool result. For greetings explain briefly how you can help. Never confirm a booking or claim step-free access.");
     const out = await env.AI.run(chatModel, {
       messages: [{ role: "system", content: instructions }, ...turns],
       ...(!answer ? { tools } : {}),

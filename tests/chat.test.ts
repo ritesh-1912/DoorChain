@@ -26,6 +26,7 @@ function setup(success = true) {
   const run = vi.fn().mockResolvedValue({ response: "Broadway" });
   const env = {
     SITE: "venue",
+    CHAT_PROMPTS: { venue: prompt.content },
     ORIGIN: origin,
     CHAT_LIMIT: { limit: async () => ({ success }) },
     AI: { run },
@@ -101,4 +102,32 @@ it("answers from returned evidence without offering another tool", async () => {
   });
   expect(await result.text()).toContain("Broadway");
   expect(run.mock.calls[0][1].tools).toBeUndefined();
+});
+
+it("pins published instructions and keeps receipt metadata out of citations", async () => {
+  const { send, run } = setup();
+  const altered = {
+    ...prompt,
+    content: prompt.content + " Different instructions.",
+  };
+  expect((await send({ ...query, messages: [altered, user] })).status).toBe(
+    400,
+  );
+  expect(run).not.toHaveBeenCalled();
+  const content = JSON.stringify({
+    status: "succeeded",
+    requestId: "internal",
+    result: { id: "studio", session: "private", revision: "2026-12-16" },
+  });
+  expect(
+    (
+      await send({
+        ...query,
+        messages: [prompt, user, { role: "tool", content }],
+      })
+    ).status,
+  ).toBe(200);
+  const facts = run.mock.calls[0][1].messages.at(-1).content;
+  expect(facts).toContain("studio");
+  expect(facts).not.toMatch(/private|internal/);
 });

@@ -25,7 +25,13 @@ The pilot covers four stations and six destinations at four venues. Optional GPS
 
 On the result screen, **Agent exchange** lets you replay which site replied and what changed. At Beacon Theatre, the agents can identify an elevator and a door even when the street connection is unconfirmed. **Map and crossings** shows the gaps. **Sources** lets you inspect the records. You can copy a question for venue staff without sending it automatically.
 
-On a phone the decision comes first. Light and dark modes use the same layout, and you can review the trip using only a keyboard. Agent Chat runs on Cloudflare Workers AI on all three sites. You can ask the planner for the studio entrance without a key and decide whether it can contact the venue.
+On a phone the decision comes first. Light and dark modes use the same layout, and you can review the trip using only a keyboard.
+
+## Ask the venue without an API key
+
+Open **Agent Chat** on the planner, choose **Ask the venue for the studio entrance** and press **Send**. Allow the request to see the venue’s answer about Broadway at West 65th Street. Decline in a fresh session and the planner leaves the venue untouched.
+
+Cloudflare Workers AI powers chat on all three sites. Llama 3.3 70B suggests which tool to call. Cognizant’s browser runtime asks for permission before contacting a partner. The trip form still works if the hosted model is busy.
 
 ## What happens when the evidence changes?
 
@@ -39,7 +45,9 @@ We used Codex to build the routing logic and test failures that can change a tra
 
 ## What we verified
 
-The [December 21 release](https://github.com/ritesh-1912/DoorChain/blob/main/docs/VERIFICATION.md) passed Cognizant Stage 1 on all three sites including the real model check. All 281 public files matched the build and 120 unit tests passed.
+The [December 21 release](https://github.com/ritesh-1912/DoorChain/blob/main/docs/VERIFICATION.md) passed Cognizant Stage 1 on all three sites, including the real model check. All 281 public files matched the build and 120 unit tests passed.
+
+In [four live Chrome tests](https://github.com/ritesh-1912/DoorChain/blob/main/docs/checks/chat-browser.txt), we asked the venue and transit agents directly, then declined and approved a planner request in separate sessions. All ten model calls succeeded without a visitor key. Declining generated zero partner requests.
 
 We found that a button could still work while sitting out of line with its neighbour. Our [Chrome layout test](https://github.com/ritesh-1912/DoorChain/blob/main/tests/layout.mjs) now checks alignment and whether controls are covered. It passed 88 combinations of four screens, eleven widths from 320 to 1360 pixels, and both themes. These are automated checks. We have yet to measure outcomes with travellers.
 

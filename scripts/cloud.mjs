@@ -29,7 +29,6 @@ for (const role of roles) {
     config.migrations = [
       { tag: "community-v1", new_sqlite_classes: ["Boards"] },
     ];
-    config.ai = { binding: "AI" };
     config.ratelimits = [
       {
         name: "REPORT_LIMIT",
@@ -43,6 +42,13 @@ for (const role of roles) {
       },
     ];
   }
+  config.ai = { binding: "AI" };
+  config.ratelimits ??= [];
+  config.ratelimits.push({
+    name: "CHAT_LIMIT",
+    namespace_id: "1914",
+    simple: { limit: 24, period: 60 },
+  });
   if (role === "venue") {
     config.durable_objects = {
       bindings: [{ name: "POLICIES", class_name: "Policies" }],

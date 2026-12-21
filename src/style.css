@@ -2094,3 +2094,23 @@ header {
     max-width: none;
   }
 }
+
+#agent-app .chat-example {
+  justify-self: start;
+  margin: 10px 0;
+  max-width: 100%;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--brand);
+  background: var(--wash);
+  font: inherit;
+  text-align: left;
+  white-space: normal;
+}
+#agent-app .chat-example[hidden] {
+  display: none;
+}
+#agent-app .chat-example:hover {
+  border-color: currentColor;
+}

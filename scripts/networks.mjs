@@ -1,3 +1,5 @@
+import { chatModel, chatBase } from "../cloud/chat-model.js";
+const hosted = !!(process.env.DOORCHAIN_CLOUD || process.env.DOORCHAIN_CHAT);
 import {
   readFileSync as read,
   writeFileSync as write,
@@ -75,6 +77,11 @@ for (const [role, front, description, question] of [
       .replaceAll("<protocol_name>", "nsdeploy"),
   );
   const peers = role === "planner" ? ["venue", "transit"] : [];
+  if (hosted)
+    Object.assign(manifest.llm_router, {
+      base_url: origins[role] + chatBase,
+      publisher_funded: true,
+    });
   manifest.brand = "Doorchain " + role;
   manifest.theme.primary = "#006c60";
   manifest.allowed_peers = peers.map((p) => origins[p]);
@@ -103,7 +110,7 @@ for (const [role, front, description, question] of [
       peers.map((p) => [origins[p] + "/" + p + "_access", "Doorchain " + p]),
     ),
     metadata,
-    llm_config: template.llm_config,
+    llm_config: hosted ? { model_name: chatModel } : template.llm_config,
     max_steps: 6,
 
     commondefs: {
@@ -142,7 +149,21 @@ for (const [role, front, description, question] of [
       dir + "bridge/bridge-actions.js",
       'export {registerBridge as registerActions} from "../site-actions.js";',
     );
-  cpSync("agents/index.html", dir + "index.html");
+  const html = read("agents/index.html", "utf8")
+    .replace(
+      "{{chatHint}}",
+      hosted
+        ? "Trip questions · No API key needed"
+        : "Optional agent chat with your own AI provider",
+    )
+    .replace(
+      "{{chatNotice}}",
+      hosted
+        ? "Cloudflare Workers AI powers this chat by default. Your selected provider receives messages and tool results. Leave out personal details and verify access before travelling."
+        : "Connect your own AI provider to chat. Your provider receives messages and tool results and may charge for use. Trip checks work without setup.",
+    )
+    .replace("{{chatExample}}", question);
+  write(dir + "index.html", html);
   execFileSync(
     process.execPath,
     [

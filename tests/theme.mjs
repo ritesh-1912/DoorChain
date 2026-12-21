@@ -36,7 +36,7 @@ try {
       const chat = page.locator("#assistant");
       assert.equal(await chat.getAttribute("open"), null);
       await page.locator("a.chat").click();
-      await page.locator("#ns-key").waitFor();
+      await page.locator("#ns-input").waitFor();
       for (const width of [320, 390, 768, 1024, 1360]) {
         await page.setViewportSize({ width, height: 900 });
         assert.ok(

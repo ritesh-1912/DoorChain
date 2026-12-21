@@ -83,7 +83,7 @@ try {
   await page.locator(".example").waitFor();
   await inspect("planner");
   await page.locator("a.chat").click();
-  await page.locator("#ns-key").waitFor();
+  await page.locator("#ns-input").waitFor();
   await inspect("expanded agent chat");
   await page.locator("#assistant > summary").click();
   await page.locator(".example").click();

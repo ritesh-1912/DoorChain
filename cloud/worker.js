@@ -1,3 +1,5 @@
+import { chat } from "./chat.js";
+import { chatBase } from "./chat-model.js";
 import { reason } from "./reason.js";
 import { interpret } from "./intent.js";
 import { currentWorks } from "../server/works.ts";
@@ -58,6 +60,7 @@ export function serve(request, env, store) {
 export default {
   async fetch(request, env) {
     const path = new URL(request.url).pathname;
+    if (path === chatBase + "/chat/completions") return chat(request, env);
     if (
       env.SITE === "planner" &&
       path === "/api/works" &&

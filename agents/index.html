@@ -27,21 +27,15 @@
               d="M3 6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3h-8l-6 4v-5a3 3 0 0 1-1-2zM7 8h10M7 13h6"
             />
           </svg>
-          <span
-            >Ask Doorchain<span
-              >Optional agent chat with your own AI provider</span
-            ></span
-          >
+          <span>Ask Doorchain<span>{{chatHint}}</span></span>
         </summary>
-        <p>
-          Trip checks work without setup. For this chat, connect your own model.
-          Your provider receives messages and tool results and may charge for
-          use. Keep personal details out of chat and verify answers before
-          travelling.
-        </p>
+        <p>{{chatNotice}}</p>
         <div id="agent-app">
           <div data-ns-slot="header"></div>
           <div data-ns-slot="settings" id="settings"></div>
+          <button type="button" class="chat-example" hidden>
+            {{chatExample}}
+          </button>
           <div data-ns-slot="chat"></div>
           <div data-ns-slot="agents"></div>
         </div>
@@ -54,6 +48,16 @@
           originUrl: location.origin + "/",
           sandboxWorkerUrl: location.origin + "/runtime/sandbox-worker.js",
         });
+        const sample = document.querySelector(".chat-example");
+        const input = document.querySelector("#ns-input");
+        if (engine.publisherFundedLLM && input) {
+          sample.hidden = false;
+          sample.onclick = () => {
+            input.value = sample.textContent.trim();
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+            input.focus();
+          };
+        }
         const consent = engine.onConsent;
         engine.onConsent = async (info) => {
           if (info.requestText?.length > 140) return "decline";
